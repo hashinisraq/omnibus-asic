@@ -217,6 +217,43 @@ Step 3a paths (slow corner):
 | pins `uo_out` / `uio_out` / `uio_oe` | +32.579 / +32.611 / +32.596 ns | +32.425 / +32.418 / +32.379 ns | now start at `ALLOW` (AND gate before the priority mux) |
 | SPI `rd_latch` | +29.499 ns | +29.366 ns | RD_DBG 7 / 8 and RD_GLB PIN_CONFLICT legs on the read mux |
 
+### Step 3c: interrupts (pre-layout)
+
+Step 3c commit `de93492` (branch `m3-irq`) vs Step 3a (`fea17b3`, same RTL as `fb590ad`),
+same flow and liberty; the Step 3a side was re-run and reproduces the Step 3a area exactly.
+
+| Item (typ map) | Step 3a | Step 3c | Delta |
+|---|---|---|---|
+| Cells | 25,721 | 25,449 | -272 (ABC mapping variance; the added logic is small) |
+| Area | 377,957.93 µm² | 378,359.52 µm² | +401.59 µm² (+0.11 %) |
+| Flip-flops | 3,231 | 3,238 | +7 (IRQ_CFG 6, IRQ_OUT 1; the 3 sticky IRQ bits moved from the engines to the core) |
+| Sequential area | 158,282.81 µm² | 158,625.73 µm² | +342.92 µm² |
+
+The spec estimated ~7 flip-flops and 40-60 cells; measured +7 flip-flops, +401.59 µm².
+Projected post-route utilisation (projection, not measured): Step 3a routed + 402 / 1,208,173
+≈ +0.03 percentage points.
+
+Gate-level STA (`sta.py`, liberty-parser 0.0.29), worst slack over all endpoints (3,255 Step 3a,
+3,262 Step 3c), all positive:
+
+| Corner | Step 3a | Step 3c | Change |
+|---|---|---|---|
+| slow 1.08 V 125 °C | +11.543 ns | +11.704 ns | +0.161 ns |
+| typ 1.20 V 25 °C | +19.353 ns | +19.474 ns | +0.121 ns |
+| fast 1.32 V -40 °C | +24.163 ns | +24.203 ns | +0.040 ns |
+
+The worst path is still engine PC -> decode -> execute -> CRC register, with no Step 3c logic
+on it (the change is mapping variance). Step 3c paths (slow corner):
+
+| Endpoint | Step 3a | Step 3c | Path |
+|---|---|---|---|
+| sticky IRQ (`irq_q[0..2]`, named `h_status[8..10]` by Yosys) | +23.380 / +22.811 / +22.977 ns (engine `irq`) | +23.551 / +23.066 / +23.008 ns | engine PC -> decode -> `irq_set` -> core |
+| `IRQ_OUT` (`h_status[13]`) | - | +31.638 ns | ERR / irq / IRQ_CFG -> OR -> register |
+| `IRQ_CFG` (new) | - | +31.119 ns | host WR_GLB decode -> `irq_cfg_q` |
+| `uo_out[6]` (pin 11) | +32.450 ns | +32.196 ns | now starts at `IRQ_CFG.PIN_EN` (routing mux) |
+| `ERR` PIN_DENIED | +20.738 ns | +21.297 ns | engine PC -> drive mask AND NOT (ALLOW AND NOT lock) |
+| SPI `rd_latch` | +29.366 ns | +29.259 ns | RD_GLB IRQ / IRQ_CFG legs on the read mux |
+
 ### Step 3a routed (CI run 48817588543, `da51205`, pinned toolchain)
 
 Reference: Step 1 run 48365034930, reproduced byte for byte by run 48802796329

@@ -16,7 +16,7 @@ reproduce it is given in each section and collected in §10.
 | Third-party RTL | Does the I2C program talk to RTL nobody on the project wrote? | OpenCores `i2cSlave`, passes (local check) |
 | Formal proofs | Do key properties hold for every input, not only tested ones? | 3 block proofs plus the illegal-EXEC variants, unbounded (k-induction); unbounded equivalence with the approved Step 1 core (spec 6.1); structural host-bus check |
 | Code coverage | How much of the RTL do the tests reach? | line 99-100 %, branch 97-100 %, toggle 90-95 % (§6) |
-| Mutation testing | If a bug is inserted on purpose, does a test notice? | baseline: 180 of 194 valid mutants killed (92.8 %); the 14 survivors have no visible effect. Not yet re-run on Step 1 / 3a logic |
+| Mutation testing | If a bug is inserted on purpose, does a test notice? | baseline: 180 of 194 valid mutants killed (92.8 %); the 14 survivors have no visible effect. Step 3c IRQ lines: 41 of 41 killed (100 %) |
 | Independent decoding | Does an outside decoder agree with the waveforms? | sigrok: 23 of 25 cases, 2 decoder limits |
 | Physical sign-off | Does the layout meet timing and the shuttle rules? | Step 1: gds, precheck, DRC, LVS, antenna pass, gate-level 5/5 (README, ppa_plan.md) |
 
@@ -167,6 +167,21 @@ simulation. The formal proof covers every waveform and catches them. One of the 
 counter's reset value) does not change any pin, because every frame starts by clearing the
 counter; it is caught by an internal invariant of the proof, so counted strictly the kill
 rate is 179 of 193 (92.7 %).
+
+### Step 3c (IRQ) lines
+
+`mutate.py --changed fea17b3 --results results_m3.json`: every mutant site on a line of
+`pe_engine.v` / `pe_core.v` added or changed by Step 3c, no sampling (stage 1 adds
+`test_irq_scenarios` to the changed-line test set).
+
+| File | Mutants | Killed | Survived | Invalid |
+|---|---|---|---|---|
+| `pe_engine.v` | 10 | 10 | 0 | 0 |
+| `pe_core.v` | 31 | 31 | 0 | 0 |
+| **total** | 41 | 41 | 0 | 0 |
+
+Kill rate **100 %**, all in the first simulation pass (no 40-seed or formal stage needed).
+Log: [evidence/m3/mutation_m3_de93492.txt](evidence/m3/mutation_m3_de93492.txt).
 
 ## 8. Independent decoding (sigrok)
 
