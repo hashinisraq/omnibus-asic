@@ -255,20 +255,22 @@ module pe_core #(
   reg          irq_out_q;
   wire         pin_en  = irq_cfg_q[4];
   reg  [2:0]   irq_lo;                                  // irq of engines 0..2 (IRQ register)
-  integer      iq;
+  reg  [N-1:0] irq_d;                                  // next sticky IRQ bits
+  integer      iq;                                     // combinational loop index only
   always @* begin
     irq_lo = 3'b000;
     for (iq = 0; iq < NE; iq = iq + 1) irq_lo[iq] = irq_q[iq];
+    for (iq = 0; iq < N; iq = iq + 1)
+      if (e_restart[iq])                                  // restart clears (and cancels the event)
+        irq_d[iq] = 1'b0;
+      else                                                // set wins over W1C
+        irq_d[iq] = (irq_q[iq] & ~(irq_w1c && iq < 3 && h_data[iq])) | e_irq_set[iq];
   end
   always @(posedge clk) begin
     if (!rst_n) begin
       irq_q <= {N{1'b0}}; irq_cfg_q <= 6'h0; irq_out_q <= 1'b0;
     end else begin
-      for (iq = 0; iq < N; iq = iq + 1)
-        if (e_restart[iq])                                // restart clears (and cancels the event)
-          irq_q[iq] <= 1'b0;
-        else                                              // set wins over W1C
-          irq_q[iq] <= (irq_q[iq] & ~(irq_w1c && iq < 3 && h_data[iq])) | e_irq_set[iq];
+      irq_q <= irq_d;
       if (cfg_wr) irq_cfg_q <= h_data[5:0];
       irq_out_q <= |(irq_lo & irq_cfg_q[2:0]) | (irq_cfg_q[3] & |err_rd[14:0]);
     end
