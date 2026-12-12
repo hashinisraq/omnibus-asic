@@ -4,7 +4,9 @@
 
 All tests of test/test.py run unchanged on the SDF-annotated routed netlist (tb_sdf.v). They
 include the pin-handover cases: ALLOW revoke, conflict, PIN_DENIED and release
-(test_pin_ownership_via_spi), and three engines driving at once. The last test reports the
+(test_pin_ownership_via_spi), three engines driving at once, and (Step 3c) the pin-11
+handover into and out of IRQ routing with a live driver, IRQ_OUT 0 and 1, both polarities
+(test_irq_pin11_handover_via_spi, test_irq_via_spi). The last test reports the
 glitch monitor: pulses narrower than one clock period on any bit of uo_out / uio_out /
 uio_oe, armed at the first release of reset.
 """

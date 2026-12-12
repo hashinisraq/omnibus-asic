@@ -137,6 +137,10 @@ class Lockstep:
         if int(d.pin_conflict.value) != self.model.pin_conflict:
             errs.append(f"PIN_CONFLICT rtl={int(d.pin_conflict.value):#06x} "
                         f"model={self.model.pin_conflict:#06x}")
+        m = self.model                           # interrupts: {IRQ_OUT, IRQ_CFG, irq}
+        mi = (m.irq_out << (N + 6)) | (m.irq_cfg << N) | sum(int(b) << i for i, b in enumerate(m.irq))
+        if int(d.irq_state.value) != mi:
+            errs.append(f"irq_state rtl={int(d.irq_state.value):#06x} model={mi:#06x}")
         for i in range(N):                       # raw pin state of every engine (not masked)
             u = d.g_eng[i].u_eng
             m = self.model
@@ -1178,9 +1182,12 @@ async def test_global_regs_reset_flags_levels(dut):
     await ls.reset()
     for a in range(10):
         assert await g_rd(ls, a) == 0, a
-    for a in (G_TS_DIV, G_PIN_CONFLICT, G_IRQ, G_IRQ_CFG):
+    for a in (G_TS_DIV, G_PIN_CONFLICT, G_IRQ):
         await ls.cycle((WR_GLB, 0, a, 0xFFFF))
         assert await g_rd(ls, a) == 0
+    await ls.cycle((WR_GLB, 0, G_IRQ_CFG, 0xFFFF))                 # Step 3c: [5:0] stored
+    assert await g_rd(ls, G_IRQ_CFG) == 0x3F
+    await ls.cycle((WR_GLB, 0, G_IRQ_CFG, 0))
     assert ls.model.err == 0
     await ls.cycle((WR_GLB, 0, G_FLAGS_SET, 0x1A5))
     assert await g_rd(ls, G_FLAGS_SET) == 0xA5 and await g_rd(ls, G_FLAGS_CLR) == 0xA5
@@ -1370,6 +1377,43 @@ async def test_pin_scenarios(dut):
     dut._log.info(f"pin scenarios: {len(names)} replayed, 0 mismatches")
 
 
+@cocotb.test()
+async def test_irq_scenarios(dut):
+    """Replays every scenario of model/test_irq.py against the RTL, cycle for cycle, with the
+    recorded pin inputs and SPI aborts. The model test asserts the spec (docs/isa.md 9.5);
+    the replay checks RTL == model every clock: pins (pin 11 routing), irq / IRQ_CFG /
+    IRQ_OUT, ERR, PIN_CONFLICT, raw ownership and every host read."""
+    import test_irq as T
+
+    class Rec(Chip):
+        def __init__(self, n):
+            super().__init__(n)
+            self.ops = []
+
+        def cycle(self, ui_in=0, uio_in=0, op=None, spi_abort=False):
+            self.ops.append((op, ui_in, uio_in, spi_abort))
+            return super().cycle(ui_in, uio_in, op, spi_abort)
+
+    ls = Lockstep(dut)
+    names = [n for n in dir(T) if n.startswith("test_")]
+    total = 0
+    for name in names:
+        rec = []
+        orig = T.Chip
+        T.Chip = lambda n, rec=rec: rec.append(Rec(n)) or rec[-1]       # noqa: E731
+        try:
+            getattr(T, name)()                     # asserts the spec on the model
+        finally:
+            T.Chip = orig
+        for chip in rec:                           # a test may build one chip per variant
+            await ls.reset()
+            for op, ui, uio, ab in chip.ops:
+                await ls.cycle(op, ui >> 3, uio, abort=ab)
+            total += len(chip.ops)
+        dut._log.info(f"{name}: {len(rec)} run(s), RTL == model")
+    dut._log.info(f"irq scenarios: {len(names)} replayed, {total} cycles, 0 mismatches")
+
+
 class PinCov:
     """Functional cross coverage for pin ownership (G7), sampled from the model every cycle
     (the model is compared with the RTL every cycle, so bins hit in the model are hit in the RTL).
@@ -1382,13 +1426,17 @@ class PinCov:
         self.drv = set()
         orig = model.drive
 
-        def drive(e, *a, **k):
+        def drive(e, base, count, *a, **k):
             self.drv.add(e)
-            return orig(e, *a, **k)
+            self.drv_pins |= {(e, (base + j) % 20) for j in range(min(count, 16))}
+            return orig(e, base, count, *a, **k)
         model.drive = drive
 
     def pre(self, m, op):
         self.drv = set()
+        self.drv_pins = set()
+        self.icfg = m.irq_cfg
+        self.irq = list(m.irq)
         self.op = op
         self.own = [m.raw_own(e) | m.raw_own(e, True) for e in range(m.n)]
         self.conf = m.conflicts()
@@ -1399,6 +1447,13 @@ class PinCov:
     def post(self, m):
         b, op = self.bins, self.op
         nconf = m.conflicts()
+        if self.icfg >> 4 & 1:                                    # pin 11 routed (Step 3c)
+            b["irq.routed_cycles"] += 1
+            for e in range(min(m.n, 3)):
+                if (e, 11) in self.drv_pins and (m.err & ~self.err) >> (ERR_PIN_DENIED + e) & 1:
+                    b["irq.routed_pin11_drive_denied"] += 1
+        if (self.icfg ^ m.irq_cfg) >> 4 & 1:
+            b["irq.route_on" if m.irq_cfg >> 4 & 1 else "irq.route_off"] += 1
         for k in range(15):
             if self.conf >> k & 1:
                 b[f"conflict.pin{5 + k}"] += 1
@@ -1449,6 +1504,13 @@ class PinCov:
                 b["err_w1c.pin_denied_cleared"] += 1
         elif cmd == EXEC and eng < 3 and (m.err & ~self.err) >> (ERR_PIN_DENIED + eng) & 1:
             b["exec_drive.pin_denied"] += 1
+        elif cmd == WR_GLB and addr == G_IRQ:
+            b["irq.w1c"] += 1
+            for e in range(min(m.n, 3)):
+                if data >> e & 1 and self.irq[e] and m.irq[e]:
+                    b["irq.set_wins_over_w1c"] += 1           # cleared and set in one edge
+                if data >> e & 1 and self.irq[e] and not m.irq[e]:
+                    b["irq.w1c_cleared"] += 1
 
     def required(self, n):
         """Bins every run must hit. release.engX.with_pin_denied is rare in random stimulus
@@ -1459,7 +1521,11 @@ class PinCov:
                 "allow.creates_conflict", "allow.removes_conflict", "conflict_w1c",
                 "conflict_w1c.clears_set_bit", "conflict_w1c.clears_stale_bit",
                 "conflict_w1c.vs_present_conflict", "err_w1c", "err_w1c.pin_denied_cleared",
-                "err_w1c.pin_denied_same_cycle_event", "exec_drive.pin_denied"]
+                "err_w1c.pin_denied_same_cycle_event", "exec_drive.pin_denied",
+                "irq.routed_cycles", "irq.routed_pin11_drive_denied", "irq.route_on",
+                "irq.route_off", "irq.w1c", "irq.w1c_cleared"]
+        # irq.set_wins_over_w1c is counted but rare in random traffic; it is directed in
+        # model/test_irq.py test_set_wins_over_w1c (replayed against the RTL)
         for e in range(min(n, 3)):
             req += [f"denied.eng{e}", f"release.eng{e}.same_cycle_drive"]
             req += [f"release.eng{e}.{o}.restart{r}" for o in ("owned", "unowned") for r in (0, 1)]
@@ -1482,7 +1548,8 @@ class PinCov:
 async def test_random_pins(dut):
     """Constrained random aimed at pin ownership: random programs on all engines with random
     pin bases, random ALLOW writes, releases (alone and with restart / enable changes),
-    PIN_CONFLICT / ERR W1C, raw ownership reads, EXEC drives on disabled engines."""
+    PIN_CONFLICT / ERR W1C, raw ownership reads, EXEC drives on disabled engines, and (Step
+    3c) random IRQ_CFG writes (pin-11 routing on / off, mask, ERR_EN, polarity) and IRQ W1C."""
     seeds = int(os.environ.get("PSEEDS", "8"))
     cycles = int(os.environ.get("CYCLES", "3000"))
     ls = Lockstep(dut)
@@ -1530,6 +1597,11 @@ async def test_random_pins(dut):
                 op = (EXEC, e, 0, rand_word(rng, False))
             elif r < 0.42:
                 op = (WR_CFG, e, rng.choice([2, 3, 4]), rng.getrandbits(16))   # pin bases
+            elif r < 0.44:                                                   # Step 3c
+                op = (WR_GLB, 0, G_IRQ_CFG, rng.getrandbits(4) | rng.choice([0, 0, 0, 0x10])
+                      | rng.choice([0, 0x20]))                       # PIN_EN in 1 of 4 writes
+            elif r < 0.46:
+                op = (WR_GLB, 0, G_IRQ, rng.getrandbits(3))
             cov.pre(ls.model, op)
             await ls.cycle(op, pins_lo, uio)
             cov.post(ls.model)

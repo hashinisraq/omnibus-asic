@@ -18,7 +18,7 @@ from sim import CFG_FIELDS, N_CFG_REGS  # noqa: E402
 from protocols import i2c_word, i2c_wired_and, I2CTarget  # noqa: E402
 
 NOP, WR_IMEM, WR_CFG, WR_TXF, RD_RXF, RD_STATUS, CTRL, EXEC, STEP, RD_DBG, WR_GLB, RD_GLB = range(12)
-G_FLAGS_SET, G_FLAGS_CLR, G_ERR, G_PIN_CONFLICT = 2, 3, 4, 5
+G_FLAGS_SET, G_FLAGS_CLR, G_ERR, G_PIN_CONFLICT, G_IRQ, G_IRQ_CFG = 2, 3, 4, 5, 6, 7
 PROG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "programs")
 
 
@@ -326,3 +326,90 @@ async def test_pin_ownership_via_spi(dut):
     assert int(dut.uo_out.value) & 1 == 0
     assert await h.read(RD_DBG, 0, 7) == 0 and await h.read(RD_GLB, 0, G_ERR) == 0
     dut._log.info("pin ownership over SPI ok")
+
+
+@cocotb.test()
+async def test_irq_via_spi(dut):
+    """Interrupts over the real SPI port and the real pin-11 pad (docs/isa.md 9.5): SYS irq
+    sets IRQ, IRQ_OUT in status bit 13 (MISO header), pin-11 routing with both polarities,
+    W1C acknowledge without restart, routing off restores the stored pin-11 value."""
+    h = Host(dut)
+    await h.start()
+    pad = lambda: (int(dut.uo_out.value) >> 6) & 1        # noqa: E731  (pin 11 = uo[6])
+    await h.frame(WR_CFG, 0, 3, 11 | (1 << 5))            # SET_BASE 11, 1 pin
+    await h.frame(EXEC, 0, 0, 0xC001)                     # engine 0 drives pin 11 = 1
+    assert pad() == 1
+    for pol in (0, 1):
+        await h.frame(WR_GLB, 0, G_IRQ_CFG, 0b001 | 1 << 4 | pol << 5)   # MASK e0, PIN_EN, POL
+        assert pad() == pol                               # IRQ_OUT = 0
+        await h.frame(EXEC, 0, 0, assemble("irq").words[0])
+        assert pad() == 1 - pol                           # IRQ_OUT = 1 (frames are slow)
+        assert await h.read(RD_GLB, 0, G_IRQ) == 0b001
+        st = (await h.frame(NOP)) & 0xFFFF                # MISO header: status snapshot
+        assert st & (1 << 8) and st & (1 << 13), f"status {st:#06x}"
+        await h.frame(WR_GLB, 0, G_IRQ, 0b001)            # acknowledge, no restart
+        assert pad() == pol
+        assert await h.read(RD_GLB, 0, G_IRQ) == 0
+        assert not (await h.frame(NOP)) & (1 << 13)
+    await h.frame(WR_GLB, 0, G_IRQ_CFG, 0)                # routing off
+    assert pad() == 1                                     # engine 0's stored value again
+    assert await h.read(RD_GLB, 0, G_ERR) == 0
+    dut._log.info("IRQ over SPI ok")
+
+
+@cocotb.test()
+async def test_irq_pin11_handover_via_spi(dut):
+    """Pin-11 handover into and out of IRQ routing with a live driver (docs/isa.md 9.4, 9.5;
+    M3 SDF requirement). Engine 0 toggles pin 11 all the time. Routing on: the pad holds
+    IRQ_OUT ^ POL for the whole window (no engine toggle leaks through) and the drive sets
+    PIN_DENIED. Entry and exit happen with IRQ_OUT both 0 and 1, in both polarities; after
+    exit the pad follows the engine again. The SDF run adds the glitch monitor on top."""
+    h = Host(dut)
+    await h.start()
+    pad = lambda: (int(dut.uo_out.value) >> 6) & 1        # noqa: E731  (pin 11 = uo[6])
+
+    async def window(n=120):
+        seen = []
+        for _ in range(n):
+            await FallingEdge(dut.clk)
+            seen.append(pad())
+        return seen
+
+    async def toggling():
+        w = await window()
+        assert 0 in w and 1 in w, "pin 11 not following engine 0 outside routing"
+
+    async def held(v):
+        w = await window()
+        assert set(w) == {v}, f"pad not held at {v} while routed: {w}"
+
+    prog_t = assemble("loop:\n  set pins, 1\n  set pins, 0\n  jmp loop\n")
+    await h.load(0, prog_t, clkdiv_int=3, set_base=11, set_count=1)
+    await h.frame(CTRL, 0, 0, 0x0011)                     # restart + enable engine 0
+    await toggling()
+    irq1 = assemble("irq").words[0]
+    pd0 = 1 << 12                                         # ERR: PIN_DENIED of engine 0
+    for pol in (0, 1):
+        # entry with IRQ_OUT = 0
+        await h.frame(WR_GLB, 0, G_IRQ_CFG, 0b010 | 1 << 4 | pol << 5)  # MASK e1, PIN_EN
+        await held(pol)
+        assert await h.read(RD_GLB, 0, G_ERR) & pd0, "live pin-11 drive not denied"
+        # IRQ_OUT 0 -> 1 while routed (engine 1 is disabled: EXEC is allowed)
+        await h.frame(EXEC, 1, 0, irq1)
+        await held(1 - pol)
+        # exit with IRQ_OUT = 1: the engine takes the pin back
+        await h.frame(WR_GLB, 0, G_IRQ_CFG, 0b010 | pol << 5)
+        await toggling()
+        # entry with IRQ_OUT = 1 (irq[1] still set), then acknowledge while routed
+        await h.frame(WR_GLB, 0, G_IRQ_CFG, 0b010 | 1 << 4 | pol << 5)
+        await held(1 - pol)
+        await h.frame(WR_GLB, 0, G_IRQ, 0b010)            # W1C engine 1, no restart
+        await held(pol)
+        # exit with IRQ_OUT = 0
+        await h.frame(WR_GLB, 0, G_IRQ_CFG, 0)
+        await toggling()
+        await h.frame(WR_GLB, 0, G_ERR, pd0)              # clear PIN_DENIED (no drive denied now)
+        assert not await h.read(RD_GLB, 0, G_ERR) & pd0
+    assert await h.read(RD_GLB, 0, G_PIN_CONFLICT) == 0   # routing never makes a conflict
+    dut._log.info("IRQ pin-11 handover ok")
+
