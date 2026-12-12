@@ -409,8 +409,37 @@ RD_STATUS bit 13 (and the MISO status word) is IRQ_OUT, before polarity.
 With IRQ_CFG = 0 (reset) everything behaves as without §9.5, except that `irq` can be
 cleared by W1C. Turning routing on while an engine still drives pin 11 sets PIN_DENIED, and
 with ERR_EN that raises IRQ_OUT at once. Procedure: release the engine or revoke its ALLOW
-bit 6, clear ERR, then set PIN_EN. The pad is not guaranteed glitch-free while PIN_EN or
-POL change (§9.4); change them while the line is ignored.
+bit 6, clear ERR, then set PIN_EN.
+
+**Physical handover note** (between clock edges; the cycle behaviour above is exact and is
+not changed by this note). The pin-11 pad selects between the routed value
+R = IRQ_OUT XOR POL and the engine value E (pin 11 of the highest engine with raw ownership
+and ALLOW bit 6; 0 when no engine owns it); PIN_EN is the select. The implementation adds the
+consensus term R AND E to the selection, so:
+- select changes with R and E stable and equal: no pad pulse;
+- select changes with R and E stable and different: exactly one pad transition;
+- select changes in the same cycle as R (one write that changes PIN_EN and POL together, or
+  IRQ_OUT changing at that edge) or as E (an engine changing pin 11 at that edge): correct at
+  the cycle level, but the pad can show a pulse shorter than one clock.
+
+Pulse-free handover with the existing controls:
+- Entering: (1) with PIN_EN = 0, write POL (and MASK, ERR_EN) in its own write; (2) keep
+  IRQ_OUT stable: the IRQ bits are sticky, so IRQ_OUT = 1 stays 1 until a W1C or a mask
+  change; IRQ_OUT = 0 stays 0 while every enabled source is quiet, or with MASK = 0 and
+  ERR_EN = 0 (sources can be enabled after the handover: IRQ_OUT then changes alone, a single
+  pad transition); (3) let the engine that owns pin 11 drive E = R and hold it (a program that
+  keeps pin 11 constant, or a stopped engine), or own nothing on pin 11 when R = 0; (4) write
+  IRQ_CFG changing only PIN_EN.
+- Leaving: (1) keep IRQ_OUT stable as above; (2) let the engine drive E = R (the current pad
+  value) and hold it; while routed this drive sets PIN_DENIED, clear it afterwards; (3) write
+  IRQ_CFG changing only PIN_EN (POL unchanged).
+
+Limits: the host cannot observe the cycle at which a running engine program changes pin 11,
+and cannot make an enabled IRQ source quiet. The procedure is therefore guaranteed only when
+the engine holds pin 11 constant around the handover and the sources that could change
+IRQ_OUT are masked or quiet; otherwise the handover is correct at the cycle level and a
+sub-clock pulse is possible. The gate-level SDF runs of the routed design (fast, typical,
+slow) cover these cases (docs/m3_report.md); no claim is made outside the tested conditions.
 
 ---
 
