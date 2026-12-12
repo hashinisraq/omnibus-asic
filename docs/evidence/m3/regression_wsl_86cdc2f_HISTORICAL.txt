@@ -1,0 +1,9 @@
+# HISTORICAL (superseded by the pin-11 hazard fix 014b2f9). WSL, commit 86cdc2f7a180a8201dfcc6340eca2dce5358f495.
+# Tools as in tools_wsl_de93492.txt (Yosys 0.33, Z3 5.5.0, Icarus 12.0, cocotb 2.1.0, Verilator 5.020).
+# bash verif/baseline/run_baseline.sh
+PASS golden_manifest, model_tests, model_pytest, lockstep_n3 (100 s), lockstep_n4 (117 s),
+     random_n3_100x4000 (134 s), tt_top_spi, spi_timing, host_driver, example_01..05,
+     playground_xcheck, formal (2302 s), lint, yosys_check
+failures: 0   (18 / 18)
+# python3 verif/mutation/mutate.py --changed fea17b3 --results results_m3_86cdc2f.json -j 4
+41 mutants: 41 killed (39 by test failure, 2 by timeout), 0 survived, 0 invalid; kill rate 100.0 %
