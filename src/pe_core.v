@@ -169,8 +169,19 @@ module pe_core #(
   // conflict condition (pins 5..19 in bits 14:0): OE has no effect on output-only pins 5..11
   wire [14:0] conf_cond = v_dup[19:5] | {o_dup[19:12], 7'b0};
 
-  // pin 11 with IRQ routing: IRQ_OUT ^ POL on the pad and on the engines' input view
-  wire       pin11  = pin_en ? (irq_out_q ^ irq_cfg_q[5]) : pin_val[11];
+  // pin 11 with IRQ routing: IRQ_OUT ^ POL on the pad and on the engines' input view.
+  // The non-routed input of this mux is the engines' pin-11 value resolved with the unmasked
+  // ALLOW (equal to pin_val[11] whenever routing is off), so it does not depend on PIN_EN:
+  // when routing turns off, the mux select changes while its data input is already stable,
+  // and the pad cannot pulse at the handover (pin_val[11] itself is forced low by PIN_EN).
+  reg        pin11_eng;
+  integer    e11;
+  always @* begin
+    pin11_eng = 1'b0;
+    for (e11 = 0; e11 < N; e11 = e11 + 1)
+      if (e_out_own[20*e11 + 11] && e_allow[15*e11 + 6]) pin11_eng = e_out_val[20*e11 + 11];
+  end
+  wire       pin11  = pin_en ? (irq_out_q ^ irq_cfg_q[5]) : pin11_eng;
   assign uo_pins = {pin11, pin_val[10:5]};
   assign uio_out = pin_val[19:12];
   assign uio_oe  = pin_oe[19:12];

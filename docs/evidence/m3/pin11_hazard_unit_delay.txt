@@ -1,0 +1,22 @@
+# Pin-11 handover hazard check, pre-layout gate netlists (Yosys 0.71 synth + abc, IHP typ liberty,
+# PDK e73adb40), Icarus 12.0 -gspecify with unit-delay models (verif/gl_sdf/unit_delay_models.py,
+# 0.1 ns per arc, 267 paths), glitch monitor of tb_sdf.v. Not a timing sign-off.
+# Tests: test_irq_via_spi, test_irq_pin11_handover_via_spi (+ glitch report).
+
+RTL 86cdc2f, zero delay:  glitch monitor (no SDF): 1299 output transitions, 1 pulses narrower than one clock, narrowest pulse 0.000 ns, smallest clk-to-output delay 0.000 ns; first on uo_out[6] at 278738.908 ns, width 0.000 ns
+RTL 86cdc2f, unit delay:  glitch monitor (no SDF): 1299 output transitions, 2 pulses narrower than one clock, narrowest pulse 0.300 ns, smallest clk-to-output delay 0.100 ns; first on uo_out[6] at 278739.508 ns, width 0.300 ns
+  -> 0.3 ns pulse on uo_out[6] at the exit handover (IRQ_CFG -> 0): the mux select (PIN_EN)
+     and its non-routed data input pin_val[11] (masked by PIN_EN through ALLOW_eff) switch at
+     the same edge. Real hazard.
+
+RTL with pin11_eng fix (equivalent to 86cdc2f, rtl_equiv_ref.sh: N=3 8236/8236, N=4 10686/10686, no blacklist):
+  unit delay:  glitch monitor (no SDF): 1299 output transitions, 2 pulses narrower than one clock, narrowest pulse 0.200 ns, smallest clk-to-output delay 0.100 ns; first on uo_out[6] at 535277.573 ns, width 33.034 ns
+  pulses on uo_out[6]:
+    535277.573 ns, 33.034 ns: functional one-clock pulse (engine 0 set pin 11 one clock
+      before routing on; RTL shows exactly one clock, 33.334 ns; edges from two flops)
+    647980.027 ns, 0.200 ns: static hazard; the test's final exit writes IRQ_CFG = 0, which
+      changes PIN_EN and POL in the same write, so select and routed data switch together
+
+Rule-following sequence (POL written alone while routing is off; PIN_EN toggled with POL
+unchanged), same netlist and models:
+  glitch monitor (no SDF): 1482 output transitions, 0 pulses narrower than one clock, narrowest pulse 33.434 ns, smallest clk-to-output delay 0.100 ns

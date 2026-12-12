@@ -2,7 +2,8 @@
 # SPDX-FileCopyrightText: © 2026 Hashin Israq
 # SPDX-License-Identifier: Apache-2.0
 # Gate-level SDF simulation of the full-chip tests at the three sign-off corners, with the
-# glitch monitor (M2 G4).
+# glitch monitor (M2 G4), then (Step 3c) a handover-only pass per corner with the IRQ pin-11
+# handover tests, whose glitch report is kept apart (glitch_handover.txt).
 #   verif/gl_sdf/run_gl_sdf.sh <final.nl.v> <stapostpnr_dir> [out_dir]
 # <stapostpnr_dir> is the '*-openroad-stapostpnr' folder of the GDS run (one subfolder per
 # corner with the post-route SDF). Needs iverilog 12, cocotb, git (PDK models are fetched
@@ -42,9 +43,24 @@ for c in $CORNERS; do
       > "$OUT/sim_$c.log" 2>&1; echo "$c exit $?" >> "$OUT/exit.txt" ) &
 done
 wait
+# Step 3c: handover-only pass per corner (IRQ pin-11 handover tests and the glitch report
+# alone), so the transition and glitch counts belong to those tests only
+HO='test_irq_pin11_handover_via_spi\|test_irq_via_spi\|test_zz'
+rm -f "$OUT/glitch_handover.txt"
+for c in $CORNERS; do
+  ( make NETLIST="$NL" SDF="$OUT/$c.sdf" SDF_CORNER=$c MODELS="$OUT/models" SIM_BUILD=sim_build/ho_$c \
+      COCOTB_TEST_FILTER="$HO" COCOTB_RESULTS_FILE="$OUT/results_handover_$c.xml" \
+      GLITCH_OUT="$OUT/glitch_handover.txt" > "$OUT/sim_handover_$c.log" 2>&1
+    echo "handover $c exit $?" >> "$OUT/exit.txt" ) &
+done
+wait
 cat "$OUT/exit.txt"
 for c in $CORNERS; do
   echo "== $c"; grep -E "^\s+\*\* (test|TESTS)" "$OUT/sim_$c.log" | sed 's/^ *//'
 done
+for c in $CORNERS; do
+  echo "== handover $c"; grep -E "^\s+\*\* (test|TESTS)" "$OUT/sim_handover_$c.log" | sed 's/^ *//'
+done
 cat "$OUT/selftest.txt" "$OUT/glitch_report.txt"
+echo "handover-only passes:"; cat "$OUT/glitch_handover.txt"
 ! grep -q "exit [^0]" "$OUT/exit.txt"
