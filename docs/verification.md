@@ -11,7 +11,7 @@ reproduce it is given in each section and collected in §10.
 | Golden model | Does a program do what the spec says, against an independent device model? | 46 protocol and feature tests |
 | RTL lockstep | Does the RTL do exactly what the model does, every clock? | 32 directed tests, 0 mismatches |
 | Constrained random | ... also on random programs, configs, pins and host traffic? | 100 seeds x 4,000 cycles, plus global-register and pin-ownership random runs (8 seeds x 3,000 cycles each), 0 mismatches |
-| Full chip over SPI | Does it work through the real host port, also as a gate netlist? | 8 tests, RTL and gate level |
+| Full chip over SPI | Does it work through the real host port, also as a gate netlist? | 9 tests, RTL and gate level |
 | Host driver | Does the host library drive the chip correctly? | 9 tests on the model behind the SPI frame protocol |
 | Third-party RTL | Does the I2C program talk to RTL nobody on the project wrote? | OpenCores `i2cSlave`, passes (local check) |
 | Formal proofs | Do key properties hold for every input, not only tested ones? | 3 block proofs plus the illegal-EXEC variants, unbounded (k-induction); unbounded equivalence with the approved Step 1 core (spec 6.1); structural host-bus check |

@@ -20,3 +20,20 @@ RTL with pin11_eng fix (equivalent to 86cdc2f, rtl_equiv_ref.sh: N=3 8236/8236, 
 Rule-following sequence (POL written alone while routing is off; PIN_EN toggled with POL
 unchanged), same netlist and models:
   glitch monitor (no SDF): 1482 output transitions, 0 pulses narrower than one clock, narrowest pulse 33.434 ns, smallest clk-to-output delay 0.100 ns
+
+## Option A tests (mandatory safe sequence + diagnostic), unit delay, classified (classify_pulses.py, tol 2 ns)
+RTL 014b2f9 netlist (plain AND-OR mux, synthesized as a22oi without consensus term):
+  uo_out[6] t_end=353007460.0 ps width=200.0 ps level_after=0  GLITCH
+  uo_out[6] t_end=866317726.0 ps width=200.0 ps level_after=0  GLITCH
+  uo_out[6] t_end=1157323547.0 ps width=200.0 ps level_after=0  GLITCH
+  uo_out[6] t_end=1305859751.0 ps width=100.0 ps level_after=1  GLITCH
+  pulses: 4 total, 0 functional one-clock transitions, 4 glitches (tol 2000 ps, period 33334 ps)
+  -> 0.2 ns pulses at the safe-sequence exits with pad 0 (353007 ns: POL 0 / IRQ_OUT 0;
+     866318 ns: POL 1 / IRQ_OUT 1): static hazard of the AND-OR mux with equal stable inputs.
+
+Final RTL (consensus term R AND E, OR kept as module pe_or3_keep; netlist: sg13cmos5l_or3_1
+with the three terms; equivalent to 014b2f9, rtl_equiv_ref.sh N=3 8269/8269, N=4 10719/10719):
+  uo_out[6] t_end=1305859851.0 ps width=100.0 ps level_after=1  GLITCH
+  pulses: 1 total, 0 functional one-clock transitions, 1 glitches (tol 2000 ps, period 33334 ps)
+  -> mandatory safe sequence: 0 pulses. The remaining glitch (1305859.851 ns) is diagnostic
+     case (b): one write changing PIN_EN and POL together (IRQ_CFG -> 0x32), documented limit.
