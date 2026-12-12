@@ -1,0 +1,11 @@
+commit de9349299483cd3dec46b098922bb269635698d9 (m3-irq)
+Yosys 0.33 (git sha1 2584903a060)
+Z3 version 5.5.0 - 64 bit
+yosys /usr/bin/yosys  smtbmc /usr/bin/yosys-smtbmc
+cocotb 2.1.0
+Icarus Verilog version 12.0 (stable) ()
+Verilator 5.020 2024-01-01 rev (Debian 5.020-1)
+6.18.58.1-microsoft-standard-WSL2
+command: bash verif/baseline/run_baseline.sh
+lint: /tmp/protoemu_baseline/lint.log is 0 bytes (verilator --lint-only -Wall prints nothing when clean); step PASS
+standalone formal (formal_standalone_wsl.txt): corroborating only; started in the same working tree around the checkout of m3-irq, so its commit is not asserted
