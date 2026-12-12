@@ -88,6 +88,10 @@ programs again after switching projects.
 | `write(eng, word)`, `write_all(eng, words)` | push TX words, waiting while the FIFO is full |
 | `read(eng)`, `read_all(eng)`, `read_n(eng, n)` | pop RX words |
 | `status()`, `rx_ready(eng)`, `irq(eng)` | FIFO and IRQ status |
+| `irq_pending()`, `irq_ack(mask)` | sticky IRQ bits of engines 0..2 / clear them (W1C, no restart) |
+| `irq_config(mask, err=False, pin=False, active_low=False)` | IRQ_CFG: engine mask, ERR aggregation, IRQ_OUT on pin 11 (`uo[6]`), polarity (isa.md §9.5) |
+| `irq_out()` | IRQ_OUT as RD_STATUS bit 13 (before polarity) |
+| `errors()`, `clear_errors(mask)`, `glb_read(a)`, `glb_write(a, v)` | ERR register and raw global register access |
 | `debug(eng, "pc" / "x" / "y" / "osr" / "isr" / "crc" / "flags")` | read engine state |
 | `debug(eng, "own" / "own_oe")` | raw pin ownership: value of pins 5..19 / OE of pins 12..19 (isa.md §9.4) |
 | `configure(eng, allow=mask)` | pins 5..19 the engine may own (bit k = pin 5+k, default all) |

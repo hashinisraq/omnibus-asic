@@ -129,6 +129,12 @@ mask (config register 11, every pin allowed after reset), and a CTRL write can r
 engine's pins. Two engines owning the same pin are latched in PIN_CONFLICT, and a drive outside
 ALLOW sets PIN_DENIED in ERR. Details: [docs/isa.md](docs/isa.md) section 9.4.
 
+Interrupts: each engine has a sticky IRQ bit (set by `irq`, a line-coder stuff error or a
+Manchester violation; cleared by W1C or restart). IRQ_CFG (global register 7) selects which
+engines and whether any ERR bit raise IRQ_OUT, and can route IRQ_OUT to `uo[6]` (pin 11) with
+either polarity, so a host can wait on a pin in place of polling. Details:
+[docs/isa.md](docs/isa.md) section 9.5.
+
 ## Repository layout
 
 | Path | Contents |
@@ -149,10 +155,10 @@ Full write-up: [docs/verification.md](docs/verification.md).
 
 | Layer | Result |
 |---|---|
-| Golden model (`model/sim.py`) vs independent reference devices (`model/protocols.py`) | 46 protocol and feature tests, 13 global-register tests, 15 pin-ownership tests, golden program manifest (44 programs, 540 words) |
-| RTL lockstep: pins, flags, ERR, PIN_CONFLICT, raw pin ownership of every engine, host reads and every engine register compared **every clock** | 31 directed tests (one replays all 15 pin-ownership scenarios), 0 mismatches |
+| Golden model (`model/sim.py`) vs independent reference devices (`model/protocols.py`) | 46 protocol and feature tests, 13 global-register tests, 15 pin-ownership tests, 11 IRQ tests, golden program manifest (44 programs, 540 words) |
+| RTL lockstep: pins, flags, ERR, PIN_CONFLICT, raw pin ownership of every engine, IRQ state, host reads and every engine register compared **every clock** | 32 directed tests (two replay all 15 pin-ownership and all 11 IRQ scenarios), 0 mismatches |
 | Constrained random lockstep (random programs, configs, pins, host traffic, line coder) | 100 seeds x 4,000 cycles, plus 8 seeds x 3,000 cycles with global-register traffic, invalid commands and SPI aborts, plus 8 seeds x 3,000 cycles with random ALLOW, releases and conflict / error clears; 0 mismatches |
-| Full chip over the SPI host port, RTL and **gate level** | 6 tests incl. 3 protocols on 3 engines at once, the global registers and pin ownership |
+| Full chip over the SPI host port, RTL and **gate level** | 8 tests incl. 3 protocols on 3 engines at once, the global registers, pin ownership, IRQ and the pin-11 handover |
 | Gate level **with post-route SDF delays** at the fast, typical and slow corners, glitch monitor on all outputs | pin-handover tests pass at all 3 corners, 0 glitches |
 | SPI host-port timing at the documented bounds (random clock phase), below-bound sensitivity; on-die T_IO share from post-route data | pass; on-die T_IO 0.7 to 1.8 ns (physical T_IO measured at bring-up) |
 | **Formal proofs** (Yosys + Z3, k-induction, unbounded): host port frame decode and abort, host-bus stability and exclusivity, FIFO order and limits, line-coder stuffing, pin ownership (ALLOW masking, release, PIN_CONFLICT, PIN_DENIED, raw readback), flags, ERR / BAD_CMD / global register reads; plus unbounded equivalence with the approved Step 1 core under the compatibility constraints, and a structural check of the host bus | all proved |
@@ -160,7 +166,7 @@ Full write-up: [docs/verification.md](docs/verification.md).
 | **Mutation testing**: one bug inserted at a time, do the tests notice? | 180 of 194 valid mutants killed (92.8 %); all 14 survivors checked by hand: no visible effect |
 | **Independent decoding** with sigrok (shares no code with this project) | 23 of 25 cases, 2 decoder limits |
 | Third-party RTL: I2C program vs OpenCores `i2cSlave` over host SPI | passes (local check, source not redistributed) |
-| Host driver (`host/`) on the model behind the SPI frame protocol | 8 tests incl. all examples |
+| Host driver (`host/`) on the model behind the SPI frame protocol | 9 tests incl. all examples and the IRQ API |
 | Browser playground model (`playground/emu.js`) vs Python model: random programs and configs, plus every host command (global registers, pin ownership, invalid commands, W1C, each error) through the same cycle function | 421 scenarios (300 random, 100 random host-command, 21 directed), 334,097 clocks, 0 mismatches |
 | Verilator `-Wall` lint | clean |
 

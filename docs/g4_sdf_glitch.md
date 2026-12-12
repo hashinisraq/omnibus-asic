@@ -80,8 +80,9 @@ annotated. The values scale with the corner as expected; zero would mean no anno
 Full suite: all six tests of `test/test.py` at all three corners, run by `run_gl_sdf.sh` in
 WSL. Results are recorded in the consolidated M2 report.
 
-Covered handovers: ALLOW changes, conflicts, PIN_DENIED and release. IRQ routing (pin 11) does
-not exist yet; it is added in Step 3c, and this run is repeated there (frozen spec, Step 5).
+Covered handovers: ALLOW changes, conflicts, PIN_DENIED and release. Step 3c adds the pin-11
+handover into and out of IRQ routing (`test_irq_pin11_handover_via_spi`, `test_irq_via_spi`);
+the run is repeated on the M3 netlist and SDF, results in docs/m3_report.md.
 
 ## Finding: test order dependency in `test_global_regs_via_spi` (fixed)
 
