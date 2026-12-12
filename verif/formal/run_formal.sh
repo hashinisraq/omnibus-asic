@@ -50,10 +50,11 @@ cover () {   # name depth defines files...
 }
 [ -f fv_engine.v ] && cover cover_engine 8 -DFV_COVER_ENGINE $SRC/pe_engine.v fv_engine.v
 [ -f fv_core.v ]   && cover cover_core 14 -DFV_COVER_CORE $SRC/pe_core.v $SRC/pe_engine.v fv_core.v
+[ -f fv_core.v ]   && cover cover_irq 14 -DFV_COVER_IRQ $SRC/pe_core.v $SRC/pe_engine.v fv_core.v
 # G3: compatibility with the approved Step 1 core (frozen spec 6.1), unbounded equivalence
 t0=$SECONDS
 if OUT=build bash compat/equiv_compat.sh 4 > $OUT/compat_equiv.log 2>&1; then
-  echo "PASS  compat_equiv (Step 3a core == Step 1 core under the 6.1 constraints, equiv_induct -seq 4, $((SECONDS-t0)) s)"
+  echo "PASS  compat_equiv (current core == Step 1 core under the 6.1 constraints, equiv_induct -seq 4, $((SECONDS-t0)) s)"
 else
   echo "FAIL  compat_equiv (see $OUT/compat_equiv.log)"; fails=$((fails+1))
 fi

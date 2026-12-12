@@ -6,7 +6,10 @@
 # status words (status, u_core.h_status, u_core.status_w) and the raw read data (rdata,
 # u_core.h_rdata, which carries status for RD_STATUS) out of the net matching: their bit 12
 # (ERR_ANY, which in Step 3a includes CONFLICT_ANY) is outside the 6.1 contract. The compared
-# outputs st = status[11:0] and rd (masked read data) are still matched and proven. (equiv_make by net name, equiv_simple and
+# outputs st = status[11:0] and rd (masked read data) are still matched and proven. Step 3c:
+# the engine-internal n_irq (u_core.g_eng[e].u_eng.n_irq) is also kept out: in Step 1 it is
+# the next sticky IRQ value, in Step 3c the one-cycle IRQ event (the sticky bit moved to the
+# core), so the same name has a different meaning. status[11:8] (the sticky bits) stays compared. (equiv_make by net name, equiv_simple and
 # equiv_induct over SEQ steps, equiv_status -assert). Exit code 0 = every matched net proven.
 #   verif/formal/compat/equiv_compat.sh [SEQ]
 set -u

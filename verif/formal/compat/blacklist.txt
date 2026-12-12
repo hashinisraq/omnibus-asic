@@ -3,3 +3,6 @@ u_core.h_status
 u_core.status_w
 rdata
 u_core.h_rdata
+u_core.g_eng[0].u_eng.n_irq
+u_core.g_eng[1].u_eng.n_irq
+u_core.g_eng[2].u_eng.n_irq

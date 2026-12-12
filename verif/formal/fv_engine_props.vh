@@ -15,6 +15,9 @@
 `endif
 
   wire f_ok = !f_init && rst_n;
+  // pins an engine may drive without PIN_DENIED (docs/isa.md 9.4, 9.5): ALLOW, and not pin 11
+  // (ALLOW bit 6) while IRQ routing locks it
+  wire [14:0] f_alw = allow & ~{8'b0, pin11_lock, 6'b0};
 
   // ---------------- FIFO bookkeeping ----------------
   always @(posedge clk) if (f_ok) begin
@@ -117,7 +120,7 @@
         assert (oe_own == $past(oe_own) && oe_val == $past(oe_val));
       end
       // a pin 5..19 that becomes owned while outside ALLOW was a denied drive
-      if (|((f_own_all & ~$past(f_own_all) & ~{$past(allow), 5'b0}) & 20'hFFFE0))
+      if (|((f_own_all & ~$past(f_own_all) & ~{$past(f_alw), 5'b0}) & 20'hFFFE0))
         assert ($past(pin_denied));
     end
   end
@@ -137,15 +140,15 @@
   end
   always @* if (f_ok && issue) begin
     // side-set, also of an instruction that stalls in this cycle
-    if (side_en && |(f_dr_side[39:25] & ~allow)) assert (pin_denied);
+    if (side_en && |(f_dr_side[39:25] & ~f_alw)) assert (pin_denied);
     // the instruction's own drive (OUT / SET / MOV pins or pindirs, line coder) when it completes
-    if (!stall && ed_valid && |(f_dr_ed[39:25] & ~allow)) assert (pin_denied);
+    if (!stall && ed_valid && |(f_dr_ed[39:25] & ~f_alw)) assert (pin_denied);
     // and nothing else sets it
-    if (pin_denied) assert ((side_en && |(f_dr_side[39:25] & ~allow)) ||
-                            (!stall && ed_valid && |(f_dr_ed[39:25] & ~allow)));
+    if (pin_denied) assert ((side_en && |(f_dr_side[39:25] & ~f_alw)) ||
+                            (!stall && ed_valid && |(f_dr_ed[39:25] & ~f_alw)));
   end
   always @(posedge clk) if (f_ok && $past(f_ok) && $past(pin_denied) && !$past(pin_release))
-    assert (|(f_own_all[19:5] & ~$past(allow)));
+    assert (|(f_own_all[19:5] & ~$past(f_alw)));
 
   // ---------------- divider (frozen spec, Step 3b section "Fractional CLKDIV") ----------------
   // In every enabled cycle acc advances by 256 and wraps by div when it reaches it, whatever
@@ -162,6 +165,16 @@
   // instruction's delay. Holds with and without the host rule (FV_EXEC_ANY).
   always @(posedge clk) if (f_ok && $past(f_ok) && !$past(restart) && $past(exec_valid) && !$past(step))
     assert (delay == $past(delay));
+
+  // ---------------- IRQ events (docs/isa.md 9.5) ----------------
+  // F_IRQ_EV: an IRQ event needs a completing instruction and no restart; a completing
+  // `SYS irq` (op 111, sub 101) always raises one; any other event comes from the line coder
+  // (stuff error / Manchester violation, only possible on a line-coded IN)
+  always @* if (f_ok) begin
+    if (irq_set) assert (issue && !stall && !restart);
+    if (issue && !stall && !restart && op == 3'b111 && args[7:5] == 3'b101) assert (irq_set);
+    if (irq_set && !(op == 3'b111 && args[7:5] == 3'b101)) assert (lc_act && op == 3'b010);
+  end
 
 `ifdef FV_COVER_ENGINE
   // G2: reachability of the key antecedents of the pin-ownership properties
