@@ -14,9 +14,9 @@ need silicon. Requested: M2 closure review.
 |---|---|---|---|
 | Full regression | a0f6dde | 17 / 17 PASS, 0 failures (formal 1058 s) | `m2_results/m2_regression_final.txt` |
 | Full regression | fa206e9 (G3) | 16 / 16 PASS (formal 899 s, native Yosys) | `m2_results/m2_regression_g3_fa206e9.txt` |
-| Formal suite incl. G2 covers | final tip | sandbox: all PASS; WSL run pending | `verif/formal/run_formal.sh` |
+| Formal suite incl. G2 covers | da52c3d | 11 / 11 PASS on native Yosys (WSL): core induction 354 s, core_exec_any 431 s, cover_core 107 s, compat_equiv 226 s | `m2_results/m2_formal_final.txt` |
 | Mutation, changed lines (fresh run) | adfb820 RTL = da51205 RTL | 160 mutants: 147 killed, 12 survived, 1 invalid; identical, mutant for mutant, to the committed `results_changed.json` | `m2_results/m2_mutation_fresh.txt`, `results_changed_fresh.json` |
-| Gate-level SDF, full suite, 3 corners | a0f6dde, netlist / SDF of run 48817588543 | 6 / 6 tests PASS at fast, typ, slow; 0 glitches in 378 output transitions per corner; monitor self-test PASS | `m2_results/gl_sdf_run.txt`, `gl_sdf_out.zip` |
+| Gate-level SDF, full suite, 3 corners | a0f6dde, netlist / SDF of run 48817588543 | 6 / 6 tests PASS at fast, typ, slow; 0 glitches in 378 output transitions per corner; monitor self-test PASS. Input sha256 (provenance.txt) identical to the recorded run 48817588543 files: netlist add562af..., SDF fast 9c4e8233..., typ 3c241fe9..., slow 3d7cdd1f... | `m2_results/gl_sdf_run.txt`, `gl_sdf_out.zip` |
 
 Regression steps at a0f6dde, in order:
 - golden_manifest, model_tests, model_pytest;
@@ -47,7 +47,7 @@ Coverage that was added after the first mutation run: the two BAD_CMD mutants (2
 
 ## 3. Formal (G2, G3, G8)
 
-`verif/formal/run_formal.sh`. Runtimes in the sandbox (YoWASP Yosys 0.71, Z3 5.5.0):
+`verif/formal/run_formal.sh`. Runtimes in the sandbox (YoWASP Yosys 0.71, Z3 5.5.0); the WSL run on native Yosys is in section 1:
 
 | Step | Kind | Result | Time |
 |---|---|---|---|
@@ -146,6 +146,7 @@ PROPOSED (C3).
 | SDF run of IRQ pin-11 handovers | after Step 3c | g4_sdf_glitch.md |
 | Experiment 3 re-evaluation on the integrated design | M5 | routed/experiments/README.md |
 | Timing checks in gate-level simulation | covered by STA; Icarus 12 cannot evaluate them | g4_sdf_glitch.md |
+| Yosys warnings "Range select out of bounds" from the helper function at `fv_core_props.vh:18` (pre-existing, no effect on results) | cleanup, M3 | verif/formal |
 
 ## 10. Commits on `m2-closure` (oldest first)
 
