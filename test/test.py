@@ -357,59 +357,126 @@ async def test_irq_via_spi(dut):
     dut._log.info("IRQ over SPI ok")
 
 
+def _pad11(dut):
+    return (int(dut.uo_out.value) >> 6) & 1               # pin 11 = uo[6]
+
+
+async def _window(dut, n=120):
+    seen = []
+    for _ in range(n):
+        await FallingEdge(dut.clk)
+        seen.append(_pad11(dut))
+    return seen
+
+
+async def _held(dut, v, what):
+    w = await _window(dut)
+    assert set(w) == {v}, f"{what}: pad not held at {v}: {w}"
+
+
+async def _engine0_drives(h, v):
+    """Engine 0 runs 'set pins, v' in a loop (a live driver that re-drives pin 11 = v)."""
+    await h.frame(CTRL, 0, 0, 0x0000)                     # stop all engines
+    for i, w in enumerate(assemble(f"loop:\n  set pins, {v}\n  jmp loop\n").words):
+        await h.frame(WR_IMEM, 0, i, w)
+    await h.frame(CTRL, 0, 0, 0x0011)                     # restart + enable engine 0
+
+
 @cocotb.test()
 async def test_irq_pin11_handover_via_spi(dut):
-    """Pin-11 handover into and out of IRQ routing with a live driver (docs/isa.md 9.4, 9.5;
-    M3 SDF requirement). Engine 0 toggles pin 11 all the time. Routing on: the pad holds
-    IRQ_OUT ^ POL for the whole window (no engine toggle leaks through) and the drive sets
-    PIN_DENIED. Entry and exit happen with IRQ_OUT both 0 and 1, in both polarities; after
-    exit the pad follows the engine again. The SDF run adds the glitch monitor on top."""
+    """Mandatory pin-11 handover (docs/isa.md 9.5, physical handover note; M3 SDF exit
+    criterion). Documented safe sequence: POL written while routing is off, IRQ_OUT stable,
+    the engine's pin-11 value prepared equal to the routed value IRQ_OUT ^ POL, then routing
+    turned on and off in writes that change only PIN_EN. Engine 0 is a live driver that keeps
+    re-driving pin 11 (PIN_DENIED while routed). Every combination of POL (0, 1) and IRQ_OUT
+    (0, 1), entry and exit; the pad must hold its value over each handover window. The SDF run
+    checks the same sequences for pulses."""
     h = Host(dut)
     await h.start()
-    pad = lambda: (int(dut.uo_out.value) >> 6) & 1        # noqa: E731  (pin 11 = uo[6])
-
-    async def window(n=120):
-        seen = []
-        for _ in range(n):
-            await FallingEdge(dut.clk)
-            seen.append(pad())
-        return seen
-
-    async def toggling():
-        w = await window()
-        assert 0 in w and 1 in w, "pin 11 not following engine 0 outside routing"
-
-    async def held(v):
-        w = await window()
-        assert set(w) == {v}, f"pad not held at {v} while routed: {w}"
-
-    prog_t = assemble("loop:\n  set pins, 1\n  set pins, 0\n  jmp loop\n")
-    await h.load(0, prog_t, clkdiv_int=3, set_base=11, set_count=1)
-    await h.frame(CTRL, 0, 0, 0x0011)                     # restart + enable engine 0
-    await toggling()
+    await h.load(0, assemble("loop:\n  set pins, 0\n  jmp loop\n"), clkdiv_int=3, set_base=11,
+                 set_count=1)
     irq1 = assemble("irq").words[0]
     pd0 = 1 << 12                                         # ERR: PIN_DENIED of engine 0
+    MASK = 0b010                                          # IRQ_OUT follows engine 1's IRQ
     for pol in (0, 1):
-        # entry with IRQ_OUT = 0
-        await h.frame(WR_GLB, 0, G_IRQ_CFG, 0b010 | 1 << 4 | pol << 5)  # MASK e1, PIN_EN
-        await held(pol)
-        assert await h.read(RD_GLB, 0, G_ERR) & pd0, "live pin-11 drive not denied"
-        # IRQ_OUT 0 -> 1 while routed (engine 1 is disabled: EXEC is allowed)
-        await h.frame(EXEC, 1, 0, irq1)
-        await held(1 - pol)
-        # exit with IRQ_OUT = 1: the engine takes the pin back
-        await h.frame(WR_GLB, 0, G_IRQ_CFG, 0b010 | pol << 5)
-        await toggling()
-        # entry with IRQ_OUT = 1 (irq[1] still set), then acknowledge while routed
-        await h.frame(WR_GLB, 0, G_IRQ_CFG, 0b010 | 1 << 4 | pol << 5)
-        await held(1 - pol)
-        await h.frame(WR_GLB, 0, G_IRQ, 0b010)            # W1C engine 1, no restart
-        await held(pol)
-        # exit with IRQ_OUT = 0
-        await h.frame(WR_GLB, 0, G_IRQ_CFG, 0)
-        await toggling()
-        await h.frame(WR_GLB, 0, G_ERR, pd0)              # clear PIN_DENIED (no drive denied now)
-        assert not await h.read(RD_GLB, 0, G_ERR) & pd0
+        for irq in (0, 1):
+            r = irq ^ pol                                 # routed pad value
+            tag = f"POL={pol} IRQ_OUT={irq}"
+            await h.frame(WR_GLB, 0, G_IRQ_CFG, MASK | pol << 5)   # routing off, POL set alone
+            if irq:
+                await h.frame(EXEC, 1, 0, irq1)           # engine 1 (disabled) raises IRQ
+            else:
+                await h.frame(WR_GLB, 0, G_IRQ, 0b010)    # clear it
+            await _engine0_drives(h, r)                   # engine value prepared = routed value
+            await h.frame(WR_GLB, 0, G_ERR, pd0)
+            await _held(dut, r, f"{tag} before entry")
+            st = (await h.frame(NOP)) & 0xFFFF
+            assert bool(st & (1 << 13)) == bool(irq), f"{tag}: IRQ_OUT {st:#06x}"
+            await h.frame(WR_GLB, 0, G_IRQ_CFG, MASK | 1 << 4 | pol << 5)   # entry: PIN_EN only
+            await _held(dut, r, f"{tag} entry")
+            assert await h.read(RD_GLB, 0, G_ERR) & pd0, f"{tag}: live drive not denied"
+            await h.frame(WR_GLB, 0, G_IRQ_CFG, MASK | pol << 5)            # exit: PIN_EN only
+            await _held(dut, r, f"{tag} exit")
     assert await h.read(RD_GLB, 0, G_PIN_CONFLICT) == 0   # routing never makes a conflict
-    dut._log.info("IRQ pin-11 handover ok")
+    dut._log.info("IRQ pin-11 handover (safe sequence) ok")
+
+
+# Diagnostic handover cases outside the documented safe sequence. They check cycle-level
+# behaviour only (the pad value in each steady window); pulses at the transitions are
+# recorded by the SDF glitch monitor and reported, not asserted (docs/isa.md 9.5 note).
+# d = 397: IRQ_OUT changes on the same clock edge as PIN_EN (measured: the routing write lands
+# 398 cycles after the CTRL frame, IRQ_OUT rises d + 1 cycles after it); +-2 cycles around it.
+DIAG_COINCIDE = [int(x) for x in os.environ.get("DIAG_COINCIDE", "395 396 397 398 399").split()]
+
+
+@cocotb.test()
+async def test_irq_pin11_diag_via_spi(dut):
+    """Diagnostic pin-11 handovers: (a) a toggling engine driver at entry and exit, (b) a single
+    write changing PIN_EN and POL together, (c) entry and exit with stable but different mux
+    inputs (one pad transition), (d) an IRQ_OUT change in the same cycle as the routing
+    select (engine 1 raises IRQ after a clock-divider delay, swept over DIAG_COINCIDE)."""
+    h = Host(dut)
+    await h.start()
+    MASK = 0b010
+    irq1 = assemble("irq").words[0]
+    # (a) toggling driver
+    await h.load(0, assemble("loop:\n  set pins, 1\n  set pins, 0\n  jmp loop\n"), clkdiv_int=3,
+                 set_base=11, set_count=1)
+    await h.frame(CTRL, 0, 0, 0x0011)
+    for pol in (0, 1):
+        await h.frame(WR_GLB, 0, G_IRQ_CFG, MASK | pol << 5)
+        w = await _window(dut)
+        assert 0 in w and 1 in w, "engine not toggling"
+        await h.frame(WR_GLB, 0, G_IRQ_CFG, MASK | 1 << 4 | pol << 5)
+        await _held(dut, pol, "(a) toggling driver, routed")
+        await h.frame(WR_GLB, 0, G_IRQ_CFG, MASK | pol << 5)
+        w = await _window(dut)
+        assert 0 in w and 1 in w, "(a) engine not restored"
+    # (b) PIN_EN and POL in one write (engine holds 1)
+    await _engine0_drives(h, 1)
+    await h.frame(WR_GLB, 0, G_IRQ, 0b010)
+    await h.frame(WR_GLB, 0, G_IRQ_CFG, MASK)             # POL 0, routing off
+    await h.frame(WR_GLB, 0, G_IRQ_CFG, MASK | 1 << 4 | 1 << 5)   # PIN_EN and POL together
+    await _held(dut, 1, "(b) combined entry")             # IRQ_OUT 0 ^ POL 1
+    await h.frame(WR_GLB, 0, G_IRQ_CFG, MASK)             # PIN_EN and POL together
+    await _held(dut, 1, "(b) combined exit")
+    # (c) stable, different inputs: engine 1, routed 0 (POL 0, IRQ_OUT 0)
+    await h.frame(WR_GLB, 0, G_IRQ_CFG, MASK | 1 << 4)
+    await _held(dut, 0, "(c) entry to routed 0")
+    await h.frame(WR_GLB, 0, G_IRQ_CFG, MASK)
+    await _held(dut, 1, "(c) exit to engine 1")
+    # (d) IRQ_OUT changes in the cycle of the select change
+    await h.load(1, assemble("irq\nloop:\n  jmp loop\n"), clkdiv_int=1)
+    for d in DIAG_COINCIDE:
+        await _engine0_drives(h, 0)                       # engine 0 = 0
+        await h.frame(WR_GLB, 0, G_IRQ, 0b010)
+        await h.frame(WR_GLB, 0, G_IRQ_CFG, MASK)         # POL 0, routing off: pad 0
+        await h.frame(WR_CFG, 1, 0, d)                    # engine 1 clkdiv_int = d
+        await h.frame(CTRL, 0, 0, 0x0023)                 # enable 0 and 1, restart 1: IRQ in ~d
+        await h.frame(WR_GLB, 0, G_IRQ_CFG, MASK | 1 << 4)   # entry (PIN_EN only)
+        await _held(dut, 1, f"(d) d={d}: routed IRQ_OUT 1")
+        await h.frame(WR_GLB, 0, G_IRQ_CFG, MASK)
+        await _held(dut, 0, f"(d) d={d}: exit")
+        await h.frame(CTRL, 0, 0, 0x0001)
+    dut._log.info("IRQ pin-11 diagnostic handovers ok")
 
