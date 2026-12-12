@@ -4,7 +4,7 @@
 # Unbounded sequential equivalence of the current pe_core (with pe_engine) against pe_core at a
 # git reference, by Yosys (equiv_make by net name, equiv_simple + equiv_induct -seq 4,
 # equiv_status -assert), for N = 3 and N = 4. Used to show that an RTL restructuring changes
-# no behavior. Extra arguments are net names kept out of the name matching (internal nets
+# no behavior (keep_hierarchy is cleared so the current core flattens). Extra arguments are net names kept out of the name matching (internal nets
 # that exist on one side only, e.g. a loop index that the old code turned into a flop).
 #   bash verif/formal/rtl_equiv_ref.sh <git-ref> [blacklisted-net ...]
 set -u
@@ -21,7 +21,7 @@ rc=0
 for N in 3 4; do
   yosys -q -l eq_$N.log -p "read_verilog -DSYNTHESIS ref_core.v ref_eng.v; hierarchy -top pe_core_ref -chparam N $N; \
     prep -top pe_core_ref -flatten; memory; opt_clean; rename pe_core_ref gold; design -stash g; \
-    read_verilog -DSYNTHESIS pe_core.v pe_engine.v; hierarchy -top pe_core -chparam N $N; \
+    read_verilog -DSYNTHESIS pe_core.v pe_engine.v; hierarchy -top pe_core -chparam N $N; setattr -mod -unset keep_hierarchy *; \
     prep -top pe_core -flatten; memory; opt_clean; rename pe_core gate; design -stash n; \
     design -copy-from g -as gold gold; design -copy-from n -as gate gate; \
     equiv_make -blacklist bl.txt gold gate eq; hierarchy -top eq; equiv_simple -seq 4; equiv_induct -seq 4; \

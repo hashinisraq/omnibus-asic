@@ -20,7 +20,7 @@ SRC=../../../src
 t0=$SECONDS
 yosys -q -p "read_verilog -DSYNTHESIS pe_core_s1.v pe_engine_s1.v equiv_compat.v; hierarchy -top compat_gold; \
   prep -top compat_gold -flatten; memory; opt_clean; rename compat_gold gold; write_rtlil $OUT/gold.il" || exit 3
-yosys -q -p "read_verilog -DSYNTHESIS $SRC/pe_core.v $SRC/pe_engine.v equiv_compat.v; hierarchy -top compat_gate; \
+yosys -q -p "read_verilog -DSYNTHESIS $SRC/pe_core.v $SRC/pe_engine.v equiv_compat.v; hierarchy -top compat_gate; setattr -mod -unset keep_hierarchy *; \
   prep -top compat_gate -flatten; memory; opt_clean; rename compat_gate gate; write_rtlil $OUT/gate.il" || exit 3
 yosys -q -l $OUT/equiv.log -p "read_rtlil $OUT/gold.il; read_rtlil $OUT/gate.il; equiv_make -blacklist blacklist.txt gold gate eq; \
   hierarchy -top eq; tee -q -o $OUT/outputs.txt select -list o:*; \
