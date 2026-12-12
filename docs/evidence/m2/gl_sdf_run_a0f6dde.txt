@@ -1,0 +1,39 @@
+models: timing checks removed, delayed nets tied in 16 cells
+nom_fast_1p32V_m40C sdf: 84001 interconnect delays into cell pins, 80504 folded into IOPATHs, 3497 into pins without an IOPATH (max 0.636 ns), 24 into output ports (max 0.087 ns)
+nom_typ_1p20V_25C sdf: 84001 interconnect delays into cell pins, 80504 folded into IOPATHs, 3497 into pins without an IOPATH (max 0.639 ns), 24 into output ports (max 0.089 ns)
+nom_slow_1p08V_125C sdf: 84001 interconnect delays into cell pins, 80504 folded into IOPATHs, 3497 into pins without an IOPATH (max 0.631 ns), 24 into output ports (max 0.090 ns)
+selftest exit 0
+nom_slow_1p08V_125C exit 0
+nom_typ_1p20V_25C exit 0
+nom_fast_1p32V_m40C exit 0
+== nom_fast_1p32V_m40C
+** test.test_host_readback                      PASS      133136.00         312.15        426.51  **
+** test.test_uart_tx_via_spi                    PASS      284572.36          22.47      12664.07  **
+** test.test_spi_controller_loopback_via_spi    PASS      299039.31          23.44      12759.89  **
+** test.test_concurrent_three_engines_via_spi   PASS     1347593.62         120.58      11176.38  **
+** test.test_global_regs_via_spi                PASS      349907.00          22.19      15765.60  **
+** test.test_pin_ownership_via_spi              PASS      385241.04          19.12      20152.89  **
+** test_gl_sdf.test_zz_glitch_report            PASS           1.00           0.00        703.46  **
+** TESTS=7 PASS=7 FAIL=0 SKIP=0                          2799490.33         519.95       5384.14  **
+== nom_typ_1p20V_25C
+** test.test_host_readback                      PASS      133136.00         309.49        430.18  **
+** test.test_uart_tx_via_spi                    PASS      284572.36          22.66      12556.79  **
+** test.test_spi_controller_loopback_via_spi    PASS      299039.31          23.48      12733.51  **
+** test.test_concurrent_three_engines_via_spi   PASS     1347593.62         118.83      11340.14  **
+** test.test_global_regs_via_spi                PASS      349907.00          22.79      15356.67  **
+** test.test_pin_ownership_via_spi              PASS      385241.04          18.91      20368.22  **
+** test_gl_sdf.test_zz_glitch_report            PASS           1.00           0.00        488.43  **
+** TESTS=7 PASS=7 FAIL=0 SKIP=0                          2799490.33         516.17       5423.53  **
+== nom_slow_1p08V_125C
+** test.test_host_readback                      PASS      133136.00         309.84        429.69  **
+** test.test_uart_tx_via_spi                    PASS      284572.36          18.64      15263.40  **
+** test.test_spi_controller_loopback_via_spi    PASS      299039.31          20.57      14539.04  **
+** test.test_concurrent_three_engines_via_spi   PASS     1347593.62         106.62      12638.89  **
+** test.test_global_regs_via_spi                PASS      349907.00          15.67      22325.04  **
+** test.test_pin_ownership_via_spi              PASS      385241.04          19.45      19810.14  **
+** test_gl_sdf.test_zz_glitch_report            PASS           1.00           0.00        597.03  **
+** TESTS=7 PASS=7 FAIL=0 SKIP=0                          2799490.33         490.80       5703.91  **
+glitch monitor (no SDF): 12 output transitions, 1 pulses narrower than one clock, narrowest pulse 1.000 ns, smallest clk-to-output delay 0.000 ns; first on uo_out[0] at 50001.000 ns, width 1.000 ns
+glitch monitor (nom_slow_1p08V_125C): 378 output transitions, 0 pulses narrower than one clock, narrowest pulse 132.756 ns, smallest clk-to-output delay 2.340 ns
+glitch monitor (nom_typ_1p20V_25C): 378 output transitions, 0 pulses narrower than one clock, narrowest pulse 132.926 ns, smallest clk-to-output delay 1.520 ns
+glitch monitor (nom_fast_1p32V_m40C): 378 output transitions, 0 pulses narrower than one clock, narrowest pulse 133.086 ns, smallest clk-to-output delay 1.060 ns

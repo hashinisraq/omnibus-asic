@@ -1,0 +1,7 @@
+netlist  add562af8244f8484d71be33e7d6bf005699ec60e269a31fdb30a9a99797e5f1  /home/hashinisraq/s3a/runs/wokwi/final/nl/tt_um_hashinisraq_protoemu.nl.v
+pdk      IHP-Open-PDK e73adb4045731ddec21634146d536380057f6a26
+iverilog Icarus Verilog version 12.0 (stable) ()
+cocotb   2.1.0
+sdf nom_fast_1p32V_m40C 9c4e823392f41a929832d3948f85b4e896286e4814cc01c4e47e67a443145816  /home/hashinisraq/s3a/runs/wokwi/55-openroad-stapostpnr/nom_fast_1p32V_m40C/tt_um_hashinisraq_protoemu__nom_fast_1p32V_m40C.sdf
+sdf nom_typ_1p20V_25C 3c241fe92207dd1799a644af55e406563b5d35a8f03d19173543044c73134810  /home/hashinisraq/s3a/runs/wokwi/55-openroad-stapostpnr/nom_typ_1p20V_25C/tt_um_hashinisraq_protoemu__nom_typ_1p20V_25C.sdf
+sdf nom_slow_1p08V_125C 3d7cdd1fea5455708c0ae7b5cc9f33a2b390d8c106fa838405ffaa5683b07d09  /home/hashinisraq/s3a/runs/wokwi/55-openroad-stapostpnr/nom_slow_1p08V_125C/tt_um_hashinisraq_protoemu__nom_slow_1p08V_125C.sdf

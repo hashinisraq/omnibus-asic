@@ -6,17 +6,20 @@ clarification), formal harnesses, scripts and documents only. Step 3a run 488175
 remains the approved physical reference.
 
 Status: all M2 items below are IMPLEMENTED and VERIFIED, except the items marked OPEN, which
-need silicon. Requested: M2 closure review.
+need silicon. M2 closure: conditionally approved Dec 12, subject to this documentation correction
+(final formal evidence, 10 / 10 count, SDF input identities).
 
 ## 1. Final evidence
 
-| Evidence | Commit | Result | File |
+All logs are committed in [evidence/m2/](evidence/m2/).
+
+| Evidence | Commit | Result | Log |
 |---|---|---|---|
-| Full regression | a0f6dde | 17 / 17 PASS, 0 failures (formal 1058 s) | `m2_results/m2_regression_final.txt` |
-| Full regression | fa206e9 (G3) | 16 / 16 PASS (formal 899 s, native Yosys) | `m2_results/m2_regression_g3_fa206e9.txt` |
-| Formal suite incl. G2 covers | da52c3d | 11 / 11 PASS on native Yosys (WSL): core induction 354 s, core_exec_any 431 s, cover_core 107 s, compat_equiv 226 s | `m2_results/m2_formal_final.txt` |
-| Mutation, changed lines (fresh run) | adfb820 RTL = da51205 RTL | 160 mutants: 147 killed, 12 survived, 1 invalid; identical, mutant for mutant, to the committed `results_changed.json` | `m2_results/m2_mutation_fresh.txt`, `results_changed_fresh.json` |
-| Gate-level SDF, full suite, 3 corners | a0f6dde, netlist / SDF of run 48817588543 | 6 / 6 tests PASS at fast, typ, slow; 0 glitches in 378 output transitions per corner; monitor self-test PASS. Input sha256 (provenance.txt) identical to the recorded run 48817588543 files: netlist add562af..., SDF fast 9c4e8233..., typ 3c241fe9..., slow 3d7cdd1f... | `m2_results/gl_sdf_run.txt`, `gl_sdf_out.zip` |
+| Full regression | a0f6dde | 17 / 17 PASS, 0 failures (formal step 1058 s) | `evidence/m2/regression_final_a0f6dde.txt` |
+| Full regression | fa206e9 (G3) | 16 / 16 PASS (formal step 899 s) | `evidence/m2/regression_g3_fa206e9.txt` |
+| Final formal suite incl. G2 covers | da52c3d | 10 / 10 PASS (section 1.1) | `evidence/m2/formal_final_da52c3d_wsl.txt` |
+| Mutation, changed lines, fresh run | adfb820 (RTL identical to da51205) | 160 mutants: 147 killed, 12 survived, 1 invalid; identical, mutant for mutant, to the committed `verif/mutation/results_changed.json` | `evidence/m2/mutation_fresh_adfb820.txt` |
+| Gate-level SDF, full suite, 3 corners | a0f6dde | 6 / 6 tests PASS at fast, typ and slow; 0 glitches in 378 output transitions per corner; monitor self-test PASS (section 1.2) | `evidence/m2/gl_sdf_run_a0f6dde.txt` |
 
 Regression steps at a0f6dde, in order:
 - golden_manifest, model_tests, model_pytest;
@@ -25,6 +28,58 @@ Regression steps at a0f6dde, in order:
 - examples 01 to 05;
 - playground_xcheck;
 - formal, lint.
+
+The changes after a0f6dde are:
+- df483c2: G2 covers, which touch the formal harnesses and `run_formal.sh` only;
+- documents and a script input check.
+
+Those are covered by the final formal run in section 1.1.
+
+### 1.1 Final formal run (WSL, native tools)
+
+| Item | Value |
+|---|---|
+| Commit | da52c3d (contains the G2 covers of df483c2) |
+| Command | `cd ~/tt-protocol-emulator && env -u OUT bash verif/formal/run_formal.sh 2>&1 \| tee ~/m2_formal_final.txt` |
+| Tools | Yosys 0.33 (git 2584903a060, /usr/bin/yosys), yosys-smtbmc (/usr/bin), Z3 5.5.0 |
+| Host | WSL2, kernel 6.18.58.1-microsoft-standard-WSL2 |
+| Log | `evidence/m2/formal_final_da52c3d_wsl.txt` (per-step logs in `verif/formal/build/`) |
+| Result | 10 / 10 steps PASS |
+
+| # | Step | Kind | Result | Time (BMC + induction, or total) |
+|---|---|---|---|---|
+| 1 | host_spi | BMC 6 + k-induction 6 | PASS | 0 + 0 s |
+| 2 | engine | BMC 3 + k-induction 3 | PASS | 3 + 8 s |
+| 3 | core | BMC 2 + k-induction 2 | PASS | 8 + 354 s |
+| 4 | engine_exec_any | BMC 3 + k-induction 3, without the EXEC host rule | PASS | 1 + 6 s |
+| 5 | cover_exec_any | covers, 6 cycles | all reached | |
+| 6 | core_exec_any | BMC 2 + k-induction 2, without the EXEC host rule | PASS | 8 + 431 s |
+| 7 | cover_engine (G2, df483c2) | 4 covers, 8 cycles | all reached | 9 s |
+| 8 | cover_core (G2, df483c2) | 3 covers, 14 cycles | all reached | 107 s |
+| 9 | compat_equiv (G3) | equiv_induct -seq 4, unbounded | PASS | 226 s |
+| 10 | host_bus_structural (G3) | A1, A2, B1 | PASS | 32 s |
+
+About 1190 s in total. Earlier, "11 / 11" was reported for this run. That was a counting
+error, corrected here: the suite has 10 steps.
+
+The same suite also passes in the sandbox with Yosys 0.71 (YoWASP) and Z3 5.5.0. So the
+proofs hold with both Yosys versions.
+
+### 1.2 SDF input verification
+
+`run_gl_sdf.sh` hashes its inputs into `provenance.txt` (copy:
+`evidence/m2/gl_sdf_provenance.txt`). All four inputs are identical to the files recorded
+for Step 3a run 48817588543 in [g4_sdf_glitch.md](g4_sdf_glitch.md):
+
+| Input | sha256 | Verified |
+|---|---|---|
+| `final/nl/tt_um_hashinisraq_protoemu.nl.v` | add562af8244f8484d71be33e7d6bf005699ec60e269a31fdb30a9a99797e5f1 | identical |
+| `55-openroad-stapostpnr/nom_fast_1p32V_m40C/*.sdf` | 9c4e823392f41a929832d3948f85b4e896286e4814cc01c4e47e67a443145816 | identical |
+| `55-openroad-stapostpnr/nom_typ_1p20V_25C/*.sdf` | 3c241fe92207dd1799a644af55e406563b5d35a8f03d19173543044c73134810 | identical |
+| `55-openroad-stapostpnr/nom_slow_1p08V_125C/*.sdf` | 3d7cdd1fea5455708c0ae7b5cc9f33a2b390d8c106fa838405ffaa5683b07d09 | identical |
+
+Simulation environment: IHP-Open-PDK e73adb4045731ddec21634146d536380057f6a26, Icarus Verilog
+12.0, cocotb 2.1.0.
 
 ## 2. Mutation testing (G1)
 
@@ -47,7 +102,7 @@ Coverage that was added after the first mutation run: the two BAD_CMD mutants (2
 
 ## 3. Formal (G2, G3, G8)
 
-`verif/formal/run_formal.sh`. Runtimes in the sandbox (YoWASP Yosys 0.71, Z3 5.5.0); the WSL run on native Yosys is in section 1:
+`verif/formal/run_formal.sh`, the same 10 steps as in section 1.1. Sandbox runtimes (YoWASP Yosys 0.71, Z3 5.5.0); the WSL evidence run is section 1.1:
 
 | Step | Kind | Result | Time |
 |---|---|---|---|
@@ -171,4 +226,5 @@ PROPOSED (C3).
 | a0f6dde | G4: gate-level SDF simulation |
 | b83f021, 0070025 | experiment 3 report; experiment decisions |
 | 938df06 | input check in `run_gl_sdf.sh` |
-| (this batch) | G2 covers and this report |
+| df483c2 | G2: reachability covers |
+| da52c3d, 00d30ae, (this commit) | consolidated report; final formal run, SDF input hashes and evidence logs |

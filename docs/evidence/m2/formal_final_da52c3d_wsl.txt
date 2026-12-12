@@ -1,0 +1,117 @@
+(venv) hashinisraq@HASHIN-ISRAQ:~/gl_sdf_out$ cd ~/tt-protocol-emulator && git checkout -- . && git pull && git log --oneline -1
+env -u OUT bash verif/formal/run_formal.sh 2>&1 | tee ~/m2_formal_final.txt
+remote: Enumerating objects: 47, done.
+remote: Counting objects: 100% (47/47), done.
+remote: Compressing objects: 100% (14/14), done.
+remote: Total 33 (delta 25), reused 27 (delta 19), pack-reused 0 (from 0)
+Unpacking objects: 100% (33/33), 17.52 KiB | 996.00 KiB/s, done.
+From https://github.com/hashinisraq/tt-protocol-emulator
+   a0f6dde..da52c3d  m2-closure -> origin/m2-closure
+Updating a0f6dde..da52c3d
+Fast-forward
+ docs/m2_report.md                                       | 173 +++++++++++++++++++
+ docs/routed/experiments/README.md                       |  21 ++-
+ docs/routed/experiments/exp3_post_grt_resizer_timing.md | 502 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/verification.md                                    |   1 +
+ verif/formal/fv_core.v                                  |   7 +-
+ verif/formal/fv_core_props.vh                           |  36 ++++
+ verif/formal/fv_engine_props.vh                         |  12 ++
+ verif/formal/run_formal.sh                              |  12 ++
+ verif/gl_sdf/run_gl_sdf.sh                              |   5 +
+ 9 files changed, 764 insertions(+), 5 deletions(-)
+ create mode 100644 docs/m2_report.md
+ create mode 100644 docs/routed/experiments/exp3_post_grt_resizer_timing.md
+da52c3d (HEAD -> m2-closure, origin/m2-closure) docs: consolidated M2 report
+PASS  host_spi (BMC 6 cycles + k-induction depth 6: proved for all time; bmc 0 s, induction 0 s)
+PASS  engine (BMC 3 cycles + k-induction depth 3: proved for all time; bmc 3 s, induction 8 s)
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$38.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$42.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$55.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$59.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$66.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$70.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$83.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$87.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$94.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$98.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$111.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$115.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$122.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$126.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$139.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$143.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$150.alw': Setting 1 LSB bits to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$154.alw': Setting 1 LSB bits to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$167.alw': Setting 1 LSB bits to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$171.alw': Setting 1 LSB bits to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$10291.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$10294.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$10301.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$10304.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$10309.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$10312.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$10319.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$10322.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$10327.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$10330.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$10337.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$10340.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$10345.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$10348.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$10355.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$10358.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$10363.alw': Setting 1 LSB bits to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$10366.alw': Setting 1 LSB bits to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$10373.alw': Setting 1 LSB bits to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$10376.alw': Setting 1 LSB bits to undef.
+PASS  core (BMC 2 cycles + k-induction depth 2: proved for all time; bmc 8 s, induction 354 s)
+PASS  engine_exec_any (BMC 3 cycles + k-induction depth 3: proved for all time; bmc 1 s, induction 6 s)
+PASS  cover_exec_any (all covers reached within 6 cycles)
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$38.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$42.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$55.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$59.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$66.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$70.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$83.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$87.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$94.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$98.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$111.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$115.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$122.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$126.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$139.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$143.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$150.alw': Setting 1 LSB bits to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$154.alw': Setting 1 LSB bits to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$167.alw': Setting 1 LSB bits to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$171.alw': Setting 1 LSB bits to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$10322.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$10325.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$10332.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$10335.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$10340.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$10343.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$10350.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$10353.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$10358.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$10361.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$10368.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$10371.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$10376.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$10379.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$10386.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$10389.alw': Setting result bit to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:28$10394.alw': Setting 1 LSB bits to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:31$10397.alw': Setting 1 LSB bits to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:34$10404.alw': Setting 1 LSB bits to undef.
+fv_core_props.vh:18: Warning: Range [-1:-1] select out of bounds on signal `\fc_eff$func$fv_core_props.vh:37$10407.alw': Setting 1 LSB bits to undef.
+PASS  core_exec_any (BMC 2 cycles + k-induction depth 2: proved for all time; bmc 8 s, induction 431 s)
+PASS  cover_engine (all covers reached within 8 cycles, 9 s)
+PASS  cover_core (all covers reached within 14 cycles, 107 s)
+PASS  compat_equiv (Step 3a core == Step 1 core under the 6.1 constraints, equiv_induct -seq 4, 226 s)
+
+PASS  host_bus_structural (A1 A2 B1, 32 s)
+(venv) hashinisraq@HASHIN-ISRAQ:~/tt-protocol-emulator$
+(venv) hashinisraq@HASHIN-ISRAQ:~/tt-protocol-emulator$

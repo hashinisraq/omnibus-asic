@@ -1,0 +1,18 @@
+baseline regression of fa206e96ebd3614971e376f2404b6ea2fb5b4139 -> /tmp/protoemu_baseline
+PASS  golden_manifest                  0s  (/tmp/protoemu_baseline/golden_manifest.log)
+PASS  model_tests                     13s  (/tmp/protoemu_baseline/model_tests.log)
+PASS  model_pytest                    13s  (/tmp/protoemu_baseline/model_pytest.log)
+PASS  lockstep_n3                     92s  (/tmp/protoemu_baseline/lockstep_n3.log)
+PASS  lockstep_n4                    105s  (/tmp/protoemu_baseline/lockstep_n4.log)
+PASS  random_n3_100x4000             125s  (/tmp/protoemu_baseline/random_n3_100x4000.log)
+PASS  tt_top_spi                       5s  (/tmp/protoemu_baseline/tt_top_spi.log)
+PASS  host_driver                     13s  (/tmp/protoemu_baseline/host_driver.log)
+PASS  example_01_uart_hello            2s  (/tmp/protoemu_baseline/example_01_uart_hello.log)
+PASS  example_02_i2c_registers         1s  (/tmp/protoemu_baseline/example_02_i2c_registers.log)
+PASS  example_03_three_protocols       2s  (/tmp/protoemu_baseline/example_03_three_protocols.log)
+PASS  example_04_new_protocol          1s  (/tmp/protoemu_baseline/example_04_new_protocol.log)
+PASS  example_05_logic_analyzer        4s  (/tmp/protoemu_baseline/example_05_logic_analyzer.log)
+PASS  playground_xcheck               15s  (/tmp/protoemu_baseline/playground_xcheck.log)
+PASS  formal                         899s  (/tmp/protoemu_baseline/formal.log)
+PASS  lint                             0s  (/tmp/protoemu_baseline/lint.log)
+failures: 0
