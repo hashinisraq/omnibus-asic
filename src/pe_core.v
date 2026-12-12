@@ -181,7 +181,17 @@ module pe_core #(
     for (e11 = 0; e11 < N; e11 = e11 + 1)
       if (e_out_own[20*e11 + 11] && e_allow[15*e11 + 6]) pin11_eng = e_out_val[20*e11 + 11];
   end
-  wire       pin11  = pin_en ? (irq_out_q ^ irq_cfg_q[5]) : pin11_eng;
+  // Hazard-free mux: the consensus term p11_c (routed AND engine value) holds the pad at 1
+  // while the select changes with both inputs at 1 (both terms of a plain AND-OR mux can be
+  // 0 for an instant there). The OR is a separate module kept through flattening
+  // (pe_or3_keep), so logic optimization cannot remove the logically redundant term.
+  // Function is unchanged: pin11 = pin_en ? (IRQ_OUT ^ POL) : pin11_eng.
+  wire       p11_routed = irq_out_q ^ irq_cfg_q[5];
+  wire       p11_r = pin_en & p11_routed;
+  wire       p11_e = ~pin_en & pin11_eng;
+  wire       p11_c = p11_routed & pin11_eng;
+  wire       pin11;
+  pe_or3_keep u_p11_or (.a(p11_r), .b(p11_e), .c(p11_c), .y(pin11));
   assign uo_pins = {pin11, pin_val[10:5]};
   assign uio_out = pin_val[19:12];
   assign uio_oe  = pin_oe[19:12];
@@ -378,4 +388,14 @@ module pe_core #(
 `include "fv_core_props.vh"
 `endif
 
+endmodule
+
+// 3-input OR kept as its own module through synthesis (keep_hierarchy): the pin-11 pad mux
+// needs its consensus term, which logic optimization would otherwise remove as redundant.
+(* keep_hierarchy *)
+module pe_or3_keep (
+    input  wire a, b, c,
+    output wire y
+);
+  assign y = a | b | c;
 endmodule
