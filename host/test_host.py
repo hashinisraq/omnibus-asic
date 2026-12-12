@@ -69,6 +69,26 @@ def test_debug_exec_and_readback():
     assert emu.status() == 0
 
 
+def test_irq_api():
+    """IRQ helpers over the frame protocol (docs/isa.md 9.5): pending, acknowledge without
+    restart, IRQ_OUT in the status word, pin-11 routing and its polarity."""
+    emu = ProtoEmu(SimTransport())
+    t = emu.t
+    emu.exec_instr(1, assemble("irq").words[0])
+    assert emu.irq_pending() == 0b010 and emu.irq(1)
+    assert not emu.irq_out()                          # not in the mask
+    emu.irq_config(mask=0b010, pin=True, active_low=True)
+    emu.wait(4)
+    assert emu.irq_out()
+    assert t.chip.outputs()[0] >> 6 & 1 == 0          # active low on pin 11
+    emu.irq_ack(0b010)
+    emu.wait(4)
+    assert emu.irq_pending() == 0 and not emu.irq_out()
+    assert t.chip.outputs()[0] >> 6 & 1 == 1
+    emu.irq_config()
+    assert emu.errors() == 0
+
+
 def test_uart_tx_and_rx():
     baud = 1000000                                               # 30 clocks per bit
     bench = Bench()

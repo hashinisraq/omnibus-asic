@@ -12,6 +12,9 @@ Kept MicroPython-compatible: no dataclasses, no typing, standard library only.
 """
 
 NOP, WR_IMEM, WR_CFG, WR_TXF, RD_RXF, RD_STATUS, CTRL, EXEC, STEP, RD_DBG = range(10)
+WR_GLB, RD_GLB = 10, 11
+# global registers (docs/isa.md section 9)
+G_FLAGS_SET, G_FLAGS_CLR, G_ERR, G_PIN_CONFLICT, G_IRQ, G_IRQ_CFG = 2, 3, 4, 5, 6, 7
 
 # Config register fields: name -> (register, lsb, width). Mirrors docs/isa.md §7.
 CFG_FIELDS = {
@@ -98,7 +101,8 @@ class ProtoEmu:
         return self.xfer(NOP) >> 16
 
     def status(self):
-        """Status: [3:0] TX FIFO full, [7:4] RX FIFO not empty, [11:8] IRQ (per engine)."""
+        """Status: [3:0] TX FIFO full, [7:4] RX FIFO not empty, [11:8] IRQ (per engine),
+        [12] ERR_ANY, [13] IRQ_OUT (before polarity)."""
         self.xfer(NOP)
         return self.status_word
 
@@ -114,6 +118,42 @@ class ProtoEmu:
         if refresh:
             self.status()
         return bool(self.status_word >> (8 + eng) & 1)
+
+    def irq_out(self, refresh=True):
+        """The aggregated interrupt line (IRQ_OUT, before polarity), status bit 13."""
+        if refresh:
+            self.status()
+        return bool(self.status_word >> 13 & 1)
+
+    # ---------------- global registers, errors, interrupts (docs/isa.md 9, 9.5) -------------
+    def glb_read(self, addr):
+        return self._read(RD_GLB, 0, addr)
+
+    def glb_write(self, addr, data):
+        self.xfer(WR_GLB, 0, addr, data)
+
+    def errors(self):
+        """ERR register (sticky): [2:0] TXF_OVF [3] SPI_ABORT [6:4] RXF_UDF [7] BAD_CMD
+        [10:8] PUSH_DROP [11] CONFLICT_ANY [14:12] PIN_DENIED."""
+        return self.glb_read(G_ERR)
+
+    def clear_errors(self, mask=0xFFFF):
+        self.glb_write(G_ERR, mask)
+
+    def irq_pending(self):
+        """Sticky IRQ bits of engines 0..2 (global register IRQ)."""
+        return self.glb_read(G_IRQ)
+
+    def irq_ack(self, mask):
+        """Acknowledge (W1C) the IRQ of the engines in mask, without a restart. An IRQ event
+        in the same clock wins over the acknowledge."""
+        self.glb_write(G_IRQ, mask & 7)
+
+    def irq_config(self, mask=0, err=False, pin=False, active_low=False):
+        """IRQ_OUT = any IRQ of the engines in mask, or any ERR bit if err. pin=True routes
+        IRQ_OUT to pin 11 (uo[6]); then no engine can drive pin 11 (its drives set
+        PIN_DENIED). Release or revoke a pin-11 driver and clear ERR before routing."""
+        self.glb_write(G_IRQ_CFG, (mask & 7) | err << 3 | pin << 4 | active_low << 5)
 
     # ---------------- program and config ----------------
     def configure(self, eng, **fields):
@@ -300,7 +340,7 @@ class SimTransport:
         rd = 0
         if cmd != NOP and (eng < self.chip.n or cmd == CTRL):
             rd = self.chip.host(cmd, eng, addr, data) or 0
-        self.pending = rd & 0xFFFF if cmd in (RD_RXF, RD_STATUS, RD_DBG) else 0
+        self.pending = rd & 0xFFFF if cmd in (RD_RXF, RD_STATUS, RD_DBG, RD_GLB) else 0
         return resp
 
 
