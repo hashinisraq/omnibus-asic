@@ -1,0 +1,6 @@
+# bash verif/formal/rtl_equiv_ref.sh de93492 iq   (sandbox)
+PASS  N=3  Of those cells 8202 are proven and 0 are unproven.
+PASS  N=4  Of those cells 10651 are proven and 0 are unproven.
+reference de93492 (de93492), blacklist: iq, Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+# Yosys CHECK (read_verilog; hierarchy; proc; check -assert): de93492 rc=1 (2 problems, conflicting drivers on the loop-index register), fixed RTL rc=0, Step 3a fea17b3 rc=0
+# GDS run 49002042569 (37b5e08): stopped at Checker.YosysSynthChecks, '2 Yosys check errors found' (job 150720845643, 3 min)

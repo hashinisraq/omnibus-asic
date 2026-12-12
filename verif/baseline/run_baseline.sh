@@ -45,6 +45,10 @@ step playground_xcheck python3 playground/crosscheck.py 300
 step formal            env -u OUT bash verif/formal/run_formal.sh   # its own OUT (build dir)
 step lint              verilator --lint-only -Wall -Wno-DECLFILENAME -Isrc --top-module tt_um_hashinisraq_protoemu \
                          src/project.v src/pe_host_spi.v src/pe_core.v src/pe_engine.v
+# Yosys CHECK pass as in the LibreLane synthesis gate (Checker.YosysSynthChecks fails the GDS
+# run on any reported problem, e.g. conflicting drivers): must report 0 problems
+step yosys_check       yosys -q -p "read_verilog -DSYNTHESIS src/project.v src/pe_host_spi.v src/pe_core.v src/pe_engine.v; \
+                         hierarchy -top tt_um_hashinisraq_protoemu; proc; check -assert"
 [ "${RUN_COVERAGE:-0}" = 1 ] && step coverage bash verif/coverage/run_coverage.sh
 [ "${RUN_SIGROK:-0}" = 1 ]   && step sigrok   python3 verif/sigrok/run_sigrok.py
 echo "failures: $fails"
