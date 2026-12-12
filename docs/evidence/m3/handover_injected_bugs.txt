@@ -1,0 +1,9 @@
+# bash verif/sensitivity/irq_handover_bug.sh  (sandbox, RTL of 37b5e08 = de93492)
+unmodified source: PASS
+pad_ignores_irq_out_when_0: FAIL (AssertionError: pad not held at 1 while routed)
+pad_ignores_polarity: FAIL (AssertionError: pad not held at 1 while routed)
+pad_never_routed: FAIL (AssertionError: pad not held at 1 while routed)
+pin_denied_not_locked: FAIL (AssertionError: live pin-11 drive not denied)
+w1c_has_no_effect: FAIL (AssertionError: pad not held at 0 while routed)
+iverilog: Icarus Verilog version 12.0 (stable) (); cocotb: 2.1.0
+RESULT: PASS (clean passes, every injected bug fails)
