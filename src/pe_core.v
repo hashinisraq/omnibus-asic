@@ -13,7 +13,7 @@
  *   edge. Commands 12..15 are invalid (BAD_CMD).
  * Global registers (WR_GLB / RD_GLB, h_addr[3:0]; docs/isa.md section 9):
  *   0 TS (not yet, reads 0, read-only)   1 TS_DIV (not yet)   2 FLAGS / W1S   3 FLAGS / W1C
- *   4 ERR (W1C)   5 PIN_CONFLICT (W1C)   6 IRQ, 7 IRQ_CFG (not yet)   8 TX_LEVEL   9 RX_LEVEL
+ *   4 ERR (W1C)   5 PIN_CONFLICT (W1C)   6 IRQ (W1C)   7 IRQ_CFG   8 TX_LEVEL   9 RX_LEVEL
  *   10..15 reserved (BAD_CMD).
  * ERR: [2:0] TXF_OVF  [3] SPI_ABORT  [6:4] RXF_UDF  [7] BAD_CMD  [10:8] PUSH_DROP
  *      [11] CONFLICT_ANY (read-only, = |PIN_CONFLICT)  [14:12] PIN_DENIED.
@@ -24,6 +24,11 @@
  *   2+ effective value owners (pins 5..19) or 2+ effective OE owners (pins 12..19); a present
  *   conflict wins over its W1C. CTRL[10:8] releases engine 0..2's pins. RD_DBG 7 / 8 return
  *   raw value ownership of pins 5..19 / raw OE ownership of pins 12..19.
+ * Interrupts (docs/isa.md section 9.5): sticky irq[e] here, set by the engine's irq_set
+ *   event (set wins over IRQ W1C), cleared by restart / W1C / reset. IRQ_CFG [2:0] MASK
+ *   [3] ERR_EN [4] PIN_EN [5] POL. IRQ_OUT <= |(irq & MASK) | ERR_EN & ERR_ANY (pre-edge
+ *   values); status bit 13. PIN_EN routes IRQ_OUT ^ POL to pin 11 (pad and engine input) and
+ *   removes pin 11 from every engine's effective ownership (a drive of it is PIN_DENIED).
  */
 `default_nettype none
 
@@ -51,19 +56,21 @@ module pe_core #(
     output wire [128*N-1:0] dbg_flat,
     output wire [7:0]    flags,
     output wire [15:0]   err,         // stored ERR bits (bit 11 is computed, reads via RD_GLB)
-    output wire [14:0]   pin_conflict
+    output wire [14:0]   pin_conflict,
+    output wire [N+6:0]  irq_state    // {IRQ_OUT, IRQ_CFG[5:0], irq[N-1:0]}
 );
 
   localparam WR_IMEM = 4'd1, WR_CFG = 4'd2, WR_TXF = 4'd3, RD_RXF = 4'd4,
              RD_STATUS = 4'd5, CTRL = 4'd6, EXEC = 4'd7, STEP = 4'd8, RD_DBG = 4'd9,
              WR_GLB = 4'd10, RD_GLB = 4'd11;
   localparam G_TS = 4'd0, G_FLAGS_SET = 4'd2, G_FLAGS_CLR = 4'd3, G_ERR = 4'd4,
-             G_PIN_CONFLICT = 4'd5, G_TX_LEVEL = 4'd8, G_RX_LEVEL = 4'd9;
+             G_PIN_CONFLICT = 4'd5, G_IRQ = 4'd6, G_IRQ_CFG = 4'd7, G_TX_LEVEL = 4'd8,
+             G_RX_LEVEL = 4'd9;
   localparam NE = (N < 3) ? N : 3;      // engines that report in ERR
 
   // ---------------- per-engine wiring ----------------
   wire [20*N-1:0] e_out_val, e_out_own, e_oe_val, e_oe_own;
-  wire [N-1:0]    e_flag_we, e_flag_val, e_irq, e_txf_full, e_rxf_nempty;
+  wire [N-1:0]    e_flag_we, e_flag_val, e_irq_set, e_txf_full, e_rxf_nempty;
   wire [N-1:0]    e_txf_rej, e_push_drop, e_restart, e_release, e_pin_denied;
   wire [15*N-1:0] e_allow;
   wire [3*N-1:0]  e_flag_idx;
@@ -91,6 +98,7 @@ module pe_core #(
         .en         (en[g]),
         .restart    (e_restart[g]),
         .pin_release(e_release[g]),
+        .pin11_lock (pin_en),
         .cfg_we     (sel && h_cmd == WR_CFG),
         .cfg_addr   (h_addr[3:0]),
         .cfg_wdata  (h_data),
@@ -116,7 +124,7 @@ module pe_core #(
         .flag_we    (e_flag_we[g]),
         .flag_idx   (e_flag_idx[3*g +: 3]),
         .flag_val   (e_flag_val[g]),
-        .irq        (e_irq[g]),
+        .irq_set    (e_irq_set[g]),
         .push_drop  (e_push_drop[g]),
         .allow      (e_allow[15*g +: 15]),
         .pin_denied (e_pin_denied[g]),
@@ -128,10 +136,12 @@ module pe_core #(
   // ---------------- pin resolution: highest engine that effectively owns the pin wins -----
   // effective ownership = raw ownership AND ALLOW (pins 5..19); value and OE independent
   wire [20*N-1:0] e_out_eff, e_oe_eff;
+  // IRQ routing on pin 11: ALLOW bit 6 counts as 0 for every engine
+  wire [15*N-1:0] allow_eff = e_allow & ~{N{8'b0, pin_en, 6'b0}};
   generate
     for (g = 0; g < N; g = g + 1) begin : g_eff
-      assign e_out_eff[20*g +: 20] = e_out_own[20*g +: 20] & {e_allow[15*g +: 15], 5'b0};
-      assign e_oe_eff[20*g +: 20]  = e_oe_own[20*g +: 20]  & {e_allow[15*g +: 15], 5'b0};
+      assign e_out_eff[20*g +: 20] = e_out_own[20*g +: 20] & {allow_eff[15*g +: 15], 5'b0};
+      assign e_oe_eff[20*g +: 20]  = e_oe_own[20*g +: 20]  & {allow_eff[15*g +: 15], 5'b0};
     end
   endgenerate
 
@@ -159,12 +169,14 @@ module pe_core #(
   // conflict condition (pins 5..19 in bits 14:0): OE has no effect on output-only pins 5..11
   wire [14:0] conf_cond = v_dup[19:5] | {o_dup[19:12], 7'b0};
 
-  assign uo_pins = pin_val[11:5];
+  // pin 11 with IRQ routing: IRQ_OUT ^ POL on the pad and on the engines' input view
+  wire       pin11  = pin_en ? (irq_out_q ^ irq_cfg_q[5]) : pin_val[11];
+  assign uo_pins = {pin11, pin_val[10:5]};
   assign uio_out = pin_val[19:12];
   assign uio_oe  = pin_oe[19:12];
 
   // ---------------- 2-flop input synchronizer ----------------
-  wire [19:0] raw = {uio_in, pin_val[11:5], pin_in_lo};
+  wire [19:0] raw = {uio_in, pin11, pin_val[10:5], pin_in_lo};
 
   // ---------------- global register decode ----------------
   wire [3:0] g_addr  = h_addr[3:0];
@@ -174,6 +186,8 @@ module pe_core #(
   wire       host_fclr = glb_wr && g_addr == G_FLAGS_CLR;
   wire       err_w1c   = glb_wr && g_addr == G_ERR;
   wire       conf_w1c  = glb_wr && g_addr == G_PIN_CONFLICT;
+  wire       irq_w1c   = glb_wr && g_addr == G_IRQ;
+  wire       cfg_wr    = glb_wr && g_addr == G_IRQ_CFG;
 
   // ---------------- flags: host write first, then engines in index order (higher wins) ----
   reg [7:0] flags_d;
@@ -235,6 +249,32 @@ module pe_core #(
   assign pin_conflict = conf_q;
   wire [15:0] err_rd = err_q | {4'h0, |conf_q, 11'h0};    // [11] CONFLICT_ANY
 
+  // ---------------- interrupts (docs/isa.md section 9.5) ----------------
+  reg  [N-1:0] irq_q;
+  reg  [5:0]   irq_cfg_q;
+  reg          irq_out_q;
+  wire         pin_en  = irq_cfg_q[4];
+  reg  [2:0]   irq_lo;                                  // irq of engines 0..2 (IRQ register)
+  integer      iq;
+  always @* begin
+    irq_lo = 3'b000;
+    for (iq = 0; iq < NE; iq = iq + 1) irq_lo[iq] = irq_q[iq];
+  end
+  always @(posedge clk) begin
+    if (!rst_n) begin
+      irq_q <= {N{1'b0}}; irq_cfg_q <= 6'h0; irq_out_q <= 1'b0;
+    end else begin
+      for (iq = 0; iq < N; iq = iq + 1)
+        if (e_restart[iq])                                // restart clears (and cancels the event)
+          irq_q[iq] <= 1'b0;
+        else                                              // set wins over W1C
+          irq_q[iq] <= (irq_q[iq] & ~(irq_w1c && iq < 3 && h_data[iq])) | e_irq_set[iq];
+      if (cfg_wr) irq_cfg_q <= h_data[5:0];
+      irq_out_q <= |(irq_lo & irq_cfg_q[2:0]) | (irq_cfg_q[3] & |err_rd[14:0]);
+    end
+  end
+  assign irq_state = {irq_out_q, irq_cfg_q, irq_q};
+
   always @(posedge clk) begin
     if (!rst_n) begin
       sync1 <= 20'h0; sync2 <= 20'h0; flags_q <= 8'h0; en <= {N{1'b0}};
@@ -252,8 +292,9 @@ module pe_core #(
     status_w = 16'h0;
     status_w[N-1:0]   = e_txf_full;
     status_w[4+N-1:4] = e_rxf_nempty;
-    status_w[8+N-1:8] = e_irq;
+    status_w[8+N-1:8] = irq_q;
     status_w[12]      = |err_rd[14:0];                  // ERR_ANY
+    status_w[13]      = irq_out_q;                      // IRQ_OUT, before polarity
   end
   assign h_status = status_w;
 
@@ -305,16 +346,18 @@ module pe_core #(
             G_FLAGS_SET, G_FLAGS_CLR: h_rdata = {8'h0, flags_q};
             G_ERR:      h_rdata = err_rd;
             G_PIN_CONFLICT: h_rdata = {1'b0, conf_q};
+            G_IRQ:      h_rdata = {13'h0, irq_lo};
+            G_IRQ_CFG:  h_rdata = {10'h0, irq_cfg_q};
             G_TX_LEVEL: h_rdata = tx_level;
             G_RX_LEVEL: h_rdata = rx_level;
-            default:    h_rdata = 16'h0;            // TS, TS_DIV, IRQ, IRQ_CFG
-          endcase                                   // (not yet), 10..15 reserved
+            default:    h_rdata = 16'h0;            // TS, TS_DIV (not yet),
+          endcase                                   // 10..15 reserved
         default: ;
       endcase
     end
   end
 
-  wire _unused = &{1'b0, pin_oe[11:0], pin_val[4:0], h_addr[7:4], glb_rd,
+  wire _unused = &{1'b0, pin_oe[11:0], pin_val[4:0], pin_val[11], h_addr[7:4], glb_rd,
                    dsel[127:123], dsel[106:69], osel[4:0], oesel[11:0], v_seen, o_seen,
                    v_dup[4:0], o_dup[11:0]};
 

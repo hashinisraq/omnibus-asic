@@ -24,6 +24,7 @@ module pe_engine (
     input  wire         en,
     input  wire         restart,
     input  wire         pin_release, // CTRL[10:8]: clear pin ownership and pin values
+    input  wire         pin11_lock,  // IRQ routing on pin 11: a drive of pin 11 is denied
     input  wire         cfg_we,
     input  wire [3:0]   cfg_addr,
     input  wire [15:0]  cfg_wdata,
@@ -50,7 +51,8 @@ module pe_engine (
     output reg          flag_we,     // combinational flag write request
     output reg  [2:0]   flag_idx,
     output reg          flag_val,
-    output reg          irq,
+    output wire         irq_set,     // IRQ event this cycle (SYS irq, stuff error, Manchester
+                                     // violation), 0 when stalled or restarted; sticky bit in pe_core
     output reg          push_drop,   // noblock PUSH dropped its word this cycle
     output wire [14:0]  allow,       // cfg 11 ALLOW: may own pins 5..19 effectively
     output wire         pin_denied,  // this cycle drives a pin 5..19 outside ALLOW
@@ -299,7 +301,7 @@ module pe_engine (
     n_pc = pc; n_x = x; n_y = y; n_osr = osr; n_isr = isr; n_crc = crc_base;
     n_pend_v = 1'b0; n_pend_strm = 16'h0; n_pend_nb = 5'd0;
     n_osr_cnt = osr_cnt; n_isr_cnt = isr_cnt; n_delay = delay;
-    n_crc_on = crc_on; n_irq = irq;
+    n_crc_on = crc_on; n_irq = 1'b0;
     n_out_val = out_val; n_out_own = out_own; n_oe_val = oe_val; n_oe_own = oe_own;
     tx_pop = 1'b0; rx_push = 1'b0; rx_push_data = 16'h0;
     flag_we = 1'b0; flag_idx = 3'd0; flag_val = 1'b0; push_drop = 1'b0;
@@ -588,7 +590,7 @@ module pe_engine (
         // keep only the side-set: undo every other effect
         n_pc = pc; n_x = x; n_y = y; n_osr = osr; n_isr = isr; n_crc = crc_base;
         n_osr_cnt = osr_cnt; n_isr_cnt = isr_cnt;
-        n_crc_on = crc_on; n_irq = irq;
+        n_crc_on = crc_on; n_irq = 1'b0;
         n_lc_lvl = lc_lvl; n_lc_last = lc_last; n_lc_stuff = lc_stuff;
         n_lc_half = lc_half; n_lc_h1 = lc_h1; n_lc_run = lc_run;
         tx_pop = 1'b0; rx_push = 1'b0;
@@ -624,7 +626,9 @@ module pe_engine (
   wire rx_pop_ok  = rxf_pop && rxf_nempty;
   assign txf_rej  = txf_push && !tx_push_ok;
   // drive outside ALLOW (pins 0..4 are inputs only: never denied); raw state still updates
-  assign pin_denied = |(drv_any[19:5] & ~allow_q);
+  // with IRQ routing on, pin 11 (ALLOW bit 6) is allowed for no engine
+  assign pin_denied = |(drv_any[19:5] & ~(allow_q & ~{8'b0, pin11_lock, 6'b0}));
+  assign irq_set = n_irq && !restart;
 
   always @(posedge clk) begin
     if (!rst_n || pin_release) begin
@@ -638,7 +642,7 @@ module pe_engine (
     if (!rst_n || restart) begin
       pc <= 5'd0; x <= 16'h0; y <= 16'h0;
       osr <= 16'h0; osr_cnt <= 5'd16; isr <= 16'h0; isr_cnt <= 5'd0;
-      delay <= 5'd0; acc <= 25'd0; crc <= 16'h0; crc_on <= 1'b0; irq <= 1'b0;
+      delay <= 5'd0; acc <= 25'd0; crc <= 16'h0; crc_on <= 1'b0;
       pend_v <= 1'b0; pend_strm <= 16'h0; pend_nb <= 5'd0;
       lc_lvl <= 1'b0; lc_last <= 1'b0; lc_stuff <= 1'b0; lc_half <= 1'b0;
       lc_h1 <= 1'b0; lc_run <= 4'd0;
@@ -646,7 +650,7 @@ module pe_engine (
     end else begin
       pc <= n_pc; x <= n_x; y <= n_y;
       osr <= n_osr; osr_cnt <= n_osr_cnt; isr <= n_isr; isr_cnt <= n_isr_cnt;
-      delay <= n_delay; crc <= n_crc; crc_on <= n_crc_on; irq <= n_irq;
+      delay <= n_delay; crc <= n_crc; crc_on <= n_crc_on;
       pend_v <= n_pend_v; pend_strm <= n_pend_strm; pend_nb <= n_pend_nb;
       lc_lvl <= n_lc_lvl; lc_last <= n_lc_last; lc_stuff <= n_lc_stuff;
       lc_half <= n_lc_half; lc_h1 <= n_lc_h1; lc_run <= n_lc_run;
