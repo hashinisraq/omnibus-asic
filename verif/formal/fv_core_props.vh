@@ -192,3 +192,39 @@
     cover ($past(fc_ok) && $past(h_valid && h_cmd == 4'd7 && en[0]) && err_q[7]);
   end
 `endif
+
+`ifdef FV_COVER_CORE
+  // G2: reachability of the key antecedents of the core properties (cover_core).
+  // A scripted host sequence (assumptions on the host bus at fixed cycles after reset; IMEM
+  // contents, pins and every other input stay free) makes the witness search short. A cover
+  // reached under these extra assumptions is reachable in the unconstrained harness too.
+  reg [4:0] fv_cyc = 5'd0;
+  always @(posedge clk) if (fc_ok && fv_cyc != 5'd31) fv_cyc <= fv_cyc + 5'd1;
+  task automatic fv_cmd(input [3:0] c, input [3:0] e, input [7:0] a, input [15:0] d);
+    begin assume (h_valid && h_cmd == c && h_eng == e && h_addr == a && h_data == d); end
+  endtask
+  always @* if (!fc_init) begin
+    assume (rst_n);
+    case (fv_cyc)
+      5'd0: fv_cmd(4'd2, 4'd0, 8'd3, 16'h0025);    // WR_CFG e0 SET_BASE 5, SET_COUNT 1
+      5'd1: fv_cmd(4'd2, 4'd1, 8'd3, 16'h0025);    // WR_CFG e1 same pin
+      5'd2: fv_cmd(4'd2, 4'd1, 8'd11, 16'h7FFE);   // e1 ALLOW without pin 5
+      5'd3: fv_cmd(4'd7, 4'd0, 8'd0, 16'hC001);    // EXEC e0 set pins, 1
+      5'd4: fv_cmd(4'd7, 4'd1, 8'd0, 16'hC001);    // EXEC e1 set pins, 1 (denied, raw owned)
+      5'd5: fv_cmd(4'd2, 4'd1, 8'd11, 16'h7FFF);   // grant pin 5 back to e1: conflict
+      5'd6: fv_cmd(4'd10, 4'd0, 8'd5, 16'h0001);   // PIN_CONFLICT W1C bit 0 while present
+      5'd7: fv_cmd(4'd2, 4'd0, 8'd11, 16'h7FFE);   // e0 ALLOW without pin 5
+      5'd8: fv_cmd(4'd6, 4'd0, 8'd0, 16'h0001);    // CTRL: enable e0 (program from free IMEM)
+      default: if (fv_cyc >= 5'd9) assume (!h_valid || h_cmd == 4'd10); // only WR_GLB later
+    endcase
+  end
+  always @(posedge clk) if (fc_ok && $past(fc_ok)) begin
+    // an ALLOW grant (WR_CFG 11) over unchanged raw ownership creates a conflict condition
+    cover ($past(h_valid && h_cmd == 4'd2 && h_addr[3:0] == 4'd11) && $past(conf_cond) == 15'h0
+           && conf_cond != 15'h0 && e_out_own == $past(e_out_own) && e_oe_own == $past(e_oe_own));
+    // PIN_CONFLICT W1C in the cycle of a present conflict on the same bit (event wins)
+    cover ($past(conf_w1c && |(h_data[14:0] & conf_cond)) && |conf_q);
+    // ERR W1C of PIN_DENIED in the cycle of a new PIN_DENIED event (event wins)
+    cover ($past(err_w1c && h_data[12] && e_pin_denied[0]) && err_q[12]);
+  end
+`endif

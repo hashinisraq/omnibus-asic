@@ -38,6 +38,18 @@ if [ -f fv_core.v ] && [ "${FV_SKIP_EXEC_ANY_CORE:-0}" != 1 ]; then
 fi
 [ -f fv_core.v ]   && [ "${FV_SKIP_EXEC_ANY_CORE:-0}" != 1 ] && \
                       prove core_exec_any fv_core 2 -DFV_EXEC_ANY $SRC/pe_core.v $SRC/pe_engine.v fv_core.v
+# G2: reachability of the key antecedents (engine: unconstrained; core: scripted host sequence)
+cover () {   # name depth defines files...
+  local name=$1 depth=$2 defs=$3; shift 3
+  local t0=$SECONDS
+  yosys -q -p "read_verilog -formal -D FORMAL $defs -I. $*; prep -top $(basename ${@: -1} .v); async2sync; dffunmap; write_smt2 -wires $OUT/$name.smt2" > $OUT/$name.yosys.log 2>&1 \
+    && yosys-smtbmc -s z3 --presat -c -t $depth $OUT/$name.smt2 > $OUT/$name.log 2>&1 \
+    && echo "PASS  $name (all covers reached within $depth cycles, $((SECONDS-t0)) s)" \
+    || { echo "FAIL  $name (see $OUT/$name.log)"; fails=$((fails+1)); }
+  echo "$name total=$((SECONDS-t0))s" >> $OUT/runtimes.txt
+}
+[ -f fv_engine.v ] && cover cover_engine 8 -DFV_COVER_ENGINE $SRC/pe_engine.v fv_engine.v
+[ -f fv_core.v ]   && cover cover_core 14 -DFV_COVER_CORE $SRC/pe_core.v $SRC/pe_engine.v fv_core.v
 # G3: compatibility with the approved Step 1 core (frozen spec 6.1), unbounded equivalence
 t0=$SECONDS
 if OUT=build bash compat/equiv_compat.sh 4 > $OUT/compat_equiv.log 2>&1; then

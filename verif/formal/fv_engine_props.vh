@@ -162,3 +162,15 @@
   // instruction's delay. Holds with and without the host rule (FV_EXEC_ANY).
   always @(posedge clk) if (f_ok && $past(f_ok) && !$past(restart) && $past(exec_valid) && !$past(step))
     assert (delay == $past(delay));
+
+`ifdef FV_COVER_ENGINE
+  // G2: reachability of the key antecedents of the pin-ownership properties
+  // (yosys-smtbmc -c, run_formal.sh cover_engine)
+  always @(posedge clk) if (f_ok) begin
+    cover (issue && side_en && stall && pin_denied);    // stalled side-set outside ALLOW
+    cover (pin_release && |drv_any);                    // release with a same-cycle drive
+    cover (restart && pin_denied);                      // denied drive in a restart cycle
+    cover (pin_release && pin_denied);                  // denied drive in a release cycle
+  end
+`endif
+
