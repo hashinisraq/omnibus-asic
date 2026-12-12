@@ -60,6 +60,10 @@ module tb ();
           if ($realtime * 1000.0 - last_t[i] < min_pulse) min_pulse = $realtime * 1000.0 - last_t[i];
           if ($realtime * 1000.0 - last_t[i] < GLITCH_PS) begin
             glitches = glitches + 1;
+            // one line per pulse, for the classification (classify_pulses.py): end time in ps,
+            // monitored bit (0..7 uo_out, 8..15 uio_out, 16..23 uio_oe), width in ps, level after
+            $display("PULSE t_ps=%0.1f bit=%0d width_ps=%0.1f level=%b", $realtime * 1000.0, i,
+                     $realtime * 1000.0 - last_t[i], mon[i]);
             if (first_bit < 0) begin
               first_bit = i; first_t = $realtime; first_w = $realtime * 1000.0 - last_t[i];
             end

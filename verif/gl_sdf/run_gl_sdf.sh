@@ -2,8 +2,9 @@
 # SPDX-FileCopyrightText: © 2026 Hashin Israq
 # SPDX-License-Identifier: Apache-2.0
 # Gate-level SDF simulation of the full-chip tests at the three sign-off corners, with the
-# glitch monitor (M2 G4), then (Step 3c) a handover-only pass per corner with the IRQ pin-11
-# handover tests, whose glitch report is kept apart (glitch_handover.txt).
+# glitch monitor (M2 G4). Step 3c: per corner, a mandatory pin-11 handover pass (documented
+# safe sequence, 0 glitches required) and a diagnostic pass (reported); every pulse of every
+# pass is listed and classified against an RTL reference run (classify_pulses.py).
 #   verif/gl_sdf/run_gl_sdf.sh <final.nl.v> <stapostpnr_dir> [out_dir]
 # <stapostpnr_dir> is the '*-openroad-stapostpnr' folder of the GDS run (one subfolder per
 # corner with the post-route SDF). Needs iverilog 12, cocotb, git (PDK models are fetched
@@ -43,24 +44,43 @@ for c in $CORNERS; do
       > "$OUT/sim_$c.log" 2>&1; echo "$c exit $?" >> "$OUT/exit.txt" ) &
 done
 wait
-# Step 3c: handover-only pass per corner (IRQ pin-11 handover tests and the glitch report
-# alone), so the transition and glitch counts belong to those tests only
-HO='test_irq_pin11_handover_via_spi\|test_irq_via_spi\|test_zz'
-rm -f "$OUT/glitch_handover.txt"
-for c in $CORNERS; do
-  ( make NETLIST="$NL" SDF="$OUT/$c.sdf" SDF_CORNER=$c MODELS="$OUT/models" SIM_BUILD=sim_build/ho_$c \
-      COCOTB_TEST_FILTER="$HO" COCOTB_RESULTS_FILE="$OUT/results_handover_$c.xml" \
-      GLITCH_OUT="$OUT/glitch_handover.txt" > "$OUT/sim_handover_$c.log" 2>&1
-    echo "handover $c exit $?" >> "$OUT/exit.txt" ) &
-done
-wait
 cat "$OUT/exit.txt"
 for c in $CORNERS; do
   echo "== $c"; grep -E "^\s+\*\* (test|TESTS)" "$OUT/sim_$c.log" | sed 's/^ *//'
 done
-for c in $CORNERS; do
-  echo "== handover $c"; grep -E "^\s+\*\* (test|TESTS)" "$OUT/sim_handover_$c.log" | sed 's/^ *//'
-done
 cat "$OUT/selftest.txt" "$OUT/glitch_report.txt"
-echo "handover-only passes:"; cat "$OUT/glitch_handover.txt"
-! grep -q "exit [^0]" "$OUT/exit.txt"
+# ---- Step 3c: IRQ pin-11 handover passes and pulse classification ----
+# mandatory: the documented safe sequence (isa.md 9.5 note), 0 glitches required at every
+# corner; diagnostic: sequences outside it (reported, not required). Each pass has an RTL
+# reference run of the same tests (same timeline) for classify_pulses.py.
+declare -A FILT=( [mandatory]='test_irq_pin11_handover_via_spi'
+                  [diagnostic]='test_irq_via_spi\|test_irq_pin11_diag_via_spi' [full]='' )
+for p in full mandatory diagnostic; do      # RTL references, one at a time (test/tb.v writes tb.fst)
+  ( cd ../../test && rm -rf "$OUT/rtl_build_$p" && make -s FST= SIM_BUILD="$OUT/rtl_build_$p" \
+      ${FILT[$p]:+COCOTB_TEST_FILTER="${FILT[$p]}"} COCOTB_RESULTS_FILE="$OUT/rtl_$p.xml" \
+      > "$OUT/rtl_$p.log" 2>&1 && mv tb.fst "$OUT/rtl_$p.vcd" ); echo "rtl $p exit $?" >> "$OUT/exit.txt"
+done
+for p in mandatory diagnostic; do
+  for c in $CORNERS; do
+    ( make NETLIST="$NL" SDF="$OUT/$c.sdf" SDF_CORNER=$c MODELS="$OUT/models" SIM_BUILD=sim_build/${p}_$c \
+        COCOTB_TEST_FILTER="${FILT[$p]}\|test_zz" COCOTB_RESULTS_FILE="$OUT/results_${p}_$c.xml" \
+        GLITCH_OUT="$OUT/glitch_$p.txt" > "$OUT/sim_${p}_$c.log" 2>&1
+      echo "$p $c exit $?" >> "$OUT/exit.txt" ) &
+  done
+  wait
+done
+rc=0
+for p in full mandatory diagnostic; do
+  for c in $CORNERS; do
+    log="$OUT/sim_${p}_$c.log"; [ $p = full ] && log="$OUT/sim_$c.log"
+    echo "== $p $c"; grep -E "^\s+\*\* (test|TESTS)" "$log" | sed 's/^ *//'
+    python3 classify_pulses.py "$log" "$OUT/rtl_$p.vcd" > "$OUT/pulses_${p}_$c.txt"; r=$?
+    tail -1 "$OUT/pulses_${p}_$c.txt"
+    [ $p = mandatory ] && [ $r != 0 ] && rc=1
+  done
+done
+cat "$OUT/exit.txt"
+grep -q "exit [^0]" "$OUT/exit.txt" && rc=1
+[ $rc = 0 ] && echo "RESULT: PASS (all tests pass; mandatory handover: 0 glitches at every corner)" \
+            || echo "RESULT: FAIL"
+exit $rc
