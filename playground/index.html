@@ -129,7 +129,7 @@
     $("stats").innerHTML = `<span>instructions <b>${prog.words.length}</b>/32</span>
       <span>wrap <b>${prog.wrap_bottom}..${prog.wrap_top}</b></span><span>PC <b>${e.pc}</b></span>
       <span>X <b>${hex(e.x, 4)}</b></span><span>Y <b>${hex(e.y, 4)}</b></span>
-      <span>TX words used <b>${k}</b>/${words.length}</span><span>IRQ <b>${e.irq ? 1 : 0}</b></span>`;
+      <span>TX words used <b>${k}</b>/${words.length}</span><span>IRQ <b>${chip.irq[0] ? 1 : 0}</b></span>`;
     $("rx").textContent = rx.length ? rx.map(v => hex(v, 4)).join("  ") : "(none)";
     $("lst").textContent = prog.words.map((w, i) => String(i).padStart(2, "0") + ": " + hex(w, 4)).join("\n");
     draw();
