@@ -254,6 +254,23 @@ on it (the change is mapping variance). Step 3c paths (slow corner):
 | `ERR` PIN_DENIED | +20.738 ns | +21.297 ns | engine PC -> drive mask AND NOT (ALLOW AND NOT lock) |
 | SPI `rd_latch` | +29.366 ns | +29.259 ns | RD_GLB IRQ / IRQ_CFG legs on the read mux |
 
+### Step 3c final RTL (pre-layout, `5273005`)
+
+The table above is the first Step 3c implementation (`de93492`). The final RTL adds the IRQ
+next-state restructuring (`55fe4ed`), the unmasked pin-11 engine value (`014b2f9`) and the
+consensus term with the kept OR module (`0a80e6b`). Same flow and liberty:
+
+| Item (typ map) | Step 3a | Step 3c final | Delta |
+|---|---|---|---|
+| Area | 377,957.93 µm² | 379,942.43 µm² | +1,984.50 µm² (+0.53 %) |
+| Flip-flops | 3,231 | 3,238 | +7 |
+| Worst slack slow / typ / fast | +11.543 / +19.353 / +24.163 ns | +11.909 / +19.519 / +24.271 ns | all positive |
+
+The area delta includes ABC mapping variance (up to 1.5k µm² for the same RTL, see the
+calibration above). `sta.py` does not time through the kept submodule `pe_or3_keep` (1 cell
+reported unresolved): the pin-11 output path is timed only by the routed STA. Routed
+numbers: docs/m3_report.md.
+
 ### Step 3a routed (CI run 48817588543, `da51205`, pinned toolchain)
 
 Reference: Step 1 run 48365034930, reproduced byte for byte by run 48802796329
