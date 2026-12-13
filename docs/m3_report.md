@@ -7,8 +7,8 @@ reproduction is a separate result: [routed/reproduction_m2_main.md](routed/repro
 Labels: **VERIFIED** = checked against independent evidence; **PASS** = the run or check
 passed; **OPEN** = not done yet, or needs silicon.
 
-Status: OPEN, waiting for the three-corner gate-level SDF run (section 8). Sections 4 to 7
-are complete.
+Status: OPEN, waiting only for the WSL run of the full SDF suite (section 8); the mandatory
+handover pass is PASS at all three corners in the sandbox.
 
 ## 1. Final revisions
 
@@ -182,21 +182,61 @@ Notes:
   positive with no violation, but smaller than Step 3a (+64.7 ps). Experiment 3 (the M5
   candidate, kept separate) targets fast hold.
 
-## 8. Gate-level SDF, pin-11 handover — OPEN (mandatory exit criterion)
+## 8. Gate-level SDF, pin-11 handover (mandatory exit criterion)
 
-Command: `bash verif/gl_sdf/run_gl_sdf.sh <nl.v> <stapostpnr_dir> <out>` (runner `d35f7d6`).
-- Full suite at fast, typ and slow.
-- Mandatory pass: `test_irq_pin11_handover_via_spi`, the safe sequence. It covers both POL
-  values, both IRQ_OUT values, entry and exit, and a live re-driving engine. 0 glitches
-  required at every corner.
-- Diagnostic pass: `test_irq_pin11_diag_via_spi` and `test_irq_via_spi`, covering a toggling
-  driver, combined PIN_EN+POL writes, stable different inputs, and IRQ_OUT changes swept
-  ±2 cycles around the select edge. Reported, not required.
-- Every pulse is listed and classified against an RTL reference run (`classify_pulses.py`).
-  FUNCTIONAL needs a matching RTL one-clock level, with the gate edges lagging by 0 to 10 ns;
-  every other pulse is a GLITCH.
+| Item | Value |
+|---|---|
+| Inputs | routed netlist of GDS 49013951548 (sha256 `6b7b2324…`), SDF fast / typ / slow of the same run, built from `5273005` |
+| Tests, testbench, classifier | source `5273005` (`test/test.py`, `verif/gl_sdf/tb_sdf.v`, `classify_pulses.py`) |
+| Simulator | Icarus 12.0 `-gspecify` with SDF annotation, cocotb 2.1.0, IHP cell models of PDK e73adb40 (timing checks removed) |
+| Pulse rule | every pulse narrower than one clock is printed. It is FUNCTIONAL only when the RTL run of the same tests has the same bit at the same level for exactly one clock (33,334 ps) and the gate edges lag the RTL edges by 0 to 10,000 ps; otherwise it is a GLITCH. Nothing is filtered. |
 
-The unit-delay pre-checks (not sign-off) are in `evidence/m3/pin11_hazard_unit_delay.txt`.
+### Mandatory pass (`test_irq_pin11_handover_via_spi`) — sandbox PASS
+
+Coverage of the mandatory test:
+- POL 0 and 1, IRQ_OUT 0 and 1;
+- entry and exit for every combination;
+- a live engine that re-drives pin 11 throughout (PIN_DENIED is set while routed);
+- the pad must hold its value over each handover window.
+
+| Corner | Test | Output transitions | Pulses < 1 clock | Functional | Glitches | Narrowest pulse |
+|---|---|---|---|---|---|---|
+| fast 1.32 V -40 °C | PASS | 136 | 0 | 0 | **0** | 399.958 ns |
+| typ 1.20 V 25 °C | PASS | 136 | 0 | 0 | **0** | 399.918 ns |
+| slow 1.08 V 125 °C | PASS | 136 | 0 | 0 | **0** | 399.878 ns |
+
+### Diagnostic pass (`test_irq_pin11_diag_via_spi`, `test_irq_via_spi`) — sandbox, reported
+
+Coverage of the diagnostic pass:
+- a toggling driver at entry and exit;
+- PIN_EN and POL changed in one write;
+- stable but different mux inputs;
+- IRQ_OUT changing in the cycle of the select change (d = 395..399, 397 = same edge);
+- `test_irq_via_spi`, which also uses combined writes.
+
+| Corner | Tests | Output transitions | Pulses < 1 clock | Functional | Glitches | Narrowest pulse |
+|---|---|---|---|---|---|---|
+| fast | 2 / 2 PASS | 834 | 0 | 0 | 0 | 99.742 ns |
+| typ | 2 / 2 PASS | 834 | 0 | 0 | 0 | 99.582 ns |
+| slow | 2 / 2 PASS | 834 | 0 | 0 | 0 | 99.262 ns |
+
+How to read these results:
+- In these SDF conditions, even the diagnostic sequences outside the documented safe sequence
+  showed no pulse.
+- This is an observation for the tested netlist, SDF and simulator; it is not a guarantee.
+  The simulator applies inertial cell delays, which can absorb a very short pulse.
+- The §9.5 physical note therefore stays as written: only the safe sequence is documented as
+  pulse-free, and that claim rests on the consensus term (section 6).
+- The pre-layout unit-delay runs are the negative control. The same diagnostic and safe
+  sequences produced 0.1 to 0.3 ns pulses without the consensus term or the `pin11_eng`
+  change (`evidence/m3/pin11_hazard_unit_delay.txt`).
+
+Evidence: `evidence/m3/sdf_handover_sandbox/` (provenance with every hash and command,
+per-corner results, monitor lines, classifier output).
+
+### WSL run (`run_gl_sdf.sh`, full suite plus both passes)
+
+OPEN: in progress. It will be reconciled with the sandbox here.
 
 ## 9. Open items carried forward
 

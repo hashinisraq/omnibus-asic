@@ -1,0 +1,4 @@
+** test.test_irq_via_spi               PASS      305606.11         328.83        929.38  **
+** test.test_irq_pin11_diag_via_spi    PASS     1419795.06         147.37       9634.36  **
+** test_gl_sdf.test_zz_glitch_report   PASS           1.00           0.00       2682.35  **
+** TESTS=3 PASS=3 FAIL=0 SKIP=0                 1725402.18         476.20       3623.29  **
