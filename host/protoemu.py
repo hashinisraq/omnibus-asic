@@ -14,6 +14,7 @@ Kept MicroPython-compatible: no dataclasses, no typing, standard library only.
 NOP, WR_IMEM, WR_CFG, WR_TXF, RD_RXF, RD_STATUS, CTRL, EXEC, STEP, RD_DBG = range(10)
 WR_GLB, RD_GLB = 10, 11
 # global registers (docs/isa.md section 9)
+G_TS, G_TS_DIV = 0, 1
 G_FLAGS_SET, G_FLAGS_CLR, G_ERR, G_PIN_CONFLICT, G_IRQ, G_IRQ_CFG = 2, 3, 4, 5, 6, 7
 
 # Config register fields: name -> (register, lsb, width). Mirrors docs/isa.md §7.
@@ -154,6 +155,22 @@ class ProtoEmu:
         IRQ_OUT to pin 11 (uo[6]); then no engine can drive pin 11 (its drives set
         PIN_DENIED). Release or revoke a pin-11 driver and clear ERR before routing."""
         self.glb_write(G_IRQ_CFG, (mask & 7) | err << 3 | pin << 4 | active_low << 5)
+
+    # ---------------- timestamp (docs/isa.md 9.6) ----------------
+    def timestamp(self):
+        """The 16-bit timestamp TS at the clock the read executes; it advances once every
+        TS_DIV + 1 clocks and wraps at 0xFFFF."""
+        return self.glb_read(G_TS)
+
+    def ts_div(self, div=None):
+        """Read TS_DIV, or with div write it (0..255): the write clears TS and the prescaler,
+        so the first increment comes div + 1 clocks later. Engines read TS with `in ts, n`."""
+        if div is None:
+            return self.glb_read(G_TS_DIV)
+        if not 0 <= div <= 255:
+            raise ValueError("TS_DIV is 0..255")
+        self.glb_write(G_TS_DIV, div)
+        return div
 
     # ---------------- program and config ----------------
     def configure(self, eng, **fields):
