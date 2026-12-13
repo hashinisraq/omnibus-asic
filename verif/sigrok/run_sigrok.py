@@ -6,6 +6,7 @@ every clock (the model is equal to the RTL cycle for cycle, proven by the lockst
 writes a VCD, decodes it with sigrok-cli and compares the decoded values with what the test
 sent or expected.        python3 verif/sigrok/run_sigrok.py      (needs sigrok-cli)
 """
+import itertools
 import os
 import re
 import subprocess
@@ -18,12 +19,16 @@ import test_model as T  # noqa: E402
 
 OUT = os.path.join(HERE, "out")
 REC = {}
+_SEQ = itertools.count()
 _orig_step = sim.Chip.step
 
 
 def _rec_step(self, ui_in=0, uio_in=0):
+    # Key by a sequence number stored on the chip, not id(self): a test that builds chips
+    # one after another can get a freed chip's id again, which merged two recordings.
     out = _orig_step(self, ui_in, uio_in)
-    REC.setdefault(id(self), []).append((ui_in, uio_in) + tuple(out))
+    key = self.__dict__.setdefault("_rec_key", next(_SEQ))
+    REC.setdefault(key, []).append((ui_in, uio_in) + tuple(out))
     return out
 
 
@@ -297,6 +302,41 @@ def dali():
     out = decode("dali", ["uo0"], 52083, "dali:dali=uo0", "dali=raw", segs)
     out = [x for x in out if not x.startswith("Startbit")]
     return out == ["Raw data: FF", "Raw data: 90", "Raw data: 01", "Raw data: 05"], out
+
+
+def _words(lines):
+    return [int(x, 16) for x in lines if re.fullmatch(r"[0-9A-Fa-f]{2,3}", x)]
+
+
+@case
+def uart9():
+    segs = run_test(T.test_uart9_tx)                     # 8 clocks per bit: 100 kbaud at 1.25 us
+    out = decode("uart9", ["uo0"], 1250, "uart:tx=uo0:baudrate=100000:data_bits=9:format=hex",
+                 "uart=tx-data:tx-warnings", segs)
+    got = _words(out)
+    return got == [0x1A5, 0x012, 0x0FF, 0x100, 0x000] and not any("rror" in x for x in out), got
+
+
+@case
+def sbus():
+    segs = run_test(T.test_sbus_tx)                      # 100 kbaud, inverted, 8E2
+    out = decode("sbus", ["uo0"], 1250, "uart:tx=uo0:baudrate=100000:parity=even:"
+                 "invert_tx=yes:format=hex", "uart=tx-data:tx-warnings", segs)
+    import protocols as Pm
+    ch = [172, 992, 1811, 0, 2047, 1024, 1, 2046] + [100 * k for k in range(8)]
+    want = Pm.sbus_frame(ch, ch17=1, failsafe=1)
+    return hexes(out) == want and not any("arity" in x or "rror" in x for x in out), hexes(out)[:4]
+
+
+@case
+def cec():
+    segs = run_test(T.test_cec_tx_ack_and_nack)          # tick 50 us = 2 clocks
+    out = decode("cec", ["uio0"], 25000, "cec:cec=uio0", "cec=frames:ack:nack:warnings", segs)
+    out = [x.strip() for x in out]
+    # directed 40:04 ACKed twice; 45 NACKed in the header (frame ends there); broadcast
+    # 4F:82:10:00 not rejected by any follower (the decoder labels that ACK).
+    want = ["ACK", "ACK", "40:04", "NACK", "45", "ACK", "ACK", "ACK", "ACK", "4f:82:10:00"]
+    return out == want, out
 
 
 @case

@@ -216,5 +216,57 @@ window.PRESETS = [
   "cycles": 330,
   "loop": false,
   "note": "Start bit then 16 bits; 1 = low then high."
+ },
+ {
+  "name": "UART 9-bit (address flag)",
+  "file": "uart9_tx.asm",
+  "src": "; UART TX, 9 data bits + 1 stop (9N1), LSB first, 8 ticks per bit. Bit 8 is the\n; multiprocessor / RS-485 address flag (1 = address byte, 0 = data byte).\n; TX word: [8:0] = the 9 bits. Config as uart_tx.asm: CLKDIV = f_clk / (8 * baud),\n; OUT_BASE = SIDE_BASE = TX pin, OUT_COUNT = 1, OUT_SHR = 1.\n.side_set 1 opt\n.wrap_target\n    pull  block      side 1 [7]   ; stop bit / idle high, fetch next word\n    set   x, 8       side 0 [7]   ; start bit, 8 ticks\nbitloop:\n    out   pins, 1                 ; data bit\n    jmp   x--, bitloop      [6]   ; 1 + 7 = 8 ticks per bit\n.wrap\n",
+  "cfg": {
+   "clkdiv_int": 2,
+   "out_base": 5,
+   "out_count": 1,
+   "side_base": 5,
+   "out_shr": 1
+  },
+  "tx": "0x1A5, 0x012, 0x0FF",
+  "cycles": 560,
+  "loop": false,
+  "note": "uo0 = TX. Bit 8 marks an address byte (0x1A5 = address 0xA5), then two data bytes."
+ },
+ {
+  "name": "SBUS (inverted 8E2)",
+  "file": "sbus_tx.asm",
+  "src": "; SBUS TX (RC receivers, flight controllers): 100 kbit/s, 8E2, inverted line (idle low).\n; 25-byte frames (0x0F, 22 bytes of 16 x 11-bit channels, flags, 0x00), built by the host.\n; The host sends each byte inverted (~b & 0xFF), so OUT drives the inverted data bits. The\n; inverted parity bit comes from the CRC unit in 1-bit mode: an even number of inverted\n; bits leaves the XOR equal to the even parity of b, and CRC_INIT = 1 inverts it.\n; Config: CLKDIV = f_clk / (8 * 100 kHz) (30 MHz: 37.5), OUT_BASE = SIDE_BASE = TX,\n; OUT_COUNT 1, OUT_SHR 1, CRC_WIDTH 1, CRC_POLY 1, CRC_INIT 1, CRC_SNOOP_IN 0.\n.side_set 1 opt\n    crc   on\n.wrap_target\n    pull  block      side 0 [7]   ; second stop bit / idle low, fetch next byte\n    crc   reset      side 1       ; start bit (high) begins\n    set   x, 7              [6]   ; start bit: 8 ticks in total\nbitloop:\n    out   pins, 1\n    jmp   x--, bitloop      [6]\n    mov   pins, crc         [7]   ; inverted even parity bit\n    set   y, 0       side 0 [7]   ; first stop bit (low)\n.wrap\n",
+  "cfg": {
+   "clkdiv_int": 1,
+   "out_base": 5,
+   "out_count": 1,
+   "side_base": 5,
+   "out_shr": 1,
+   "crc_poly": 1,
+   "crc_init": 1,
+   "crc_width": 1
+  },
+  "tx": "0xF0, 0x53, 0xFF",
+  "cycles": 330,
+  "loop": false,
+  "note": "uo0 idles low. The host sends ~byte (0x0F, 0xAC, 0x00); parity from the CRC unit, 2 stop bits."
+ },
+ {
+  "name": "SENT (SAE J2716)",
+  "file": "sent_tx.asm",
+  "src": "; SENT transmitter (SAE J2716, automotive sensors), single wire, pulse-width nibbles.\n; Tick = 3 us: CLKDIV = f_clk / 333.3 kHz (30 MHz: 90). Every pulse starts with 5 ticks\n; low; sync pulse 56 ticks, nibble pulse 12 + value ticks (value 0..15). Frame = sync,\n; status nibble, 6 data nibbles, CRC nibble (no pause pulse); frames back to back.\n; TX words (AUTOPULL, PULL_THRESH 16, OUT_SHR 0): 4 nibbles per word, MSB first, two words\n;   per frame: status, d1..d6, CRC (CRC-4 x^4+x^3+x^2+1, seed 5, computed by the host).\n; The host keeps the TX FIFO fed (4 words = 2 frames of buffer).\n; Config: SET_BASE = SENT pin (SET_COUNT 1).\n    set   pins, 1                 ; idle high before the first frame\n.wrap_target\n    set   pins, 0           [4]   ; sync: low 5 ticks\n    set   pins, 1           [31]  ; high 51 ticks\n    set   y, 7              [18]\nnib:\n    set   pins, 0           [4]   ; low 5 ticks\n    set   pins, 1           [3]\n    out   x, 4                    ; nibble value\nhi:\n    jmp   x--, hi                 ; value + 1 ticks\n    jmp   y--, nib                ; high = 4 + 1 + value + 1 + 1 = 7 + value ticks\n.wrap\n",
+  "cfg": {
+   "clkdiv_int": 1,
+   "set_base": 5,
+   "set_count": 1,
+   "out_shr": 0,
+   "autopull": 1,
+   "pull_thresh": 16
+  },
+  "tx": "0x0123, 0xCBAE",
+  "cycles": 240,
+  "loop": false,
+  "note": "Sync 56 ticks, then status 0, data 1 2 3 C B A and CRC E: each pulse 12 + value ticks."
  }
 ];

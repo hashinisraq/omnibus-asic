@@ -184,6 +184,40 @@ def directed_scenarios():
             pin.append({"name": "ts: %s #%d" % (name, k), "mode": "cycle",
                         "engines": [blank, blank, blank], "enable": 0,
                         "cycles": len(chip.ops), "ops": chip.ops})
+    import test_model as TM                             # batch C protocol programs
+
+    class RecS(Chip):
+        """Records a model test that uses host() and step() directly: each host command
+        outside a cycle becomes its own cycle (with the last pin inputs), each step one
+        cycle. Python and JS replay the same stimulus; only their equality is checked."""
+        def __init__(self, n=4):
+            super().__init__(3)
+            self.ops, self.last_in = [], (0, 0)
+
+        def host(self, cmd, eng=0, addr=0, data=0):
+            if not self.in_cycle:
+                self.ops.append([self.last_in[0], self.last_in[1], [cmd, eng, addr, data], False])
+            return super().host(cmd, eng, addr, data)
+
+        def step(self, ui_in=0, uio_in=0, commit=True):
+            if not self.in_cycle:
+                self.last_in = (ui_in, uio_in)
+                self.ops.append([ui_in, uio_in, None, False])
+            return super().step(ui_in, uio_in, commit)
+
+    for name in ("test_sirc_on_ir_tx", "test_uart9_tx", "test_sbus_tx", "test_dht22_read",
+                 "test_dht11_read", "test_cec_tx_ack_and_nack", "test_sent_tx",
+                 "test_pdm_stereo_capture", "test_qspi_fast_read_quad"):
+        rec, orig = [], TM.Chip
+        TM.Chip = lambda *a, rec=rec: rec.append(RecS()) or rec[-1]     # noqa: E731
+        try:
+            getattr(TM, name)()
+        finally:
+            TM.Chip = orig
+        for k, chip in enumerate(rec):
+            pin.append({"name": "batch C: %s #%d" % (name, k), "mode": "cycle",
+                        "engines": [blank, blank, blank], "enable": 0,
+                        "cycles": len(chip.ops), "ops": chip.ops})
     return pin + [sc("valid accesses", [eng(), eng(), eng()], 0, valid),
             sc("invalid addresses and commands", [eng(), eng(), eng()], 0, invalid),
             sc("ERR W1C, event wins", [drop, eng(), eng()], 1, w1c),

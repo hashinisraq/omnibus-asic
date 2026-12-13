@@ -1497,3 +1497,304 @@ def rc5_decode(durations):
     bits = bits[:14]
     assert bits[:2] == [1, 1]
     return sum(bits[3 + k] << (4 - k) for k in range(5)), sum(bits[8 + k] << (5 - k) for k in range(6)), bits[2]
+
+
+# ---- Sony SIRC infrared (written from the protocol definition, independent of the engine)
+def sirc_words(cmd, addr, nbits=12, unit=24):
+    """Mark/space words for ir_tx.asm. SIRC: 40 kHz carrier, unit T = 600 us = 24 carrier
+    cycles; header mark 4T, space 1T; each bit LSB first: mark 2T (1) or 1T (0), space 1T.
+    12-bit frame = 7-bit command + 5-bit address."""
+    alen = nbits - 7
+    bits = [(cmd >> k) & 1 for k in range(7)] + [(addr >> k) & 1 for k in range(alen)]
+    seq = [(1, 4 * unit), (0, unit)]
+    for b in bits:
+        seq += [(1, (2 if b else 1) * unit), (0, unit)]
+    seq[-1] = (0, 8 * unit)                      # trailing space before the next frame
+    return [(mark << 15) | (n - 1) for mark, n in seq], bits
+
+
+def sirc_decode(durations, nbits=12):
+    """durations from pulse_capture.asm: low (mark), high (space), ... The header is the
+    first mark longer than 3 units; the unit is taken from the space after it."""
+    k = 0
+    while k + 1 < len(durations):
+        if k % 2 == 0 and durations[k] > 3 * durations[k + 1]:
+            break
+        k += 1
+    unit = durations[k + 1]
+    marks = durations[k + 2::2][:nbits]
+    assert len(marks) == nbits, "short frame"
+    bits = []
+    for m in marks:
+        r = m / unit
+        assert 0.6 < r < 2.6, "mark length out of range"
+        bits.append(1 if r > 1.5 else 0)
+    cmd = sum(b << i for i, b in enumerate(bits[:7]))
+    addr = sum(b << i for i, b in enumerate(bits[7:]))
+    return cmd, addr
+
+
+# ---- SBUS (Futaba): 16 x 11-bit channels packed LSB first into 22 bytes
+def sbus_frame(channels, ch17=0, ch18=0, lost=0, failsafe=0):
+    assert len(channels) == 16 and all(0 <= c < 2048 for c in channels)
+    acc = sum(c << (11 * i) for i, c in enumerate(channels))
+    data = [(acc >> (8 * k)) & 0xFF for k in range(22)]
+    flags = ch17 | (ch18 << 1) | (lost << 2) | (failsafe << 3)
+    return [0x0F] + data + [flags, 0x00]
+
+
+def sbus_parse(frame):
+    assert len(frame) == 25 and frame[0] == 0x0F and frame[24] == 0x00, "SBUS framing"
+    acc = sum(b << (8 * k) for k, b in enumerate(frame[1:23]))
+    ch = [(acc >> (11 * i)) & 0x7FF for i in range(16)]
+    f = frame[23]
+    return ch, dict(ch17=f & 1, ch18=(f >> 1) & 1, lost=(f >> 2) & 1, failsafe=(f >> 3) & 1)
+
+
+# ---- DHT11 / DHT22 (AM2302) single-wire sensor
+def dht_bytes(humidity, temperature, dht11=False):
+    """Sensor payload. DHT22: tenths, temperature sign in bit 15. DHT11: integer + decimal
+    bytes."""
+    if dht11:
+        h, t = int(humidity), int(temperature)
+        d = [h, round((humidity - h) * 10), t, round((temperature - t) * 10)]
+    else:
+        h = round(humidity * 10)
+        t = round(abs(temperature) * 10) | (0x8000 if temperature < 0 else 0)
+        d = [h >> 8, h & 0xFF, t >> 8, t & 0xFF]
+    return d + [sum(d) & 0xFF]
+
+
+def dht_parse(b, dht11=False):
+    assert len(b) == 5 and (sum(b[:4]) & 0xFF) == b[4], "DHT checksum"
+    if dht11:
+        return b[0] + b[1] / 10, b[2] + b[3] / 10
+    t = ((b[2] & 0x7F) << 8 | b[3]) / 10
+    return ((b[0] << 8) | b[1]) / 10, -t if b[2] & 0x80 else t
+
+
+class DHTSensor:
+    """Sensor side of the DHT wire, written from the datasheet timing. step(host_low)
+    returns True while the sensor pulls the line low. A start pulse is accepted after the
+    line has been low for min_start_us and released."""
+
+    def __init__(self, payload, clocks_per_us, min_start_us=800):
+        self.cpu, self.min_start = clocks_per_us, min_start_us * clocks_per_us
+        self.bits = [(byte >> (7 - k)) & 1 for byte in payload for k in range(8)]
+        self.low_run, self.seq, self.t, self.pull, self.frames = 0, None, 0, False, 0
+
+    def _build(self):
+        us = self.cpu
+        seq = [(False, 30 * us), (True, 80 * us), (False, 80 * us)]
+        for b in self.bits:
+            seq += [(True, 50 * us), (False, (70 if b else 27) * us)]
+        seq += [(True, 50 * us)]
+        return seq
+
+    def step(self, host_low):
+        if self.seq is None:
+            if host_low:
+                self.low_run += 1
+            else:
+                if self.low_run >= self.min_start:
+                    self.seq, self.t = self._build(), 0
+                self.low_run = 0
+            self.pull = False
+            return False
+        level, n = self.seq[0]
+        self.pull = level
+        self.t += 1
+        if self.t >= n:
+            self.seq.pop(0)
+            self.t = 0
+            if not self.seq:
+                self.seq, self.frames = None, self.frames + 1
+        return self.pull
+
+
+# ---- HDMI-CEC
+def cec_words(blocks):
+    """TX words for cec_tx.asm: header (CEC bits - 1), then the symbols MSB first. Each
+    block is 8 data bits, EOM (1 on the last block) and the ACK slot. Directed message
+    (destination != 15): ACK slot symbol '1'. Broadcast: the ACK bit is sent as data 1."""
+    directed = (blocks[0] & 0x0F) != 0x0F
+    sym, nbits = [], 0
+    for i, b in enumerate(blocks):
+        for v in [(b >> (7 - k)) & 1 for k in range(8)] + [1 if i == len(blocks) - 1 else 0]:
+            sym += [0, v]
+        sym += [1] if directed else [0, 1]
+        nbits += 10
+    words = [nbits - 1]
+    for i in range(0, len(sym), 16):
+        chunk = sym[i:i + 16]
+        chunk += [0] * (16 - len(chunk))
+        words.append(sum(v << (15 - k) for k, v in enumerate(chunk)))
+    return words
+
+
+class CECFollower:
+    """A CEC device, written from the HDMI-CEC bit timing: classifies each low pulse
+    (start > 3.5 ms, 0 > 1.0 ms, else 1), collects blocks, and acknowledges blocks of a
+    message whose destination is its logical address by holding the line low to 1.5 ms
+    in the ACK slot. step(line_low) returns True while it pulls the line low."""
+
+    def __init__(self, address, clocks_per_ms):
+        self.addr, self.cpm = address, clocks_per_ms
+        self.prev_low, self.low_run, self.pull_left = False, 0, 0
+        self.bits, self.in_frame, self.blocks, self.messages, self.dest = [], False, [], [], None
+
+    def step(self, line_low):
+        pull = self.pull_left > 0
+        if pull:
+            self.pull_left -= 1
+        if line_low and not self.prev_low:                  # falling edge
+            self.low_run = 0
+            n = len(self.bits)
+            if self.in_frame and n == 9 and self.dest == self.addr and self.addr != 0x0F:
+                self.pull_left = int(1.5 * self.cpm)       # ACK: hold low 1.5 ms
+                pull = True
+        if line_low:
+            self.low_run += 1
+        elif self.prev_low:                                 # rising edge: classify
+            ms = self.low_run / self.cpm
+            if ms > 3.5:
+                self.in_frame, self.bits, self.blocks, self.dest = True, [], [], None
+            elif self.in_frame:
+                self.bits.append(0 if ms > 1.0 else 1)
+                data = sum(v << (7 - k) for k, v in enumerate(self.bits[:8]))
+                if len(self.bits) == 8 and not self.blocks:
+                    self.dest = data & 0x0F                 # header: known before its ACK
+                if len(self.bits) == 10:
+                    self.blocks.append(data)
+                    if self.bits[8]:                        # EOM
+                        self.messages.append(self.blocks)
+                        self.in_frame = False
+                    self.bits = []
+        self.prev_low = line_low
+        return pull
+
+
+# ---- SENT (SAE J2716)
+SENT_CRC4_TABLE = [0, 13, 7, 10, 14, 3, 9, 4, 1, 12, 6, 11, 15, 2, 8, 5]
+
+
+def sent_crc4(data_nibbles, legacy=False):
+    """SAE J2716 CRC-4 (x^4+x^3+x^2+1, seed 5) over the data nibbles (not the status).
+    Recommended method: one extra zero nibble at the end; legacy method: none."""
+    crc = 5
+    for n in data_nibbles:
+        crc = SENT_CRC4_TABLE[crc] ^ n
+    return crc if legacy else SENT_CRC4_TABLE[crc]
+
+
+def sent_frame_words(status, data):
+    assert len(data) == 6
+    nib = [status] + list(data) + [sent_crc4(data)]
+    return [sum(v << (12 - 4 * k) for k, v in enumerate(nib[i:i + 4])) for i in (0, 4)]
+
+
+def sent_decode(levels):
+    """Falling edge to falling edge periods; the sync pulse (56 ticks) gives the tick; each
+    nibble = period / tick - 12. Returns [(status, data, crc_ok)]."""
+    falls = [i for i in range(1, len(levels)) if levels[i - 1] == 1 and levels[i] == 0]
+    per = [b - a for a, b in zip(falls, falls[1:])]
+    frames, k = [], 0
+    while k < len(per):
+        if k + 9 <= len(per) and per[k] > 1.9 * max(per[k + 1:k + 9]):       # sync 56 vs <= 27
+            tick = per[k] / 56
+            nib = [round(p / tick) - 12 for p in per[k + 1:k + 9]]
+            assert all(0 <= v <= 15 for v in nib), nib
+            frames.append((nib[0], nib[1:7], nib[7] == sent_crc4(nib[1:7])))
+            k += 9
+        else:
+            k += 1
+    return frames
+
+
+# ---- PDM microphones
+class PDMMic:
+    """Second-order sigma-delta modulator (one bit per PDM clock) on a sine input, like a
+    MEMS microphone. edge: 'rise' (drives after the rising edge) or 'fall'."""
+
+    def __init__(self, freq, amp, rate, edge, delay=1):
+        import math
+        self.math, self.f, self.a, self.rate, self.edge, self.delay = math, freq, amp, rate, edge, delay
+        self.n, self.i1, self.i2, self.out, self.drive_t = 0, 0.0, 0.0, 0, None
+        self.prev_clk = 0
+
+    def _next_bit(self):
+        x = self.a * self.math.sin(2 * self.math.pi * self.f * self.n / self.rate)
+        self.n += 1
+        fb = 1.0 if self.out else -1.0
+        self.i1 += x - fb
+        self.i2 += self.i1 - fb
+        self.out = 1 if self.i2 >= 0 else 0
+        return self.out
+
+    def step(self, clk):
+        """Returns the level driven this clock, or None while tri-stated."""
+        rose, fell = clk and not self.prev_clk, (not clk) and self.prev_clk
+        self.prev_clk = clk
+        if (rose and self.edge == "rise") or (fell and self.edge == "fall"):
+            self.bit, self.drive_t = self._next_bit(), self.delay
+        if self.drive_t is None:
+            return None
+        if self.drive_t > 0:                       # output delay after the edge
+            self.drive_t -= 1
+            return None
+        active = clk if self.edge == "rise" else not clk
+        return self.bit if active else None
+
+
+def pdm_split(words, n_ch=2):
+    bits = [(w >> (15 - k)) & 1 for w in words for k in range(16)]
+    return [bits[c::n_ch] for c in range(n_ch)]
+
+
+def pdm_tone(bits, rate, decim=32):
+    """Boxcar decimation, then the strongest DFT bin: returns (frequency, amplitude)."""
+    import cmath
+    import math
+    pcm = [2 * sum(bits[i:i + decim]) / decim - 1 for i in range(0, len(bits) - decim + 1, decim)]
+    pcm = pcm[8:]                                  # drop the start-up transient (8 samples)
+    n, fs = len(pcm), rate / decim
+    best = max(range(1, n // 2), key=lambda k: abs(sum(v * cmath.exp(-2j * math.pi * k * i / n)
+                                                       for i, v in enumerate(pcm))))
+    mag = abs(sum(v * cmath.exp(-2j * math.pi * best * i / n) for i, v in enumerate(pcm))) * 2 / n
+    return best * fs / n, mag
+
+
+# ---- Quad-SPI flash (Fast Read Quad Output, 0x6B), written from the datasheet sequence
+class QSPIFlash:
+    """Mode-0 serial flash: 8-bit command and 24-bit address sampled on IO0 at SCK rising
+    edges, 8 dummy clocks, then one nibble per clock on IO3..IO0, driven after each falling
+    edge, high nibble first, address incrementing. step(sck, cs_n, io0) -> nibble or None."""
+
+    def __init__(self, mem):
+        self.mem, self.prev_sck, self.state, self.reads = mem, 0, "idle", []
+
+    def step(self, sck, cs_n, io0):
+        rose, fell = sck and not self.prev_sck, (not sck) and self.prev_sck
+        self.prev_sck = sck
+        if cs_n:
+            self.state, self.drive = "idle", None
+            return None
+        if self.state == "idle":
+            self.state, self.shift, self.n, self.drive = "cmd", 0, 0, None
+        if rose and self.state in ("cmd", "dummy"):
+            if self.state == "cmd":
+                self.shift = (self.shift << 1) | io0
+                self.n += 1
+                if self.n == 32:
+                    assert self.shift >> 24 == 0x6B, "unsupported command %02X" % (self.shift >> 24)
+                    self.addr, self.state, self.n = self.shift & 0xFFFFFF, "dummy", 0
+                    self.reads.append(self.addr)
+            else:
+                self.n += 1
+                if self.n == 8:
+                    self.state, self.nib = "data", 0
+        if fell and self.state == "data":
+            byte = self.mem.get(self.addr + self.nib // 2, 0xFF)
+            self.drive = (byte >> 4) if self.nib % 2 == 0 else (byte & 0xF)
+            self.nib += 1
+        return self.drive if self.state == "data" else None

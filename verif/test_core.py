@@ -1781,3 +1781,140 @@ async def test_push_drop_per_engine(dut):
             await ls.ctrl(0)
             await g_idle(ls, 2)
     dut._log.info(f"PUSH_DROP per engine ok (N = {N})")
+
+
+# ============================== Batch C protocols ==============================
+@cocotb.test()
+async def test_batch_c_protocols(dut):
+    """Sony SIRC, 9-bit UART, SBUS, DHT22 / DHT11, HDMI-CEC (ACK, NACK abort, broadcast),
+    SENT, stereo PDM, Quad-SPI read: lockstep plus the reference models and decoders."""
+    ls = Lockstep(dut)
+
+    async def setup(name, eng=0, idle=(0, 0), **cfg):
+        await ls.reset()
+        ls.idle = idle
+        await ls.load(eng, prog(name), **cfg)
+        await ls.ctrl(1 << eng, 1 << eng)
+
+    # Sony SIRC on the NEC IR programs (host data only)
+    await ls.reset()
+    ls.idle = (1, 0)
+    await ls.load(0, prog("ir_tx.asm"), clkdiv_int=2, set_base=5, set_count=1, out_shr=1)
+    await ls.load(1, prog("pulse_capture.asm"), clkdiv_int=4, in_base=0, jmp_pin=0)
+    await ls.ctrl(0b0011, 0b0011)
+    irr = IRReceiver(window=40)
+    words, _ = P.sirc_words(0x15, 0x01)
+    rx, _ = await run_multi(ls, lambda uo, *_: (irr.step(uo & 1), 0), [(0, w) for w in words],
+                            26000, rx_engines=(1,))
+    assert P.sirc_decode(rx[1]) == (0x15, 0x01)
+
+    # 9-bit UART
+    await setup("uart9_tx.asm", clkdiv_int=1, out_base=5, out_count=1, side_base=5, out_shr=1)
+    w9 = [0x1A5, 0x012, 0x0FF, 0x100, 0x000]
+    lv, _ = await ls_run(ls, 0, [(0, w) for w in w9], 600)
+    assert [b for b, _ in P.uart_frames(lv_bit(lv, 0), 8, nbits=9)] == w9
+
+    # SBUS (inverted 8E2, parity from the CRC unit)
+    await setup("sbus_tx.asm", clkdiv_int=1, out_base=5, out_count=1, side_base=5, out_shr=1,
+                crc_poly=1, crc_init=1, crc_width=1)
+    ch = [172, 992, 1811, 0, 2047, 1024, 1, 2046] + [100 * k for k in range(8)]
+    fr = P.sbus_frame(ch, ch17=1, failsafe=1)
+    lv, _ = await ls_run(ls, 0, [(0, ~b & 0xFF) for b in fr], 25 * 12 * 8 + 300)
+    got = [b for b, _ in P.uart_frames([1 - v for v in lv_bit(lv, 0)], 8, parity="even", stop=2)]
+    assert got == fr and P.sbus_parse(got)[0] == ch
+
+    # DHT22 and DHT11 (open drain, sensor model)
+    for payload, start, cycles, min_us, dht11 in (
+            (P.dht_bytes(65.2, -10.1), 15, 3 * 1100 + 3 * 5600, 800, False),
+            (P.dht_bytes(45, 23, dht11=True), 281, 3 * 18200 + 3 * 5600, 18000, True)):
+        await setup("dht.asm", idle=(0, 1), clkdiv_int=6, set_base=12, set_count=1, in_base=12,
+                    out_shr=1, in_shr=0, autopush=1, push_thresh=8)
+        dev = P.DHTSensor(payload, clocks_per_us=3, min_start_us=min_us)
+
+        def dht_step(uo, uio_out, uio_oe, dev=dev):
+            host_low = bool(uio_oe & 1) and not (uio_out & 1)
+            dev_low = dev.step(host_low)              # step the sensor every clock
+            return 0, 0 if (host_low or dev_low) else 1
+        rx, _ = await run_multi(ls, dht_step, [(0, (start << 6) | 39)], cycles)
+        assert dev.frames == 1 and rx[0] == payload, (rx[0], payload)
+        assert P.dht_parse(rx[0], dht11=dht11)
+
+    # HDMI-CEC: ACK, NACK ends the frame (IRQ, halt, host restart), broadcast
+    await setup("cec_tx.asm", idle=(0, 1), clkdiv_int=2, set_base=12, set_count=1, in_base=12,
+                jmp_pin=12, out_shr=0, autopull=1, pull_thresh=16, in_shr=0, autopush=1,
+                push_thresh=10)
+    tv = P.CECFollower(0, clocks_per_ms=40)
+    t1 = 2 * (90 + 20 * 48) + 600
+    t2 = t1 + 2 * (90 + 10 * 48) + 600
+    sched = [(0, [0x40, 0x04]), (t1, [0x45, 0x04]), (t2, [0x4F, 0x82, 0x10, 0x00])]
+    ops, words, rx, line_low, restarts = [], [], [], False, 0
+    for cyc in range(t2 + 2 * (90 + 40 * 48) + 400):
+        if sched and sched[0][0] <= cyc:
+            if ls.model.eng[0].irq:
+                ops += [(WR_GLB, 0, G_IRQ, 1), (CTRL, 0, 0, 0x11)]
+                restarts += 1
+            words += P.cec_words(sched.pop(0)[1])
+        uo, uio_out, uio_oe = ls.last
+        host_low = bool(uio_oe & 1) and not (uio_out & 1)
+        pulls = tv.step(line_low)
+        line_low = host_low or pulls
+        op = None
+        if ops:
+            op = ops.pop(0)
+        elif words and len(ls.model.eng[0].txf) < 4:
+            op = (WR_TXF, 0, 0, words.pop(0))
+        elif ls.model.eng[0].rxf:
+            op = (RD_RXF, 0, 0, 0)
+        _, rd = await ls.cycle(op, 0, 0 if line_low else 1)
+        if op and op[0] == RD_RXF:
+            rx.append(rd)
+    assert [b >> 2 for b in rx] == [0x40, 0x04, 0x45, 0x4F, 0x82, 0x10, 0x00]
+    assert [b & 1 for b in rx] == [0, 0, 1, 1, 1, 1, 1] and restarts == 1
+    assert tv.messages == [[0x40, 0x04], [0x4F, 0x82, 0x10, 0x00]]
+
+    # SENT
+    await setup("sent_tx.asm", clkdiv_int=1, set_base=5, set_count=1, out_shr=0, autopull=1,
+                pull_thresh=16)
+    f1, f2 = (0x0, [1, 2, 3, 0xC, 0xB, 0xA]), (0x3, [0xF, 0xF, 0xF, 0, 0, 0])
+    w = P.sent_frame_words(*f1) + P.sent_frame_words(*f2) + P.sent_frame_words(*f1)
+    lv, _ = await ls_run(ls, 0, [(0, x) for x in w], 3 * (56 + 8 * 27) + 50)
+    assert P.sent_decode(lv_bit(lv, 0))[:2] == [(f1[0], f1[1], True), (f2[0], f2[1], True)]
+
+    # Stereo PDM capture
+    await setup("pdm_mic.asm", clkdiv_int=1, side_base=5, in_base=0, in_shr=0, autopush=1,
+                push_thresh=16)
+    rate = 7.5e6
+    hi = P.PDMMic(freq=rate / 256, amp=0.5, rate=rate, edge="rise")
+    lo = P.PDMMic(freq=rate / 128, amp=0.3, rate=rate, edge="fall")
+    line = {"v": 0}
+
+    def pdm_step(uo, *_):
+        a, b = hi.step(uo & 1), lo.step(uo & 1)
+        assert a is None or b is None
+        line["v"] = a if a is not None else (b if b is not None else line["v"])
+        return line["v"], 0
+    rx, _ = await run_multi(ls, pdm_step, [], 2048 * 20 + 200)
+    s_lo, s_hi = P.pdm_split(rx[0])
+    (f_hi, a_hi), (f_lo, a_lo) = P.pdm_tone(s_hi[:2048], rate), P.pdm_tone(s_lo[:2048], rate)
+    assert abs(f_hi - rate / 256) < 1 and abs(f_lo - rate / 128) < 1
+    assert 0.4 < a_hi < 0.6 and 0.22 < a_lo < 0.38
+
+    # Quad-SPI Fast Read Quad Output
+    await setup("qspi_read.asm", idle=(0, 0xF), clkdiv_int=2, side_base=5, set_base=6,
+                set_count=1, out_base=12, out_count=1, in_base=12, out_shr=0, in_shr=0,
+                autopull=1, pull_thresh=16, autopush=1, push_thresh=16)
+    mem = {0x012340 + k: (0x10 * k + 0x0F - k) & 0xFF for k in range(16)}
+    mem.update({0xABCDEF + k: b for k, b in enumerate([0xDE, 0xAD, 0xBE, 0xEF])})
+    flash = P.QSPIFlash(mem)
+
+    def qspi_step(uo, uio_out, uio_oe):
+        io0 = uio_out & 1 if uio_oe & 1 else 1
+        nib = flash.step(uo & 1, (uo >> 1) & 1, io0)
+        assert not (nib is not None and uio_oe & 1)
+        return 0, (nib if nib is not None else 0b1110 | io0) & 0xF
+    tx = [(0, x) for x in (15, 0x6B01, 0x2340, 7, 0x6BAB, 0xCDEF)]
+    rx, _ = await run_multi(ls, qspi_step, tx, 3000)
+    data = [b for x in rx[0] for b in (x >> 8, x & 0xFF)]
+    assert flash.reads == [0x012340, 0xABCDEF]
+    assert data == [mem[0x012340 + k] for k in range(8)] + [0xDE, 0xAD, 0xBE, 0xEF]
+    dut._log.info(f"batch C protocols ok, {ls.ncycles} cycles lockstep")

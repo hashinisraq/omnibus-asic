@@ -43,6 +43,17 @@ PRESETS = [
      pull_thresh=16), "25, 0xBDD9, 0x3740", 5400, False, "uo0 = D0, uo1 = D1: one low pulse per bit."),
     ("DALI (line coder, bi-phase)", "dali_tx.asm", dict(clkdiv_int=1, out_base=5, set_base=5, linecode=3, **ONE),
      "0xFF90", 330, False, "Start bit then 16 bits; 1 = low then high."),
+    ("UART 9-bit (address flag)", "uart9_tx.asm",
+     dict(clkdiv_int=2, out_base=5, out_count=1, side_base=5, out_shr=1), "0x1A5, 0x012, 0x0FF", 560,
+     False, "uo0 = TX. Bit 8 marks an address byte (0x1A5 = address 0xA5), then two data bytes."),
+    ("SBUS (inverted 8E2)", "sbus_tx.asm",
+     dict(clkdiv_int=1, out_base=5, out_count=1, side_base=5, out_shr=1, crc_poly=1, crc_init=1,
+          crc_width=1), "0xF0, 0x53, 0xFF", 330, False,
+     "uo0 idles low. The host sends ~byte (0x0F, 0xAC, 0x00); parity from the CRC unit, 2 stop bits."),
+    ("SENT (SAE J2716)", "sent_tx.asm",
+     dict(clkdiv_int=1, set_base=5, set_count=1, out_shr=0, autopull=1, pull_thresh=16),
+     "0x0123, 0xCBAE", 240, False,
+     "Sync 56 ticks, then status 0, data 1 2 3 C B A and CRC E: each pulse 12 + value ticks."),
 ]
 
 BLANK = """; Write your own protocol here. Every instruction takes 1 tick + [delay] ticks.

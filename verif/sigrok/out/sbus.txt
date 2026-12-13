@@ -1,0 +1,26 @@
+sigrok-cli -I vcd -i /home/claude/tt-protocol-emulator/verif/sigrok/out/sbus.vcd -P uart:tx=uo0:baudrate=100000:parity=even:invert_tx=yes:format=hex -A uart=tx-data:tx-warnings
+uart-1: 0F
+uart-1: AC
+uart-1: 00
+uart-1: DF
+uart-1: C4
+uart-1: 01
+uart-1: F0
+uart-1: 7F
+uart-1: 00
+uart-1: 06
+uart-1: C0
+uart-1: FF
+uart-1: 00
+uart-1: 20
+uart-1: 03
+uart-1: 32
+uart-1: 58
+uart-1: 02
+uart-1: 19
+uart-1: FA
+uart-1: 60
+uart-1: 89
+uart-1: 57
+uart-1: 09
+uart-1: 00

@@ -694,7 +694,38 @@ pipelined frame loop in `examples/05_logic_analyzer.py` one RX read costs 2 SPI 
 (64 SCK cycles plus gaps), so CLKDIV >= 2 x frame time / 16. If the FIFO fills, `in` stalls:
 the samples stay correct but the timeline gets a gap; there is no overflow flag.
 
-### 10.13 Protocol coverage summary
+### 10.14 Batch C programs
+
+| Program | Instr. | Notes |
+|---|---|---|
+| `uart9_tx.asm` | 4 | 9N1: bit 8 is the multiprocessor / RS-485 address flag |
+| `sbus_tx.asm` | 8 | 100 kbit/s 8E2, inverted line; the host sends ~byte, the CRC unit (1-bit, INIT 1) gives the inverted parity; 25-byte frames built by the host |
+| `dht.asm` | 15 | DHT11 / DHT22: start pulse (x + 1) x 32 ticks, then 40 bits read 40 us after each rising edge (tick 2 us); checksum by the host |
+| `cec_tx.asm` | 28 | HDMI-CEC initiator, tick 50 us, open drain; every bit read back at 1.05 ms; a directed block without ACK ends the frame (IRQ, halt, host restarts and retries) |
+| `sent_tx.asm` | 9 | SAE J2716, tick 3 us: sync 56, nibble 12 + value ticks, 5 ticks low each; CRC-4 (seed 5, recommended method) by the host |
+| `pdm_mic.asm` | 2 | stereo PDM: clock by side-set, one sample per clock phase (two mics on one data line); decimation by the host |
+| `qspi_read.asm` | 16 | Fast Read Quad Output (0x6B): command and address on IO0, 8 dummy clocks, 4 bits per clock; CLKDIV >= 2 (synchronizer) |
+
+Sony SIRC (40 kHz, 12-bit) needs no new program: `ir_tx.asm` + `pulse_capture.asm`, host
+data only, as for NEC and RC-5.
+
+Limits:
+- **DHT**: the start pulse length is set per read (DHT22 >= 1 ms, DHT11 >= 18 ms). Measured
+  margin of the 40 us sample point: a 0 is read correctly up to a 42 us high pulse (spec
+  26-28 us), a 1 down to 44 us (spec 70 us).
+- **HDMI-CEC**: initiator only (no follower program); arbitration is visible in the
+  read-back bits but the engine does not stop on a lost bit; signal-free time and retries are
+  host software. An HDMI-CEC level shifter / 27k pull-up is external.
+- **SENT**: no pause pulse, no slow-channel decoding (the host builds the status nibbles);
+  the host keeps the TX FIFO fed (2 frames of buffer).
+- **Quad-SPI**: reads only (0x6B); writes and other commands use the single-bit SPI
+  programs; SCK <= f_clk / 8.
+- **Not possible at 30 MHz**: USB full speed (12 Mbit/s, 2.5 clocks per bit, too few to
+  receive) and Ethernet data (10BASE-T needs a transition every 50 ns = 1.5 clocks, with a
+  timing tolerance far below one clock). Ethernet PHY management (MDIO) is supported
+  (`bidir_shift.asm`), as is USB low speed (§10.11).
+
+### 10.15 Protocol coverage summary
 
 See the protocol table in README.md (kept as the single up-to-date list). Every protocol is
 verified against an independent reference device in `model/protocols.py`, in the golden model

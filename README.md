@@ -94,6 +94,14 @@ API, the ready-made drivers and how to add a protocol that does not exist yet.
 | Microwire (93C46 EEPROM) | [microwire.asm](programs/microwire.asm) | 12 | 93C46 model: EWEN, WRITE, READ; sigrok `microwire` + `eeprom93xx` |
 | RC-5 infrared | [ir_tx.asm](programs/ir_tx.asm) + [pulse_capture.asm](programs/pulse_capture.asm) | 9 + 13 | **no new program** (the NEC programs, other host data); sigrok `ir_rc5` |
 | CRC-8/16 streaming | [crc_stream.asm](programs/crc_stream.asm) | 4 | CRC-8/SMBUS check value |
+| UART 9-bit (multiprocessor / RS-485 addressing) | [uart9_tx.asm](programs/uart9_tx.asm) | 4 | decoder and sigrok `uart` (9 data bits) |
+| SBUS (RC receivers, flight controllers) | [sbus_tx.asm](programs/sbus_tx.asm) | 8 | 25-byte frame, 16 x 11-bit channels; sigrok `uart` (inverted, even parity) |
+| DHT11 / DHT22 temperature + humidity | [dht.asm](programs/dht.asm) | 15 | sensor model from the datasheet timing (open drain): start pulse, 40 bits, checksum; sample margin measured |
+| HDMI-CEC initiator | [cec_tx.asm](programs/cec_tx.asm) | 28 | follower model (ACK); NACK ends the frame (IRQ); broadcast; sigrok `cec` |
+| SENT (SAE J2716, automotive sensors) | [sent_tx.asm](programs/sent_tx.asm) | 9 | decoder from pulse periods; CRC-4 checked two ways (polynomial and spec table) |
+| Sony SIRC infrared | [ir_tx.asm](programs/ir_tx.asm) + [pulse_capture.asm](programs/pulse_capture.asm) | 9 + 13 | **no new program**; decoder from the SIRC timing |
+| PDM microphones, stereo | [pdm_mic.asm](programs/pdm_mic.asm) | 2 | two sigma-delta mic models on one data line; host decimation recovers each tone on its own channel |
+| Quad-SPI flash read (0x6B) | [qspi_read.asm](programs/qspi_read.asm) | 16 | flash model: command, address, dummy clocks, 4-bit data |
 | Logic analyzer (1-16 channels, edge trigger) | [logic_analyzer.asm](programs/logic_analyzer.asm) | 3 | captures a UART frame from another engine with no wire (uo is fed back), decoded on the host |
 
 Flexibility highlights:
@@ -161,7 +169,7 @@ Full write-up: [docs/verification.md](docs/verification.md).
 
 | Layer | Result |
 |---|---|
-| Golden model (`model/sim.py`) vs independent reference devices (`model/protocols.py`) | 46 protocol and feature tests, 13 global-register tests, 15 pin-ownership tests, 11 IRQ tests, 11 timestamp tests, golden program manifest (44 programs, 540 words) |
+| Golden model (`model/sim.py`) vs independent reference devices (`model/protocols.py`) | 55 protocol and feature tests, 13 global-register tests, 15 pin-ownership tests, 11 IRQ tests, 11 timestamp tests, golden program manifest (51 programs, 622 words) |
 | RTL lockstep: pins, flags, ERR, PIN_CONFLICT, raw pin ownership of every engine, IRQ state, timestamp state, host reads and every engine register compared **every clock** | 33 directed tests (three replay all 15 pin-ownership, 11 IRQ and 11 timestamp scenarios), 0 mismatches |
 | Constrained random lockstep (random programs, configs, pins, host traffic, line coder) | 100 seeds x 4,000 cycles, plus 8 seeds x 3,000 cycles with global-register traffic, invalid commands and SPI aborts, plus 8 seeds x 3,000 cycles with random ALLOW, releases and conflict / error clears; 0 mismatches |
 | Full chip over the SPI host port, RTL and **gate level** | 10 tests incl. 3 protocols on 3 engines at once, the global registers, pin ownership, IRQ, the timestamp, the pin-11 handover (safe sequence) and diagnostic handovers |
@@ -209,7 +217,7 @@ python3 verif/mutation/mutate.py -j 2    # long
 python3 verif/sigrok/run_sigrok.py       # needs sigrok-cli
 
 # regression baseline: golden manifest of all assembled programs, then the whole local suite
-python3 -I verif/golden/check_golden.py  # 44 programs, 540 words, see verif/baseline/BASELINE.md
+python3 -I verif/golden/check_golden.py  # 51 programs, 622 words, see verif/baseline/BASELINE.md
 bash verif/baseline/run_baseline.sh      # RUN_COVERAGE=1 RUN_SIGROK=1 for the slow parts
 
 # assemble a program

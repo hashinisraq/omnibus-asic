@@ -1,0 +1,11 @@
+sigrok-cli -I vcd -i /home/claude/tt-protocol-emulator/verif/sigrok/out/cec.vcd -P cec:cec=uio0 -A cec=frames:ack:nack:warnings
+cec-1: ACK
+cec-1: ACK
+cec-1: 40:04
+cec-1: NACK
+cec-1: 45
+cec-1: ACK
+cec-1: ACK
+cec-1: ACK
+cec-1: ACK
+cec-1: 4f:82:10:00

@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from asm import assemble, AsmError          # noqa: E402
-from sim import Chip, WR_TXF, RD_RXF, RD_DBG, RD_STATUS  # noqa: E402
+from sim import Chip, WR_TXF, RD_RXF, RD_DBG, RD_STATUS, WR_GLB  # noqa: E402
 from protocols import (uart_wave, i2c_word, i2c_wired_and, I2CTarget,  # noqa: E402
                        spi_word, SPITarget, JTAGTap, jtag_words, jtag_read_idcode_seq,
                        ws2812_decode)
@@ -971,6 +971,206 @@ def test_rc5_on_ir_tx():
         return irr.step(outs[0] & 1) << 3, 0
     rx, _ = run_chip(chip, 30000, dev, [(0, w) for w in words], rx_engines=(1,))
     assert P.rc5_decode(rx[1]) == (0x05, 0x35, 1)
+
+
+def test_sirc_on_ir_tx():
+    """Sony SIRC (40 kHz, pulse-width) on the NEC transmitter program: only host data changes."""
+    chip = Chip()
+    chip.load(0, prog("ir_tx.asm"), clkdiv_int=2, set_base=5, set_count=1, out_shr=1)
+    chip.load(1, prog("pulse_capture.asm"), clkdiv_int=4, in_base=0, jmp_pin=0)
+    chip.enable(0b0011, restart=0b0011)
+    irr = IRReceiver(window=40)
+    words, _ = P.sirc_words(0x15, 0x01)          # volume up, TV
+    words2, _ = P.sirc_words(0x2A, 0x1A)
+
+    def dev(outs):
+        return irr.step(outs[0] & 1) << 3, 0
+    rx, _ = run_chip(chip, 52000, dev, [(0, w) for w in words + words2], rx_engines=(1,))
+    d = rx[1]
+    assert P.sirc_decode(d) == (0x15, 0x01)
+    h2 = [k for k in range(0, len(d) - 1, 2) if d[k] > 3 * d[k + 1]][1]
+    assert P.sirc_decode(d[h2:]) == (0x2A, 0x1A)
+
+
+def test_uart9_tx():
+    """9-bit UART (multiprocessor / RS-485 addressing): bit 8 = address flag."""
+    chip = new_chip(0, "uart9_tx.asm", clkdiv_int=1, out_base=5, out_count=1, side_base=5,
+                    out_shr=1)
+    words = [0x1A5, 0x012, 0x0FF, 0x100, 0x000]          # address 0xA5, data, ..., address 0
+    lv = tx_run(chip, 0, words, 600)
+    assert [b for b, _ in P.uart_frames(bit(lv, 0), 8, nbits=9)] == words
+
+
+SBUS_CFG = dict(clkdiv_int=1, out_base=5, out_count=1, side_base=5, out_shr=1, crc_poly=1,
+                crc_init=1, crc_width=1)
+
+
+def test_sbus_tx():
+    """SBUS: inverted 8E2 at 8 ticks per bit; frame decoded on the re-inverted line."""
+    chip = new_chip(0, "sbus_tx.asm", **SBUS_CFG)
+    ch = [172, 992, 1811, 0, 2047, 1024, 1, 2046] + [100 * k for k in range(8)]
+    frame = P.sbus_frame(ch, ch17=1, failsafe=1)
+    lv = tx_run(chip, 0, [~b & 0xFF for b in frame], 25 * 12 * 8 + 300)
+    line = [1 - v for v in bit(lv, 0)]                    # undo the line inversion
+    got = [b for b, _ in P.uart_frames(line, 8, parity="even", stop=2)]
+    assert got == frame
+    assert P.sbus_parse(got) == (ch, dict(ch17=1, ch18=0, lost=0, failsafe=1))
+
+
+DHT_CFG = dict(clkdiv_int=6, set_base=12, set_count=1, in_base=12, out_shr=1, in_shr=0,
+               autopush=1, push_thresh=8)
+
+
+def _dht_read(payload, start_word, cycles, min_start_us=800):
+    chip = Chip()
+    chip.load(0, prog("dht.asm"), **DHT_CFG)
+    chip.enable(0b0001, restart=0b0001)
+    dev = P.DHTSensor(payload, clocks_per_us=3, min_start_us=min_start_us)
+
+    def bus(outs):
+        _, uio_out, uio_oe = outs
+        host_low = bool(uio_oe & 1) and not (uio_out & 1)
+        dev_low = dev.step(host_low)
+        return 0, 0 if (host_low or dev_low) else 1
+    rx, _ = run_chip(chip, cycles, bus, [(0, start_word)], rx_engines=(0,))
+    return rx[0], dev
+
+
+def test_dht22_read():
+    """DHT22: 1 ms start pulse, 40 bits; negative temperature, checksum by the host."""
+    payload = P.dht_bytes(65.2, -10.1)
+    got, dev = _dht_read(payload, (15 << 6) | 39, 3 * 1100 + 3 * 5600)
+    assert dev.frames == 1 and got == payload, (got, payload)
+    assert P.dht_parse(got) == (65.2, -10.1)
+
+
+def test_dht11_read():
+    """DHT11: 18 ms start pulse (the sensor ignores shorter ones), integer payload."""
+    payload = P.dht_bytes(45, 23, dht11=True)
+    got, dev = _dht_read(payload, (281 << 6) | 39, 3 * 18200 + 3 * 5600, min_start_us=18000)
+    assert dev.frames == 1 and got == payload, (got, payload)
+    assert P.dht_parse(got, dht11=True) == (45, 23)
+
+
+CEC_CFG = dict(clkdiv_int=2, set_base=12, set_count=1, in_base=12, out_shr=0, autopull=1,
+               pull_thresh=16, in_shr=0, autopush=1, push_thresh=10)
+
+
+def cec_run(schedule, followers, cycles):
+    """schedule: [(cycle, message blocks)]; a halted engine (NACK) is restarted by the host
+    before its next message, as the spec's retry handling would."""
+    chip = Chip()
+    chip.load(0, prog("cec_tx.asm"), jmp_pin=12, **CEC_CFG)
+    chip.enable(0b0001, restart=0b0001)
+    state, rx, sched, pending = {"low": False}, [], list(schedule), []
+    halted = []
+    for cyc in range(cycles):
+        if sched and sched[0][0] <= cyc:
+            if chip.eng[0].irq:                              # previous frame ended by NACK
+                halted.append(cyc)
+                chip.host(WR_GLB, 0, 6, 1)                   # clear the sticky IRQ (W1C)
+                chip.enable(0b0001, restart=0b0001)
+            pending += P.cec_words(sched.pop(0)[1])
+        while pending and len(chip.eng[0].txf) < 4:
+            chip.host(WR_TXF, 0, 0, pending.pop(0))
+        _, uio_out, uio_oe = chip.outputs()
+        host_low = bool(uio_oe & 1) and not (uio_out & 1)
+        pulls = [f.step(state["low"]) for f in followers]
+        state["low"] = host_low or any(pulls)
+        chip.step(0, 0 if state["low"] else 1)
+        while chip.eng[0].rxf:
+            rx.append(chip.host(RD_RXF, 0))
+    return rx, halted, chip
+
+
+def test_cec_tx_ack_and_nack():
+    """Image View On (0x04) from playback 1 (4) to the TV (0): both blocks ACKed. The same
+    to an absent device (5): NACK in the header ends the frame (IRQ, engine halted, the
+    data block is never sent). Then Active Source (0x82) broadcast: no follower rejects it.
+    Frames are 12 ms (5 bit periods) apart or more (signal-free time)."""
+    tv = P.CECFollower(0, clocks_per_ms=40)
+    t1 = 2 * (90 + 20 * 48) + 600
+    t2 = t1 + 2 * (90 + 10 * 48) + 600
+    sched = [(0, [0x40, 0x04]), (t1, [0x45, 0x04]), (t2, [0x4F, 0x82, 0x10, 0x00])]
+    rx, halted, chip = cec_run(sched, [tv], t2 + 2 * (90 + 40 * 48) + 400)
+    assert [b >> 2 for b in rx] == [0x40, 0x04, 0x45, 0x4F, 0x82, 0x10, 0x00], [hex(b) for b in rx]
+    assert [(b >> 1) & 1 for b in rx] == [0, 1, 0, 0, 0, 0, 1]     # EOM
+    assert [b & 1 for b in rx] == [0, 0, 1, 1, 1, 1, 1]            # ACK, NACK, broadcast not rejected
+    assert len(halted) == 1 and not chip.eng[0].irq
+    assert tv.messages == [[0x40, 0x04], [0x4F, 0x82, 0x10, 0x00]]
+
+
+def test_sent_tx():
+    """SENT: two frames (12-bit fast channels 0x123 / 0xABC, then 0xFFF / 0x000), CRC-4
+    by the host, decoded from pulse periods only."""
+    chip = new_chip(0, "sent_tx.asm", clkdiv_int=1, set_base=5, set_count=1, out_shr=0,
+                    autopull=1, pull_thresh=16)
+    f1 = (0x0, [0x1, 0x2, 0x3, 0xC, 0xB, 0xA])
+    f2 = (0x3, [0xF, 0xF, 0xF, 0x0, 0x0, 0x0])
+    words = P.sent_frame_words(*f1) + P.sent_frame_words(*f2) + P.sent_frame_words(*f1)
+    lv = tx_run(chip, 0, words, 3 * (56 + 8 * 27) + 50)
+    got = P.sent_decode(bit(lv, 0))
+    assert got[:2] == [(f1[0], f1[1], True), (f2[0], f2[1], True)], got
+
+
+def test_pdm_stereo_capture():
+    """Two PDM mics on one data line (opposite L/R select), different tones; the engine
+    drives the clock and samples both phases; host decimation recovers each tone on its
+    own channel."""
+    chip = Chip()
+    chip.load(0, prog("pdm_mic.asm"), clkdiv_int=1, side_base=5, in_base=0,
+              in_shr=0, autopush=1, push_thresh=16)
+    chip.enable(0b0001, restart=0b0001)
+    rate = 7.5e6                                    # PDM clock: 30 MHz / 4 clocks... model units
+    hi = P.PDMMic(freq=rate / 256, amp=0.5, rate=rate, edge="rise")    # 8 cycles per 2048 bits
+    lo = P.PDMMic(freq=rate / 128, amp=0.3, rate=rate, edge="fall")
+    line = {"v": 0}
+
+    def dev(outs):
+        clk = outs[0] & 1
+        a, b = hi.step(clk), lo.step(clk)
+        assert a is None or b is None, "bus contention"
+        if a is not None:
+            line["v"] = a
+        elif b is not None:
+            line["v"] = b
+        return line["v"] << 3, 0
+    rx, _ = run_chip(chip, 2048 * 20 + 200, dev, [], rx_engines=(0,))
+    words = rx[0]
+    s_lo, s_hi = P.pdm_split(words)                 # rising-edge sample = low-phase mic
+    n = 2048
+    f_hi, a_hi = P.pdm_tone(s_hi[:n], rate)
+    f_lo, a_lo = P.pdm_tone(s_lo[:n], rate)
+    assert abs(f_hi - rate / 256) < 1e-6 * rate and abs(f_lo - rate / 128) < 1e-6 * rate, (f_hi, f_lo)
+    assert 0.4 < a_hi < 0.6 and 0.22 < a_lo < 0.38, (a_hi, a_lo)
+
+
+QSPI_CFG = dict(clkdiv_int=2, side_base=5, set_base=6, set_count=1, out_base=12, out_count=1,
+                in_base=12, out_shr=0, in_shr=0, autopull=1, pull_thresh=16, autopush=1,
+                push_thresh=16)
+
+
+def test_qspi_fast_read_quad():
+    """Two Fast Read Quad Output transactions (8 and 4 bytes) from a flash model."""
+    mem = {0x012340 + k: (0x10 * k + 0x0F - k) & 0xFF for k in range(16)}
+    mem.update({0xABCDEF + k: b for k, b in enumerate([0xDE, 0xAD, 0xBE, 0xEF])})
+    flash = P.QSPIFlash(mem)
+    chip = Chip()
+    chip.load(0, prog("qspi_read.asm"), **QSPI_CFG)
+    chip.enable(0b0001, restart=0b0001)
+
+    def dev(outs):
+        uo, uio_out, uio_oe = outs
+        sck, cs_n = uo & 1, (uo >> 1) & 1
+        io0 = uio_out & 1 if uio_oe & 1 else 1
+        nib = flash.step(sck, cs_n, io0)
+        assert not (nib is not None and uio_oe & 1), "IO0 contention"
+        return 0, (nib if nib is not None else 0b1110 | (io0 if uio_oe & 1 else 1)) & 0xF
+    tx = [16 - 1, 0x6B01, 0x2340, 8 - 1, 0x6BAB, 0xCDEF]
+    rx, _ = run_chip(chip, 3000, dev, [(0, w) for w in tx], rx_engines=(0,))
+    data = [b for w in rx[0] for b in (w >> 8, w & 0xFF)]
+    assert flash.reads == [0x012340, 0xABCDEF], flash.reads
+    assert data == [mem[0x012340 + k] for k in range(8)] + [0xDE, 0xAD, 0xBE, 0xEF], data
 
 
 if __name__ == "__main__":

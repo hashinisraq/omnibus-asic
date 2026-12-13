@@ -8,7 +8,7 @@ reproduce it is given in each section and collected in §10.
 
 | Layer | Question it answers | Result |
 |---|---|---|
-| Golden model | Does a program do what the spec says, against an independent device model? | 46 protocol and feature tests |
+| Golden model | Does a program do what the spec says, against an independent device model? | 55 protocol and feature tests |
 | RTL lockstep | Does the RTL do exactly what the model does, every clock? | 33 directed tests, 0 mismatches |
 | Constrained random | ... also on random programs, configs, pins and host traffic? | 100 seeds x 4,000 cycles, plus global-register and pin-ownership random runs (8 seeds x 3,000 cycles each), 0 mismatches |
 | Full chip over SPI | Does it work through the real host port, also as a gate netlist? | 10 tests, RTL and gate level |
@@ -17,7 +17,7 @@ reproduce it is given in each section and collected in §10.
 | Formal proofs | Do key properties hold for every input, not only tested ones? | 3 block proofs plus the illegal-EXEC variants, unbounded (k-induction); unbounded equivalence with the approved Step 1 core (spec 6.1); structural host-bus check |
 | Code coverage | How much of the RTL do the tests reach? | line 99-100 %, branch 97-100 %, toggle 90-95 % (§6) |
 | Mutation testing | If a bug is inserted on purpose, does a test notice? | baseline: 180 of 194 valid mutants killed (92.8 %); the 14 survivors have no visible effect. Step 3c IRQ lines: 41 of 41 killed (100 %) |
-| Independent decoding | Does an outside decoder agree with the waveforms? | sigrok: 23 of 25 cases, 2 decoder limits |
+| Independent decoding | Does an outside decoder agree with the waveforms? | sigrok: 26 of 28 cases, 2 decoder limits |
 | Physical sign-off | Does the layout meet timing and the shuttle rules? | Step 1: gds, precheck, DRC, LVS, antenna pass, gate-level 5/5 (README, ppa_plan.md) |
 
 ## 2. Golden model and reference devices
@@ -62,6 +62,12 @@ and each engine's PC, X, Y, OSR, ISR, shift counters, delay, FIFO levels and CRC
   op for op against the RTL; `test_random_pins` adds random IRQ_CFG writes and W1C, with
   IRQ coverage bins (routed cycles, a denied pin-11 drive while routed, routing on and off,
   W1C that clears).
+- Batch C protocols: `test_batch_c_protocols` runs Sony SIRC, 9-bit UART, SBUS, DHT22 and
+  DHT11 (sensor model, open drain), HDMI-CEC (follower model: ACK, a NACK that ends the frame
+  with IRQ and a host restart, broadcast), SENT, stereo PDM (two sigma-delta mic models) and
+  Quad-SPI Fast Read Quad Output (flash model) against the RTL in lockstep, with the same
+  device models and decoders as the model tests: 174,863 cycles, 0 mismatches at N = 3 and
+  N = 4. The JS playground cross-check replays the 9 batch C model tests (201,563 cycles).
 - `test_random_lockstep`: random 16-bit instruction words, random config registers, random
   pin levels and random host traffic (including commands to engines that do not exist).
   Odd seeds generate mostly line-coder instructions. 100 seeds x 4,000 cycles: 0 mismatches.
@@ -225,6 +231,9 @@ recorded waveforms come from the model, which equals the RTL cycle for cycle (§
 | PWM | `pwm` | duty cycles |
 | Microwire 93C46 | `microwire` + `eeprom93xx` | READ, address, data (address size + 1 skips the 93C46 dummy bit) |
 | RC-5 | `ir_rc5` | address 5, command 53 |
+| UART 9-bit | `uart` (9 data bits) | all five 9-bit words incl. address flags, no warning |
+| SBUS | `uart` (inverted, even parity) | the 25-byte frame, no parity warning |
+| HDMI-CEC | `cec` | frames 40:04 (ACK, ACK), 45 (NACK, frame ends), broadcast 4F:82:10:00 |
 
 PS/2 decoder limit: sigrok's `ps2` decoder completes a frame on the 12th falling clock edge,
 which is the next frame's start bit, so every frame after the first is shifted by one bit
@@ -235,8 +244,15 @@ DMX512 decoder limit: sigrok's `dmx512` decoder looks for the next BREAK only af
 or after an invalid stop bit, so after a short packet it reads the next BREAK as slots. The
 first packet decodes exactly; the model test checks both packets with its own decoder.
 
-HDLC, Manchester, DShot and quadrature have no sigrok decoder; they are
-checked by the independent decoders in `model/protocols.py`.
+HDLC, Manchester, DShot, quadrature, SENT, DHT11 / DHT22, Sony SIRC, PDM and Quad-SPI have
+no sigrok decoder in the installed version; they are checked by the independent decoders and
+device models in `model/protocols.py`.
+
+Recorder fix (batch C): the VCD recorder keyed each chip's samples by `id(chip)`. A test
+that builds chips one after another (the four SPI modes) could get a freed chip's id again
+and merge two recordings, so `spi_modes` failed intermittently (also at `193b8f8`, depending
+on the cases run before it). The key is now a sequence number stored on the chip; the case
+passes on repeated runs and in the full suite.
 
 ## 9. Bugs and findings
 

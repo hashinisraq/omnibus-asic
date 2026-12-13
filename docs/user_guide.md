@@ -142,4 +142,5 @@ bit timing is exact and can be checked by hand.
   protocols on several engines share it.
 - No direct engine-to-engine data path; engines coordinate through 8 shared flags, and
   bridging (for example UART to SPI) goes through the host.
-- Protocol-specific limits (CAN, USB, 10 Mbit Ethernet) are listed in isa.md §10.10.
+- Protocol-specific limits are listed in isa.md §10.10 (CAN, USB, I2C target, SMBus) and
+  §10.14 (batch C programs, and what 30 MHz rules out: USB full speed, Ethernet data).
