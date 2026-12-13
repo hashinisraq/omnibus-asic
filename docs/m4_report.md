@@ -179,6 +179,9 @@ Properties derived from §9.6:
 
 Run times differ by tool build and host; the depths and verdicts are identical.
 
+The compatibility result is not unrestricted initial-state equivalence: it holds with the
+engines' timestamp value tied off, within the scope accepted in the review (section 4).
+
 Evidence: `evidence/m4/formal_sandbox_m4.txt`, `evidence/m4/formal_wsl_193b8f8.txt`.
 
 ### Compatibility scope finding (flagged for review)
@@ -230,8 +233,8 @@ value is inside it. Routed numbers come from the M4 GDS run (OPEN).
 
 ## 6. Open items
 
-- **WSL:** done, PASS at `193b8f8` (section 3); the mutation JSON `results_m4_wsl.json` is
-  still to be added.
+- **WSL:** done, PASS at `193b8f8` (section 3); `verif/mutation/results_m4_wsl.json` has the
+  same 11 mutant ids and statuses as the sandbox `results_m4.json`.
 - **M4 GDS run (default configuration):** routed comparison against M3 run 49013951548
   (area, flip-flops, utilization, wire length, setup / hold at 3 corners, slew / cap /
   fanout, DRC, LVS, antenna, power), and an M4 SDF rerun of the full suite.
