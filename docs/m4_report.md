@@ -11,7 +11,6 @@ M4 GDS run (none yet; pre-layout numbers are estimates).
 Status: implementation accepted provisionally at review (decisions in sections 1 and 4).
 Sandbox verification is complete. Still open:
 - the frozen §4 latency-bound wording and T_TS_FRAC definition (section 1), kept OPEN;
-- the WSL regression, formal and mutation runs at `193b8f8`;
 - the M4 GDS run, routed comparison against M3 run 49013951548, SDF full suite on the M4
   routed netlist.
 
@@ -99,7 +98,7 @@ tests change only in the window expression.
 | `27562ac` | host API `timestamp()`, `ts_div()` |
 | `2e360e8` | README, verification, user guide, write-up |
 
-## 3. Verification (sandbox; WSL OPEN)
+## 3. Verification (sandbox and WSL)
 
 | Item | Result | Notes |
 |---|---|---|
@@ -114,6 +113,36 @@ tests change only in the window expression.
 | Lint (Verilator `-Wall`), Yosys CHECK | PASS, clean | |
 | Mutation, changed lines since `727f313` (`mutate.py --changed 727f313`, stage 1 incl. `test_ts_scenarios`) | PASS, 11 / 11 killed (pe_core 10, pe_engine 1), 0 survivors | `evidence/m4/mutation_m4_sandbox.txt` |
 | Formal | see section 4 | |
+
+### WSL run at `193b8f8` and reconciliation with the sandbox
+
+Tested SHA: `193b8f80c02467a56e2918527d51ae56d3878362` (the regression log's first line and
+`git log -1` in the tools log). Tools: Yosys 0.33 (2584903a060), Z3 5.5.0, Icarus Verilog 12.0,
+Verilator 5.020, Python 3.12.3, cocotb 2.1.0, WSL2 kernel 6.18.58.1. Sandbox: YoWASP Yosys 0.71
+for formal and synthesis, same Python flow. The RTL is the same in both: `src/` last changed in
+`ba0145f`, and every later commit up to `193b8f8` touches verification, host, playground or
+docs only.
+
+Commands:
+```
+bash verif/baseline/run_baseline.sh            # regression incl. formal, lint, yosys_check
+python3 verif/mutation/mutate.py --changed 727f313 --results results_m4_wsl.json -j 4
+```
+
+| Item | WSL `193b8f8` | Sandbox | Reconciled |
+|---|---|---|---|
+| Regression (`run_baseline.sh`, 18 steps) | PASS, failures 0 | the same steps PASS individually | VERIFIED |
+| golden_manifest, model_tests, model_pytest | PASS | PASS (100 / 100) | VERIFIED |
+| lockstep_n3, lockstep_n4, random_n3_100x4000 | PASS (111 s, 125 s, 109 s) | PASS (40 / 40 each) | VERIFIED |
+| tt_top_spi, spi_timing, host_driver | PASS | PASS (10 / 10, 10 / 10) | VERIFIED |
+| examples 01..05, playground_xcheck | PASS | PASS (521 scenarios, 0 mismatches) | VERIFIED |
+| formal (14 steps) | PASS, 1654 s | PASS | VERIFIED, same verdict on every step (section 4) |
+| lint (Verilator `-Wall`), yosys_check | PASS | PASS | VERIFIED |
+| Mutation `--changed 727f313` | 11 / 11 killed, 0 survived, 0 invalid | 11 / 11 killed | VERIFIED: the same 11 mutants (file:line:col), all killed in both |
+
+Evidence: `evidence/m4/regression_wsl_193b8f8.txt`, `formal_wsl_193b8f8.txt`,
+`mutation_wsl_193b8f8.txt`, `tools_wsl_193b8f8.txt`; sandbox `formal_sandbox_m4.txt`,
+`mutation_m4_sandbox.txt`.
 
 The required checks map to the tests as follows:
 - **Reset:** `test_reset_rate_and_readback`.
@@ -140,15 +169,17 @@ Properties derived from §9.6:
 - **F_TS_SAME:** structural check (`structural/ts_same_check.py`) that every engine's `ts`
   port is the `ts_q` flip-flops, bit for bit, at N = 3 and N = 4.
 
-| Check | Sandbox result |
-|---|---|
-| host_spi, engine, core, engine_exec_any, core_exec_any (BMC + k-induction) | PASS; core induction 1376 s (M3: about 650 s in the sandbox) |
-| cover_exec_any, cover_engine (incl. 3 `in ts` covers), cover_core, cover_irq, cover_ts (4 covers, within 12 cycles) | PASS |
-| ts_same_structural (F_TS_SAME), ts_fanout_structural, host_bus_structural | PASS |
-| compat_equiv | PASS with the timestamp value tied off (7989 / 7989); see the scope finding below |
-| F_IN_TS sensitivity (RTL leg `ts >> 1`) | FAIL as expected at step 0 |
+| Check | Sandbox | WSL `193b8f8` |
+|---|---|---|
+| host_spi, engine, core, engine_exec_any, core_exec_any (BMC + k-induction) | PASS; core induction 1376 s | PASS, proved for all time at the same depths; core induction 335 s, core_exec_any 684 s |
+| cover_exec_any, cover_engine (incl. 3 `in ts` covers), cover_core, cover_irq, cover_ts (4 covers) | PASS | PASS, at the same depths (6, 8, 14, 14, 12 cycles) |
+| ts_same_structural (F_TS_SAME), ts_fanout_structural, host_bus_structural | PASS | PASS |
+| compat_equiv | PASS with the timestamp value tied off (7989 / 7989); see the scope finding below | PASS, tied off, 185 s |
+| F_IN_TS sensitivity (RTL leg `ts >> 1`) | FAIL as expected at step 0 | not part of the regression (sandbox check) |
 
-Evidence: `evidence/m4/formal_sandbox_m4.txt`.
+Run times differ by tool build and host; the depths and verdicts are identical.
+
+Evidence: `evidence/m4/formal_sandbox_m4.txt`, `evidence/m4/formal_wsl_193b8f8.txt`.
 
 ### Compatibility scope finding (flagged for review)
 
@@ -199,8 +230,8 @@ value is inside it. Routed numbers come from the M4 GDS run (OPEN).
 
 ## 6. Open items
 
-- **WSL:** `run_baseline.sh` (incl. formal and yosys_check) and
-  `mutate.py --changed 727f313`, on the final M4 commit.
+- **WSL:** done, PASS at `193b8f8` (section 3); the mutation JSON `results_m4_wsl.json` is
+  still to be added.
 - **M4 GDS run (default configuration):** routed comparison against M3 run 49013951548
   (area, flip-flops, utilization, wire length, setup / hold at 3 corners, slew / cap /
   fanout, DRC, LVS, antenna, power), and an M4 SDF rerun of the full suite.

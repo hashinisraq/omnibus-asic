@@ -1,0 +1,8 @@
+193b8f80c02467a56e2918527d51ae56d3878362 hashinisraq docs: M4 report: formal results, compatibility scope finding, mutation 11/11
+Yosys 0.33 (git sha1 2584903a060)
+Z3 version 5.5.0 - 64 bit
+Icarus Verilog version 12.0 (stable) ()
+Verilator 5.020 2024-01-01 rev (Debian 5.020-1)
+Python 3.12.3
+cocotb 2.1.0
+6.18.58.1-microsoft-standard-WSL2
