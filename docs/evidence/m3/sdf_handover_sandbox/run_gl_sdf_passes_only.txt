@@ -1,0 +1,47 @@
+models: timing checks removed, delayed nets tied in 16 cells
+nom_fast_1p32V_m40C sdf: 84475 interconnect delays into cell pins, 80830 folded into IOPATHs, 3645 into pins without an IOPATH (max 0.451 ns), 24 into output ports (max 0.196 ns)
+nom_typ_1p20V_25C sdf: 84475 interconnect delays into cell pins, 80830 folded into IOPATHs, 3645 into pins without an IOPATH (max 0.462 ns), 24 into output ports (max 0.199 ns)
+nom_slow_1p08V_125C sdf: 84475 interconnect delays into cell pins, 80830 folded into IOPATHs, 3645 into pins without an IOPATH (max 0.468 ns), 24 into output ports (max 0.200 ns)
+== mandatory nom_fast_1p32V_m40C
+** test.test_irq_pin11_handover_via_spi   PASS      897151.28         416.42       2154.44  **
+** test_gl_sdf.test_zz_glitch_report      PASS           1.00           0.00        693.08  **
+** TESTS=2 PASS=2 FAIL=0 SKIP=0                     897152.28         416.42       2154.43  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+== mandatory nom_typ_1p20V_25C
+** test.test_irq_pin11_handover_via_spi   PASS      897151.28         412.95       2172.52  **
+** test_gl_sdf.test_zz_glitch_report      PASS           1.00           0.00        721.32  **
+** TESTS=2 PASS=2 FAIL=0 SKIP=0                     897152.28         412.96       2172.51  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+== mandatory nom_slow_1p08V_125C
+** test.test_irq_pin11_handover_via_spi   PASS      897151.28         381.35       2352.57  **
+** test_gl_sdf.test_zz_glitch_report      PASS           1.00           0.00       1005.90  **
+** TESTS=2 PASS=2 FAIL=0 SKIP=0                     897152.28         381.35       2352.56  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+== diagnostic nom_fast_1p32V_m40C
+** test.test_irq_via_spi               PASS      305606.11         353.74        863.94  **
+** test.test_irq_pin11_diag_via_spi    PASS     1419795.06         133.24      10655.99  **
+** test_gl_sdf.test_zz_glitch_report   PASS           1.00           0.00        695.41  **
+** TESTS=3 PASS=3 FAIL=0 SKIP=0                 1725402.18         486.98       3543.08  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+== diagnostic nom_typ_1p20V_25C
+** test.test_irq_via_spi               PASS      305606.11         311.70        980.46  **
+** test.test_irq_pin11_diag_via_spi    PASS     1419795.06         136.46      10404.10  **
+** test_gl_sdf.test_zz_glitch_report   PASS           1.00           0.00        754.78  **
+** TESTS=3 PASS=3 FAIL=0 SKIP=0                 1725402.18         448.17       3849.92  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+== diagnostic nom_slow_1p08V_125C
+** test.test_irq_via_spi               PASS      305606.11         356.20        857.96  **
+** test.test_irq_pin11_diag_via_spi    PASS     1419795.06         132.44      10720.51  **
+** test_gl_sdf.test_zz_glitch_report   PASS           1.00           0.00       2708.69  **
+** TESTS=3 PASS=3 FAIL=0 SKIP=0                 1725402.18         488.64       3531.04  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+rtl mandatory exit 0
+rtl diagnostic exit 0
+mandatory nom_slow_1p08V_125C exit 0
+mandatory nom_typ_1p20V_25C exit 0
+mandatory nom_fast_1p32V_m40C exit 0
+diagnostic nom_typ_1p20V_25C exit 0
+diagnostic nom_fast_1p32V_m40C exit 0
+diagnostic nom_slow_1p08V_125C exit 0
+RESULT: PASS (all tests pass; mandatory handover: 0 glitches at every corner)
+rc 0
