@@ -266,6 +266,42 @@ produced artifacts.
 Decision requested (physical configuration): see the proposal in the review message; no
 configuration is changed on `m4-ts` without approval.
 
+## 5b. Approved placement-density experiments (in progress)
+
+Section 5a is kept as historical evidence of the original default-density failure (runs
+49095060778 and 49096548784, analysis commit `383b751`).
+
+Approved at review: two isolated experiments, run in parallel. In each, the RTL is exactly
+`193b8f8` and the only change is one `src/config.json` line. The toolchain, PDK, every other
+configuration value and the source tree are unchanged (`git diff --stat 193b8f8 <branch>`:
+`src/config.json`, 1 line). `m4-ts` and M3 are not modified.
+
+| Branch | Commit | PL_TARGET_DENSITY_PCT | GDS run | Result |
+|---|---|---|---|---|
+| `exp-m4-d55` | `7b674ee` | 55 | OPEN | OPEN |
+| `exp-m4-d50` | `8079772` | 50 | OPEN | OPEN |
+
+Selection rule: completing detailed routing is not enough. A configuration qualifies only if
+it passes every applicable physical sign-off check: DRC, LVS, antenna, setup and hold at all
+three corners, slew / cap / fanout, precheck and the gate-level test, plus the SDF full suite
+and the pin-11 consensus check on its netlist. For each run, congestion, utilization,
+wirelength, timing and area are recorded.
+- One qualifies: it becomes the M4 evidence configuration.
+- Both qualify: their physical and timing results are compared, and the reason for the
+  choice is recorded.
+- Neither qualifies: M4 stays OPEN, and the next experiment is proposed separately.
+
+After selection:
+1. **Primary evidence:** the qualifying M4 run becomes the sole primary M4 GDS evidence.
+2. **Reproducibility:** a separate run at exactly the same configuration, compared file by
+   file; unexplained differences stay OPEN.
+3. **Matched-density reference:** the approved M3 source `5273005` (the source of run
+   49013951548), plus the same single `PL_TARGET_DENSITY_PCT` line, built as comparative
+   evidence only. It does not replace or change M3's approved evidence or status.
+   Provenance checked before launch: `5273005` has the same `src/`, `info.yaml` and
+   `.github/` as the approved RTL `0a80e6b` and the report commit `727f313`, and the same
+   `src/config.json` and workflow as M4 `193b8f8`.
+
 ## 6. Open items
 
 - **WSL:** done, PASS at `193b8f8` (section 3); `verif/mutation/results_m4_wsl.json` has the
