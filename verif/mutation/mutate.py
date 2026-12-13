@@ -52,7 +52,8 @@ FAST_TESTS = ["test_random_lockstep", "test_flags_and_debug", "test_i2c_controll
 CHANGED_TESTS = ["test_global_regs_reset_flags_levels", "test_global_flag_priority",
                  "test_global_bad_cmd", "test_global_err_w1c_and_push_drop",
                  "test_random_global", "test_pin_scenarios", "test_random_pins",
-                 "test_exec_step_enabled_bad_cmd", "test_irq_scenarios"]
+                 "test_exec_step_enabled_bad_cmd", "test_irq_scenarios",
+                 "test_ts_scenarios"]
 
 
 def changed_lines(fname):
