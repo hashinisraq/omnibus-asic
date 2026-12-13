@@ -156,6 +156,8 @@
         4'd5:       assert (h_rdata == {1'b0, conf_q});
         4'd6:       assert (h_rdata == {13'h0, fc_ilo});
         4'd7:       assert (h_rdata == {10'h0, irq_cfg_q});
+        4'd0:       assert (h_rdata == ts_q);              // F_RD_TS: pre-edge TS (spec 9.6)
+        4'd1:       assert (h_rdata == {8'h0, ts_div_q});
         4'd8, 4'd9: assert (h_rdata[15:12] == 4'h0 && h_rdata[3] == 1'b0 && h_rdata[7] == 1'b0
                             && h_rdata[11] == 1'b0);
         default:    assert (h_rdata == 16'h0);
@@ -219,6 +221,51 @@
     // status [11:8] = sticky irq
     for (fe = 0; fe < N; fe = fe + 1) assert (h_status[8 + fe] == irq_q[fe]);
   end
+
+  // ---------------- timestamp (docs/isa.md 9.6), re-derived from the spec ----------------
+  // fc_tsw: WR_GLB 1 decoded from the bus fields
+  wire fc_tsw = h_valid && h_cmd == 4'd10 && h_addr[3:0] == 4'd1;
+  always @(posedge clk) if (fc_ok && $past(fc_ok)) begin
+    // F_TS_NEXT: a TS_DIV write clears TS and presc and wins over a tick; otherwise TS + 1
+    // (mod 2^16) when presc == TS_DIV, else presc + 1. Any other host command, engine
+    // restart, CTRL, EXEC or STEP leaves the sequence alone (F_TS_ISOLATED: no other input
+    // appears in the relation).
+    assert (ts_div_q == ($past(fc_tsw) ? $past(h_data[7:0]) : $past(ts_div_q)));
+    assert (ts_q == ($past(fc_tsw) ? 16'h0 :
+                     ($past(presc_q) == $past(ts_div_q)) ? $past(ts_q) + 16'h1 : $past(ts_q)));
+    assert (presc_q == ($past(fc_tsw) ? 8'h0 :
+                        ($past(presc_q) == $past(ts_div_q)) ? 8'h0 : $past(presc_q) + 8'h1));
+  end
+  // F_TS_GAP: a ghost counts clocks since the last TS change or TS_DIV write (or reset).
+  // Without a write, every TS change is exactly +1 and comes exactly TS_DIV + 1 clocks after
+  // the previous change; no change is missed.
+  reg        fts_w;                 // a write or reset at the previous edge
+  reg [15:0] fts_prev;
+  reg [8:0]  fts_gap_q;
+  wire       fts_chg = ts_q != fts_prev;
+  wire [8:0] fts_gap = (fts_w || fts_chg) ? 9'd0 : fts_gap_q + 9'd1;
+  always @(posedge clk) begin
+    fts_w <= !rst_n || fc_tsw;
+    fts_prev <= ts_q;
+    fts_gap_q <= fts_gap;
+  end
+  always @* if (fc_ok && !fc_init) begin
+    assert (presc_q <= ts_div_q);                          // F_PRESC_INV
+    if (fts_chg && !fts_w) assert (ts_q == fts_prev + 16'h1 && fts_gap_q == {1'b0, ts_div_q});
+    if (!fts_chg && !fts_w) assert (fts_gap_q != {1'b0, ts_div_q});
+    assert (fts_gap == {1'b0, presc_q});                   // the ghost and the prescaler agree
+  end
+
+`ifdef FV_COVER_TS
+  // Step 3b: reachability of the F_TS_* antecedents (cover_ts): a TS_DIV write in a tick
+  // cycle, a TS change with TS_DIV > 0, and RD_GLB TS / TS_DIV reads
+  always @(posedge clk) if (fc_ok && $past(fc_ok)) begin
+    cover ($past(fc_tsw && presc_q == ts_div_q) && ts_q == 16'h0);
+    cover (fts_chg && !fts_w && ts_div_q == 8'd2 && ts_q == 16'd2);
+    cover (h_valid && h_cmd == 4'd11 && h_addr[3:0] == 4'd0 && ts_q != 16'h0);
+    cover (h_valid && h_cmd == 4'd11 && h_addr[3:0] == 4'd1 && ts_div_q != 8'h0);
+  end
+`endif
 
 `ifdef FV_EXEC_ANY
   // Reachability of the illegal case (checked with yosys-smtbmc -c, see run_formal.sh

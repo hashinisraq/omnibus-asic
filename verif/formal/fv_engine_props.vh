@@ -176,6 +176,36 @@
     if (irq_set && !(op == 3'b111 && args[7:5] == 3'b101)) assert (lc_act && op == 3'b010);
   end
 
+  // ---------------- timestamp source (docs/isa.md 9.6, 4.3) ----------------
+  // F_IN_TS: an IN with source 7 that completes shifts ts[n-1:0] (the pre-edge input) into
+  // ISR as the ISA defines (IN_SHR 0: left, new bits at the LSB; 1: right, at the MSB); with
+  // autopush the shifted word is pushed and ISR cleared. Expected value from the instruction
+  // bits and the config register, not from the RTL source mux.
+  wire       fi_ts  = instr[15:13] == 3'b010 && instr[7:5] == 3'b111;
+  wire [4:0] fi_n   = (instr[4:0] == 5'd0 || instr[4:0] > 5'd16) ? 5'd16 : instr[4:0];
+  wire [15:0] fi_m  = (fi_n == 5'd16) ? 16'hFFFF : ((16'h1 << fi_n) - 16'h1);
+  wire [15:0] fi_v  = ts & fi_m;
+  wire [15:0] fi_exp = r4[6] ? ((isr >> fi_n) | (fi_v << (5'd16 - fi_n))) : ((isr << fi_n) | fi_v);
+  always @* if (f_ok && issue && !stall && !restart && fi_ts) begin
+    if (rx_push) assert (rx_push_data == fi_exp && n_isr == 16'h0);
+    else         assert (n_isr == fi_exp);
+  end
+  // F_DIV_PHASE (frozen F_PHASE): the fractional divider follows the spec formula (§3): reset
+  // and restart clear it; every enabled cycle adds 256; a tick when the sum reaches CLKDIV,
+  // which is then subtracted. A ghost of that formula equals the RTL accumulator and gives
+  // tick_now. Two engines restarted and enabled together with equal cfg 0/1 and no later
+  // CTRL / EXEC / STEP / cfg 0-1 writes therefore have equal ticks forever (same ghost).
+  reg  [24:0] fd_acc;
+  wire [24:0] fd_div = {((r0[15:0] == 16'h0) ? 17'h10000 : {1'b0, r0[15:0]}), r1[7:0]};
+  wire [24:0] fd_add = fd_acc + 25'd256;
+  always @(posedge clk)
+    if (!rst_n || restart) fd_acc <= 25'd0;
+    else if (en)           fd_acc <= (fd_add >= fd_div) ? fd_add - fd_div : fd_add;
+  always @* if (f_ok) begin
+    assert (acc == fd_acc);
+    assert (tick_now == (en && fd_add >= fd_div));
+  end
+
 `ifdef FV_COVER_ENGINE
   // G2: reachability of the key antecedents of the pin-ownership properties
   // (yosys-smtbmc -c, run_formal.sh cover_engine)
@@ -184,6 +214,10 @@
     cover (pin_release && |drv_any);                    // release with a same-cycle drive
     cover (restart && pin_denied);                      // denied drive in a restart cycle
     cover (pin_release && pin_denied);                  // denied drive in a release cycle
+    // Step 3b: `in ts` antecedents of F_IN_TS (shift only, with autopush, stalled)
+    cover (issue && !stall && !restart && fi_ts && !rx_push && r4[6]);
+    cover (issue && !stall && !restart && fi_ts && rx_push);
+    cover (issue && stall && fi_ts);
   end
 `endif
 
