@@ -9,7 +9,8 @@ period, and the gate-level pulse starts and ends 0..TOL ps after the RTL edges (
 delay of the routed netlist). Every other pulse is a GLITCH. Nothing is filtered: the raw list
 is printed with its classification.
     python3 classify_pulses.py <gate_sim.log> <rtl_dump.vcd> [tol_ps=10000] [period_ps=33334]
-Exit code 0 when no pulse is a GLITCH.
+Exit code 0 when no pulse is a GLITCH, 1 when any is, 2 when the log is not a completed
+passing run (no monitor summary or a failing test): an empty log never passes.
 """
 import re
 import sys
@@ -20,9 +21,19 @@ log, vcd = sys.argv[1], sys.argv[2]
 tol = float(sys.argv[3]) if len(sys.argv) > 3 else 10000.0
 period = float(sys.argv[4]) if len(sys.argv) > 4 else 33334.0
 
+text = open(log, errors="replace").read()
+# no vacuous pass: the simulation must have completed (glitch monitor summary present, every
+# test passed); otherwise the log proves nothing about pulses
+if not re.search(r"^glitch monitor \(", text, re.M) and "glitch monitor (" not in text:
+    print("ERROR: no glitch monitor summary in %s (simulation did not complete)" % log)
+    sys.exit(2)
+mt = re.search(r"TESTS=(\d+) PASS=(\d+) FAIL=(\d+)", text)
+if not mt or mt.group(3) != "0" or mt.group(1) != mt.group(2):
+    print("ERROR: tests did not all pass in %s (%s)" % (log, mt.group(0) if mt else "no TESTS line"))
+    sys.exit(2)
 pulses = [(float(m.group(1)), int(m.group(2)), float(m.group(3)), int(m.group(4)))
           for m in re.finditer(r"PULSE t_ps=([\d.]+) bit=(\d+) width_ps=([\d.]+) level=([01])",
-                               open(log, errors="replace").read())]
+                               text)]
 
 # RTL: per monitored bit, list of (time_ps, value) changes of uo_out / uio_out / uio_oe at tb level
 ids, depth, t, scale = {}, 0, 0, 1.0
