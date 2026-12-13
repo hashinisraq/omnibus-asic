@@ -7,8 +7,8 @@ reproduction is a separate result: [routed/reproduction_m2_main.md](routed/repro
 Labels: **VERIFIED** = checked against independent evidence; **PASS** = the run or check
 passed; **OPEN** = not done yet, or needs silicon.
 
-Status: OPEN, waiting for GDS run 49013951548, the routed checks and the WSL evidence on the
-final RTL (sections 4 to 7).
+Status: OPEN, waiting for the three-corner gate-level SDF run (section 8). Sections 4 to 7
+are complete.
 
 ## 1. Final revisions
 
@@ -58,14 +58,22 @@ The `iq` exclusion is safe for these reasons:
 
 Command: `bash verif/formal/rtl_equiv_ref.sh <gold> [blacklist]`.
 
-## 4. Verification of the final RTL — OPEN (WSL run on `5273005` in progress)
+## 4. Verification of the final RTL — PASS
+
+All on `5273005485bf9f0137818ba370e6454028952bf2` (RTL of `0a80e6b`). Tools:
+- WSL2 6.18.58.1;
+- Yosys 0.33 (2584903a060), Z3 5.5.0;
+- Icarus 12.0, cocotb 2.1.0;
+- Verilator 5.020.
+
+Details: `evidence/m3/tools_wsl_5273005.txt`.
 
 | Item | Result | Evidence |
 |---|---|---|
-| WSL regression (`run_baseline.sh`, 18 steps incl. `yosys_check`) | OPEN | `evidence/m3/regression_wsl_5273005.txt` |
-| Formal suite, 11 checks (incl. `cover_irq`, `compat_equiv`) | OPEN (WSL); sandbox run on the final RTL: see `evidence/m3/formal_sandbox_final.txt` | |
-| Mutation, changed lines since `fea17b3` | OPEN | `evidence/m3/mutation_wsl_5273005.txt` |
-| Lint (Verilator `-Wall`), `yosys_check` | OPEN (WSL); clean in the sandbox | |
+| WSL regression (`bash verif/baseline/run_baseline.sh`) | PASS, 18 / 18 steps, 0 failures: golden manifest, model tests, pytest, lockstep N = 3 / 4, random 100 x 4000, full chip SPI, SPI timing, host driver, 5 examples, playground cross-check, formal (1195 s), lint, yosys_check | `evidence/m3/regression_wsl_5273005.txt` |
+| Formal suite (the regression's formal step; primary) | PASS, 11 / 11: host_spi, engine, core, engine_exec_any, cover_exec_any, core_exec_any, cover_engine, cover_core, cover_irq, compat_equiv, host_bus_structural | `evidence/m3/regression_formal_wsl_5273005.txt` |
+| Mutation, changed lines since `fea17b3` (`mutate.py --changed fea17b3 -j 4`) | PASS, 54 / 54 killed (51 by a failing test, 3 by timeout from a hanging loop mutant), 0 survivors, 0 invalid | `evidence/m3/mutation_wsl_5273005.txt`, `verif/mutation/results_m3_5273005.json` |
+| Lint (Verilator `-Wall`), `yosys_check` | PASS (regression steps) | regression log |
 | Sandbox, final RTL | lockstep 39 / 39 at N = 3 and N = 4, full chip 9 / 9, host tests pass | this report |
 | Injected handover bugs, 6 (`verif/sensitivity/irq_handover_bug.sh`) | PASS: the unmodified source passes and every bug fails at least one IRQ test (list below) | `evidence/m3/handover_injected_bugs.txt` |
 
@@ -84,6 +92,8 @@ Historical results, not final evidence:
 - `de93492`: regression 17 / 17, formal 11 / 11, mutation 41 / 41.
 - `86cdc2f`: regression 18 / 18, mutation 41 / 41.
 
+The `014b2f9` revision was not run on WSL.
+
 ### Compatibility proof scope
 
 `compat_equiv` proves the current core equivalent to the approved Step 1 core under the
@@ -97,36 +107,80 @@ spec 6.1 host constraints. The scope of that claim is as follows:
   meaning.
 - `status[11:8]` (the sticky bits) remains a compared output.
 
-## 5. GDS run on `5273005` — OPEN
+## 5. GDS run on `5273005` — PASS
 
 | Item | Value |
 |---|---|
 | Run | 49013951548 (gds #41, workflow_dispatch, branch `m3-irq`) |
-| Built SHA (checkout log) | OPEN |
-| Configuration | default (resolved.json compared with Step 3a: OPEN); no Experiment 3 settings |
-| Toolchain, PDK | OPEN (expected: tt-gds-action 715292c, tt-support-tools 86656d9, LibreLane 3.1.0rc1, PDK e73adb40) |
-| gds / precheck / gl_test / viewer | OPEN |
-| Artifact hashes (netlist, SDF x 3, metrics, resolved) | OPEN |
+| Built SHA | `5273005485bf9f0137818ba370e6454028952bf2` (checkout log: fetch `+5273005485bf…`; `origin/m3-irq`) |
+| Configuration | default: `resolved.json` byte-identical to Step 3a (sha256 `29a941bf…0ea06`), so no Experiment 3 setting is present |
+| Toolchain, PDK | tt-gds-action 715292c, tt-support-tools 86656d9 (`HEAD is now at 86656d9`), LibreLane 3.1.0rc1, PDK e73adb40 |
+| gds / precheck / gl_test | pass / pass ("Precheck passed") / pass |
+| viewer | skipped by design: the workflow publishes the viewer for `main` only (`if: github.ref == 'refs/heads/main'`) |
+| Routed netlist | sha256 `6b7b2324147d045ec15102751a72e6ffc48350d9abf277f26d8df635bb999648` |
+| SDF fast / typ / slow | `307177f0…f4c974b` / `ba0a2ddc…9739e5d` / `7c21a9c9…a935f9c` |
+| metrics.json | sha256 `86e96e14…c4325` |
 
-## 6. Routed consensus-term preservation — OPEN
+## 6. Routed consensus-term preservation — VERIFIED
 
-Command: `python3 verif/physical/check_consensus.py <final nl.v> <liberty> 3 4000` (`75254bb`).
-The check traces `uo_out[6]` back through buffers only to a 3-input OR. It evaluates each OR
-input as a Boolean function of the flop outputs (liberty functions, random vectors) against
-PIN_EN&R, ¬PIN_EN&E and R&E, where R = IRQ_OUT ^ POL and E (the highest engine with own & allow
-on pin 11 gives its value) are computed from the named state flops.
+`python3 verif/physical/check_consensus.py tt_um_hashinisraq_protoemu.nl.v sg13cmos5l_stdcell_typ_1p20V_25C.lib 3 4000`.
+The liberty file is from PDK e73adb40, sha256 `34163f3e…124ad`. Result: **PASS** on the
+routed netlist (flat OpenROAD output):
 
-Negative control on the pre-layout netlists: the consensus netlists (hierarchical and
-flattened) PASS; `014b2f9` FAILs, because an `a22oi` drives the pad. Evidence:
-`evidence/m3/consensus_structural_prelayout.txt`.
+```
+uo_out[6] <- sg13cmos5l_buf_1 _73940_ <- sg13cmos5l_or3_1 u_core.u_p11_or/_0_
+  A = u_core.p11_e = and2 _59923_ = ~PIN_EN & E   (4000 / 4000 vectors)
+  B = u_core.p11_c = and2 _59924_ = R & E         (consensus term)
+  C = u_core.p11_r = and2 _58821_ = PIN_EN & R
+```
 
-## 7. Routed comparison against Step 3a — OPEN
+R and E are derived independently, from the named state flops:
+- R = IRQ_OUT ^ POL. The IRQ_OUT flop is named `h_status[13]`, because it drives RD_STATUS
+  bit 13. POL is `irq_cfg_q[5]`.
+- E is the value of the highest engine that has own and allow on pin 11.
+- PIN_EN is the single IRQ_CFG[4] register, which synthesis named
+  `g_eng[0].u_eng.pin11_lock`.
 
-Reference: run 48817588543. The reference artifact hashes match the M2 records (netlist
-`add562af…`, SDF fast `9c4e8233…`, typ `3c241fe9…`, slow `3d7cdd1f…`). Tool:
-`verif/ppa/routed_compare.py`. To be reported: cells, flip-flops, area, utilization, wire
-length, setup and hold WS / TNS / violations at 3 corners, max slew / cap / fanout, DRC, LVS,
-antenna, critical paths, power.
+All three terms reach the pad through one OR3 and one buffer, and nothing else drives the pad.
+Negative control: the plain mux of `014b2f9` FAILs. Evidence:
+`evidence/m3/consensus_structural_routed.txt` and `consensus_structural_prelayout.txt`.
+
+## 7. Routed comparison against Step 3a — PASS
+
+Full table: [routed/m3_vs_s3a.md](routed/m3_vs_s3a.md). Reference run 48817588543; the
+reference artifact hashes match the M2 records.
+
+| Metric | Step 3a | M3 final | Delta |
+|---|---|---|---|
+| Std cells | 43,011 | 43,227 | +216 |
+| Flip-flops | 3,231 | 3,238 | +7 (IRQ_CFG 6, IRQ_OUT 1) |
+| Std-cell area | 589,059 µm² | 592,775 µm² | +3,716 µm² (+0.63 %) |
+| Utilization | 48.76 % | 49.06 % | +0.31 pt |
+| Routed wire length | 2,801,312 µm | 2,524,834 µm | -9.9 % |
+| Antenna diodes | 60 | 118 | +58 (0 antenna violations either way) |
+| Power, total (typ) | 8.099 mW | 8.074 mW | -0.3 % |
+| DRC (route, Magic), LVS, antenna violations, power grid, disconnected critical pins | 0 | 0 | none |
+| Max slew violations (slow / typ / fast) | 512 / 48 / 2 | 219 / 24 / 0 | fewer |
+| Max cap violations (fast) | 178 | 80 | fewer |
+| Max fanout violations | 57 | 60 | +3 (list in m3_vs_s3a.md; 1 net touches flip-flops new in Step 3c) |
+
+Post-route timing (setup and hold WS / TNS / violations):
+
+| Corner | Setup WS | Hold WS | TNS, violations |
+|---|---|---|---|
+| fast 1.32 V -40 °C | +20.818 -> +21.022 ns | +0.0647 -> **+0.0334 ns** | 0, 0 |
+| typ 1.20 V 25 °C | +17.817 -> +18.023 ns | +0.2796 -> +0.2128 ns | 0, 0 |
+| slow 1.08 V 125 °C | +11.690 -> +12.934 ns | +0.6347 -> +0.5366 ns | 0, 0 |
+
+Notes:
+- **Critical paths:** at every corner the worst setup path is a reset or host input into the
+  engine RX memory. There is no IRQ logic on it.
+- **Pin-11 output path** (through the OR3): setup slack +23.99 ns at fast (Step 3a +24.02)
+  and +22.81 ns at typ; at slow it is not among the 1000 worst endpoints.
+- **Hold:** the worst fast-corner hold path moved to an input synchronizer path
+  (`sync1[9]` -> engine 0 `pins_in[9]`), which does not involve pin 11. Margin is +33.4 ps,
+  positive with no violation, but smaller than Step 3a (+64.7 ps). Experiment 3 (the M5
+  candidate, kept separate) targets fast hold.
 
 ## 8. Gate-level SDF, pin-11 handover — OPEN (mandatory exit criterion)
 
