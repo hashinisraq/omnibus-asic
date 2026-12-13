@@ -31,6 +31,8 @@ Timing rules modelled here (RTL must follow):
       - ERR is sticky, write-one-to-clear; an error event in the same cycle as the clear wins;
       - a noblock PUSH drop is not reported when the engine is restarted in that cycle;
       - PIN_CONFLICT is sticky, W1C; a conflict present before the edge wins over the clear.
+  * Timestamp (docs/isa.md section 9.6): engines read the pre-edge TS during step(); after
+    all engines, TS / presc tick; a host TS_DIV write is applied after step() and wins.
 """
 from collections import deque
 
@@ -328,7 +330,7 @@ class Engine:
             if will_push and len(self.rxf) >= FIFO_DEPTH:
                 return True, None
             v = [self.read_pins(self.f("in_base"), n), self.x, self.y, 0,
-                 self.isr, self.osr, self.crc_value(self.crc_read), 0][src]
+                 self.isr, self.osr, self.crc_value(self.crc_read), chip.ts][src]
             self.shift_in(v, n)
             if will_push:
                 self.rxf.append(self.isr)
@@ -529,6 +531,9 @@ class Chip:
         self.irq_cfg = 0             # IRQ_CFG (registered)
         self.irq_out = 0             # IRQ_OUT register
         self.irq_out_pending = 0     # IRQ_OUT next value, from pre-edge state
+        self.ts = 0                  # timestamp TS (spec 9.6), 16 bits
+        self.presc = 0               # timestamp prescaler, 8 bits
+        self.ts_div = 0              # TS_DIV (global register 1), 8 bits
 
     # ---------- pins ----------
     def pin_in(self, i):
@@ -661,7 +666,12 @@ class Chip:
             self.flags_d &= 0xFF
             self.host_flag_op = None
         for e in self.eng:
-            e.clock()
+            e.clock()                                 # engines read the pre-edge TS
+        if self.presc == self.ts_div:                 # timestamp tick (spec 9.6); a host
+            self.ts = (self.ts + 1) & MASK16          # TS_DIV write after step() wins
+            self.presc = 0
+        else:
+            self.presc += 1
         self.flags_q = self.flags_d
         self.sync2, self.sync1 = self.sync1, raw
         self.ncycle += 1
@@ -769,7 +779,7 @@ class Chip:
             if a >= 10:
                 bad()
                 return 0
-            return {G_FLAGS_SET: self.flags_q, G_FLAGS_CLR: self.flags_q, G_ERR: self.err_value(),
+            return {G_TS: self.ts, G_TS_DIV: self.ts_div, G_FLAGS_SET: self.flags_q, G_FLAGS_CLR: self.flags_q, G_ERR: self.err_value(),
                     G_PIN_CONFLICT: self.pin_conflict,
                     G_IRQ: sum(int(self.irq[i]) << i for i in range(min(self.n, IRQ_ENGINES))),
                     G_IRQ_CFG: self.irq_cfg,
@@ -792,7 +802,8 @@ class Chip:
                         self.irq[i] = False
             elif a == G_IRQ_CFG:
                 self.irq_cfg = data & IRQ_CFG_MASK     # used from the next cycle on
-            # TS_DIV: not implemented yet, writes ignored
+            elif a == G_TS_DIV:                        # wins over this cycle's tick (after step)
+                self.ts_div, self.ts, self.presc = data & 0xFF, 0, 0
         return 0
 
     # ---------- convenience (built on host commands only) ----------
