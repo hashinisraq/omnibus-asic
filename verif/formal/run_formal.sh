@@ -55,7 +55,7 @@ cover () {   # name depth defines files...
 # G3: compatibility with the approved Step 1 core (frozen spec 6.1), unbounded equivalence
 t0=$SECONDS
 if OUT=build bash compat/equiv_compat.sh 4 > $OUT/compat_equiv.log 2>&1; then
-  echo "PASS  compat_equiv (current core == Step 1 core under the 6.1 constraints, equiv_induct -seq 4, $((SECONDS-t0)) s)"
+  echo "PASS  compat_equiv (current core, timestamp value tied off, == Step 1 core under the 6.1 constraints, equiv_induct -seq 4, $((SECONDS-t0)) s)"
 else
   echo "FAIL  compat_equiv (see $OUT/compat_equiv.log)"; fails=$((fails+1))
 fi
@@ -68,6 +68,13 @@ else
   echo "FAIL  ts_same_structural (see $OUT/ts_same_check.log)"; fails=$((fails+1))
 fi
 echo "ts_same_structural total=$((SECONDS-t0))s" >> $OUT/runtimes.txt
+t0=$SECONDS
+if python3 structural/ts_fanout_check.py > $OUT/ts_fanout_check.log 2>&1; then
+  echo "PASS  ts_fanout_structural (ts reaches engine state only through the IN source mux, $((SECONDS-t0)) s)"
+else
+  echo "FAIL  ts_fanout_structural (see $OUT/ts_fanout_check.log)"; fails=$((fails+1))
+fi
+echo "ts_fanout_structural total=$((SECONDS-t0))s" >> $OUT/runtimes.txt
 # G3: structural host-bus check (top-level connectivity, registered boundary, no SPI bypass)
 t0=$SECONDS
 if python3 structural/host_bus_check.py > $OUT/host_bus_check.log 2>&1; then
