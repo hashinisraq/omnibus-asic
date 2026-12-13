@@ -7,8 +7,22 @@ reproduction is a separate result: [routed/reproduction_m2_main.md](routed/repro
 Labels: **VERIFIED** = checked against independent evidence; **PASS** = the run or check
 passed; **OPEN** = not done yet, or needs silicon.
 
-Status: OPEN, waiting only for the WSL run of the full SDF suite (section 8); the mandatory
-handover pass is PASS at all three corners in the sandbox.
+Status: **READY FOR CLOSURE REVIEW.** All M3 exit criteria pass (summary below); the only
+open items are the carried-forward ones in section 9.
+
+## Closure summary
+
+| Criterion | Label | Section |
+|---|---|---|
+| Specification §9.5 and physical handover note (Option A) | VERIFIED | 2 |
+| Final RTL `0a80e6b`, equivalence chain from `de93492` | VERIFIED | 3 |
+| WSL regression 18 / 18, formal 11 / 11, mutation 54 / 54, lint, yosys_check on `5273005` | PASS | 4 |
+| Compatibility with Step 1 (scope: IRQ_CFG = 0) | PASS | 4 |
+| GDS 49013951548: built SHA, default configuration, precheck, gl_test | PASS | 5 |
+| Consensus term on the routed netlist | VERIFIED | 6 |
+| Routed comparison with Step 3a (DRC, LVS, antenna 0; setup better; hold positive) | PASS | 7 |
+| Pin-11 handover SDF at fast / typ / slow: 0 glitches (sandbox and WSL) | PASS | 8 |
+| Silicon timing, F_H_STABLE wording, Experiment 3 | OPEN, carried forward | 9 |
 
 ## 1. Final revisions
 
@@ -16,7 +30,7 @@ handover pass is PASS at all three corners in the sandbox.
 |---|---|
 | Final RTL | `0a80e6b` (hazard-free pin-11 pad mux); no RTL change after it |
 | Final source revision built by GDS | `5273005` (RTL of `0a80e6b`, tests, specification note, scripts) |
-| Head with evidence | see the last commit of the branch |
+| Head with evidence | see the last commit of the branch (evidence and documentation only after `5273005`, plus the classifier and runner fixes `bd86982`, `6098ed0`) |
 | Superseded, historical only | `de93492` (first implementation), `37b5e08` (synthesis-check failure), `86cdc2f` (exit hazard), `014b2f9` (mux without consensus term) |
 
 ## 2. What Step 3c adds (specification §9.5)
@@ -58,7 +72,7 @@ The `iq` exclusion is safe for these reasons:
 
 Command: `bash verif/formal/rtl_equiv_ref.sh <gold> [blacklist]`.
 
-## 4. Verification of the final RTL — PASS
+## 4. Verification of the final RTL: PASS
 
 All on `5273005485bf9f0137818ba370e6454028952bf2` (RTL of `0a80e6b`). Tools:
 - WSL2 6.18.58.1;
@@ -107,7 +121,7 @@ spec 6.1 host constraints. The scope of that claim is as follows:
   meaning.
 - `status[11:8]` (the sticky bits) remains a compared output.
 
-## 5. GDS run on `5273005` — PASS
+## 5. GDS run on `5273005`: PASS
 
 | Item | Value |
 |---|---|
@@ -121,7 +135,7 @@ spec 6.1 host constraints. The scope of that claim is as follows:
 | SDF fast / typ / slow | `307177f0…f4c974b` / `ba0a2ddc…9739e5d` / `7c21a9c9…a935f9c` |
 | metrics.json | sha256 `86e96e14…c4325` |
 
-## 6. Routed consensus-term preservation — VERIFIED
+## 6. Routed consensus-term preservation: VERIFIED
 
 `python3 verif/physical/check_consensus.py tt_um_hashinisraq_protoemu.nl.v sg13cmos5l_stdcell_typ_1p20V_25C.lib 3 4000`.
 The liberty file is from PDK e73adb40, sha256 `34163f3e…124ad`. Result: **PASS** on the
@@ -145,7 +159,7 @@ All three terms reach the pad through one OR3 and one buffer, and nothing else d
 Negative control: the plain mux of `014b2f9` FAILs. Evidence:
 `evidence/m3/consensus_structural_routed.txt` and `consensus_structural_prelayout.txt`.
 
-## 7. Routed comparison against Step 3a — PASS
+## 7. Routed comparison against Step 3a: PASS
 
 Full table: [routed/m3_vs_s3a.md](routed/m3_vs_s3a.md). Reference run 48817588543; the
 reference artifact hashes match the M2 records.
@@ -191,7 +205,7 @@ Notes:
 | Simulator | Icarus 12.0 `-gspecify` with SDF annotation, cocotb 2.1.0, IHP cell models of PDK e73adb40 (timing checks removed) |
 | Pulse rule | every pulse narrower than one clock is printed. It is FUNCTIONAL only when the RTL run of the same tests has the same bit at the same level for exactly one clock (33,334 ps) and the gate edges lag the RTL edges by 0 to 10,000 ps; otherwise it is a GLITCH. Nothing is filtered. |
 
-### Mandatory pass (`test_irq_pin11_handover_via_spi`) — sandbox PASS
+### Mandatory pass (`test_irq_pin11_handover_via_spi`): sandbox PASS
 
 Coverage of the mandatory test:
 - POL 0 and 1, IRQ_OUT 0 and 1;
@@ -205,7 +219,7 @@ Coverage of the mandatory test:
 | typ 1.20 V 25 °C | PASS | 136 | 0 | 0 | **0** | 399.918 ns |
 | slow 1.08 V 125 °C | PASS | 136 | 0 | 0 | **0** | 399.878 ns |
 
-### Diagnostic pass (`test_irq_pin11_diag_via_spi`, `test_irq_via_spi`) — sandbox, reported
+### Diagnostic pass (`test_irq_pin11_diag_via_spi`, `test_irq_via_spi`): sandbox, reported
 
 Coverage of the diagnostic pass:
 - a toggling driver at entry and exit;
@@ -234,9 +248,44 @@ How to read these results:
 Evidence: `evidence/m3/sdf_handover_sandbox/` (provenance with every hash and command,
 per-corner results, monitor lines, classifier output).
 
-### WSL run (`run_gl_sdf.sh`, full suite plus both passes)
+### WSL runs: PASS, reconciled with the sandbox
 
-OPEN: in progress. It will be reconciled with the sandbox here.
+WSL used Icarus 12.0 and cocotb 2.1.0, with the same netlist hash (`6b7b2324…`), the same
+three SDF hashes and PDK e73adb40 (`evidence/m3/sdf_handover_wsl/`). There were two runs:
+
+1. **Full suite**, `bash run_gl_sdf.sh` at source `5273005`: 10 / 10 tests at fast, typ and
+   slow, including both handover tests. Results:
+   - 1348 output transitions per corner;
+   - 0 pulses narrower than one clock, so 0 functional and 0 glitches;
+   - narrowest pulse 99.742 / 99.582 / 99.262 ns (fast / typ / slow);
+   - glitch-monitor self-test PASS.
+
+   The separate passes of this run ended with `make` exit 2: the netlist on `/mnt/d` became
+   unreadable during the run ("No rule to make target"), an input-path problem. Two fixes:
+   - `6098ed0`: the runner simulates a hash-checked local copy of the netlist.
+   - `bd86982`: the classifier refuses a log that is not a completed passing run.
+
+   Those incomplete passes are not counted as evidence.
+2. **Handover passes**, `PASSES_ONLY=1 bash run_gl_sdf.sh` at `6098ed0`, inputs re-extracted
+   from the GDS 49013951548 artifacts (netlist sha256 checked). `RESULT: PASS`.
+
+   | Pass | fast | typ | slow |
+   |---|---|---|---|
+   | Mandatory: test, pulses, glitches | PASS, 0, **0** | PASS, 0, **0** | PASS, 0, **0** |
+   | Diagnostic: tests, pulses, glitches | 2 / 2 PASS, 0, 0 | 2 / 2 PASS, 0, 0 | 2 / 2 PASS, 0, 0 |
+
+Reconciliation:
+- The sandbox and WSL agree at every corner. Test outcomes, pulse counts (0), glitch counts
+  (0) and simulated test durations are identical: 897,151.28 ns mandatory,
+  1,419,795.06 ns diagnostic.
+- The narrowest pulses of the passes are identical: 399.958 / 399.918 / 399.878 ns
+  (mandatory) and 99.742 / 99.582 / 99.262 ns (diagnostic).
+- Since `5273005` there is no difference in `src/`, `test/`, `tb_sdf.v` or `test_gl_sdf.py`.
+  The changes after it (`bd86982`, `6098ed0`) are limited to the classifier's
+  incomplete-log check and the runner's input handling.
+
+**Mandatory exit criterion: PASS.** The safe-sequence pin-11 handover has 0 glitches at
+fast, typical and slow on the routed M3 netlist, in both environments.
 
 ## 9. Open items carried forward
 
