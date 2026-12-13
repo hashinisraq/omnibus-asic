@@ -1,0 +1,64 @@
+54 mutants, 54 to run
+pe_engine.v:304:31             killed   failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_bad_cmd
+pe_engine.v:630:52             killed   failed: test_irq_scenarios,test_pin_scenarios,test_random_global
+pe_engine.v:630:40             killed   failed: test_irq_scenarios,test_pin_scenarios,test_random_global
+pe_engine.v:593:35             killed   failed: test_flags_and_debug,test_pin_scenarios,test_random_global
+pe_engine.v:631:24             killed   failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_bad_cmd
+pe_engine.v:630:37             killed   failed: test_global_bad_cmd,test_global_regs_reset_flags_levels,test_irq_scenarios
+pe_engine.v:645:59             killed   failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_bad_cmd
+pe_engine.v:645:15             killed   failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_bad_cmd
+pe_engine.v:645:28             killed   failed: test_random_global,test_random_lockstep,test_random_pins
+pe_engine.v:630:49             killed   failed: test_irq_scenarios,test_pin_scenarios,test_random_global
+pe_core.v:67:30                killed   failed: test_irq_scenarios,test_pin_scenarios,test_random_global
+pe_core.v:67:44                killed   failed: test_global_regs_reset_flags_levels,test_irq_scenarios,test_random_global
+pe_core.v:67:62                killed   failed: test_global_bad_cmd,test_global_regs_reset_flags_levels,test_irq_scenarios
+pe_core.v:140:40               killed   failed: test_irq_scenarios,test_pin_scenarios,test_random_global
+pe_core.v:143:58               killed   failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_bad_cmd
+pe_core.v:144:58               killed   failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_bad_cmd
+pe_core.v:180:16               killed   failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_bad_cmd
+pe_core.v:67:81                killed   failed: test_global_bad_cmd,test_global_regs_reset_flags_levels,test_random_global
+pe_core.v:68:26                killed   failed: test_global_bad_cmd,test_global_regs_reset_flags_levels,test_random_global
+pe_core.v:140:37               killed   failed: test_irq_scenarios,test_pin_scenarios,test_random_pins
+pe_core.v:182:32               killed   failed: test_irq_scenarios,test_random_global,test_random_lockstep
+pe_core.v:182:26               killed   failed: test_irq_scenarios,test_random_global,test_random_lockstep
+pe_core.v:182:85               killed   failed: test_irq_scenarios,test_random_global,test_random_lockstep
+pe_core.v:189:35               killed   failed: test_irq_scenarios,test_random_global,test_random_pins
+pe_core.v:182:50               killed   failed: test_irq_scenarios,test_random_pins
+pe_core.v:191:21               killed   failed: test_irq_scenarios,test_random_global,test_random_lockstep
+pe_core.v:191:28               killed   failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_bad_cmd
+pe_core.v:181:21               killed   failed: test_random_pins
+pe_core.v:190:27               killed   failed: test_irq_scenarios,test_random_global,test_random_pins
+pe_core.v:192:31               killed   failed: test_irq_scenarios,test_random_global,test_random_pins
+pe_core.v:210:31               killed   failed: test_irq_scenarios,test_random_global,test_random_lockstep
+pe_core.v:210:41               killed   failed: test_irq_scenarios,test_random_global,test_random_pins
+pe_core.v:211:31               killed   failed: test_exec_step_enabled_bad_cmd,test_global_bad_cmd,test_global_err_w1c_and_push_drop
+pe_core.v:211:41               killed   failed: test_exec_step_enabled_bad_cmd,test_global_bad_cmd,test_global_err_w1c_and_push_drop
+pe_core.v:283:19               killed   failed: test_random_pins
+pe_core.v:284:19               killed   failed: test_random_pins
+pe_core.v:286:20               killed   failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_err_w1c_and_push_drop
+pe_core.v:288:42               killed   failed: test_irq_scenarios,test_random_global,test_random_lockstep
+pe_core.v:288:52               killed   failed: test_irq_scenarios,test_random_global,test_random_lockstep
+pe_core.v:288:48               killed   failed: test_random_pins
+pe_core.v:288:33               killed   failed: test_irq_scenarios,test_random_global,test_random_lockstep
+pe_core.v:288:30               killed   failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_bad_cmd
+pe_core.v:288:68               killed   failed: test_irq_scenarios,test_random_global,test_random_lockstep
+pe_core.v:292:18               killed   failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_bad_cmd
+pe_core.v:292:58               killed   failed: test_global_err_w1c_and_push_drop,test_random_pins
+pe_core.v:296:27               killed   failed: test_global_regs_reset_flags_levels,test_irq_scenarios,test_random_global
+pe_core.v:296:61               killed   failed: test_exec_step_enabled_bad_cmd,test_global_bad_cmd,test_global_err_w1c_and_push_drop
+pe_core.v:296:45               killed   failed: test_irq_scenarios,test_random_global,test_random_pins
+pe_core.v:383:19               killed   failed: test_random_pins
+pe_core.v:400:14               killed   failed: test_global_regs_reset_flags_levels,test_irq_scenarios,test_random_global
+pe_core.v:400:18               killed   failed: test_irq_scenarios,test_random_global,test_random_lockstep
+pe_core.v:181:36               killed   timeout (hang)
+pe_core.v:283:33               killed   timeout (hang)
+pe_core.v:284:32               killed   timeout (hang)
+
+| File | Mutants | Killed | Survived | Invalid |
+|---|---|---|---|---|
+| pe_engine.v | 10 | 10 | 0 | 0 |
+| pe_core.v | 44 | 44 | 0 | 0 |
+| pe_host_spi.v | 0 | 0 | 0 | 0 |
+| **total** | 54 | 54 | 0 | 0 |
+
+Kill rate (valid mutants): 100.0 %
