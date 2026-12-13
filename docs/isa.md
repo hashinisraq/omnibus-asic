@@ -476,21 +476,33 @@ line-coded (only `in pins, 1` is). Every engine reads the same TS.
 - `in ts` through EXEC (engine disabled) samples TS in the EXEC cycle.
 - An `in ts` in the cycle of a `TS_DIV` write reads the old TS (pre-edge).
 
-Capture window (derived from §3 and the 2-flop input synchronizer; no new behaviour). A
-program `wait 1 pin k` followed directly by `in ts, n` (no delay, no stall), at divider
-D = CLKDIV_INT + CLKDIV_FRAC/256 cycles per tick, for an input edge registered at the pin at
-clock edge e:
-- the engine sees the new level from cycle e + 2 (synchronizer);
-- `wait` is satisfied at the first tick at or after that cycle, at most `ceil(D) - 1` cycles
-  later;
-- `in ts` issues on the next tick, `floor(D)` or `ceil(D)` cycles after that.
+Derived verification bound (informative; not frozen text). The frozen latency-bound wording
+(§4 of the frozen spec) and the definition of its test case T_TS_FRAC are not in this
+repository; they are OPEN (docs/m4_report.md). The bound below adds no behaviour: it follows
+from the rules above and is what the timestamp tests check.
+
+Scope: a program `wait 1 pin k` followed directly by `in ts, n`, with no delay on either, on an
+enabled engine whose `wait` is already waiting (pin low) when the edge arrives, and with no
+CTRL, restart or release during the window. D = CLKDIV_INT + CLKDIV_FRAC/256 cycles per tick.
+The input edge is registered at the pin at clock edge e.
+
+Derivation:
+1. Synchronizer (§6): the engine sees the new level from cycle e + 2.
+2. Divider phase (§6): consecutive ticks are `floor(D)` or `ceil(D)` cycles apart, so the first
+   tick at or after cycle e + 2, where `wait` is satisfied, comes 0 to `ceil(D) - 1` cycles
+   later, depending on the divider phase.
+3. Capture semantics (above): `in ts` executes on the next tick, `floor(D)` to `ceil(D)` cycles
+   after that, and samples the pre-edge TS of that cycle.
 
 So the capture cycle c lies in `[e + 2 + floor(D), e + 1 + 2*ceil(D)]`, and the captured value
-is TS(c). Two engines with the same D that were restarted and enabled by one CTRL write have
-the same tick phase and capture the same value. With a stall, the window is a lower bound
-only. The frozen latency-bound text (§4 of the frozen spec) is not in this repository; this
-window is derived from the rules above, and checked by the timestamp tests
-(docs/m4_report.md).
+is TS(c). At integer D the bound is `[e + 2 + D, e + 1 + 2D]` and both ends are reached over
+the divider phase. Two engines with the same D that were restarted and enabled by one CTRL
+write have the same tick phase and capture the same value.
+
+Stalls: the bound applies only when the `in ts` does not stall. If it stalls (autopush with a
+full RX FIFO), the upper end does not apply; the capture is the pre-edge TS of the cycle of the
+retry that completes, by the capture rule above, and is checked against that cycle, not against
+the bound.
 
 ## 10. Example programs
 

@@ -5,14 +5,18 @@ are immutable: final RTL `0a80e6b`, GDS source `5273005`, GDS run 49013951548, r
 `docs/m3_report.md` at `727f313`. The IRQ implementation is unchanged.
 
 Labels: **VERIFIED** = checked against independent evidence; **PASS** = the run or check
-passed; **OPEN** = not done yet.
+passed; **OPEN** = not done yet or not resolved; **SIGN-OFF** = routed physical result from the
+M4 GDS run (none yet; pre-layout numbers are estimates).
 
-Status: OPEN, ready for the implementation and verification review. Implementation and
-sandbox verification are complete. Still open:
-- two review items: the frozen §4 latency bounds (section 1) and the compatibility scope
-  (section 4);
-- the WSL regression, formal and mutation runs;
-- the M4 GDS run and the routed comparison against M3.
+Status: implementation accepted provisionally at review (decisions in sections 1 and 4).
+Sandbox verification is complete. Still open:
+- the frozen §4 latency-bound wording and T_TS_FRAC definition (section 1), kept OPEN;
+- the WSL regression, formal and mutation runs at `193b8f8`;
+- the M4 GDS run, routed comparison against M3 run 49013951548, SDF full suite on the M4
+  routed netlist.
+
+M4 returns for final closure review after the WSL and routed evidence is complete. M5 is not
+started.
 
 ## 1. Specification (docs/isa.md §9.6)
 
@@ -46,9 +50,23 @@ observed range against the derived window is:
 | observed | 3..3 | 3..3 | 3..4 | 4..5 | 4..6 | 5..7 | 10..17 |
 | window | 3..3 | 3..5 | 3..5 | 3..5 | 4..7 | 5..7 | 9..17 |
 
-At integer D the window is tight at both ends. **Request:** confirm that the frozen §4 bounds
-match this window, or provide their text; the tests are parameterised by the window
-expression only.
+At integer D both ends of the window are reached.
+
+**Review decision 1:** the window is a **derived verification bound**, not the frozen
+requirement, and is labelled so in isa.md §9.6 (informative). Its derivation there uses only
+three existing rules:
+1. the 2-flop synchronizer: the level is seen from cycle e + 2;
+2. the divider phase: `wait` is satisfied 0 to `ceil(D) - 1` cycles later;
+3. the capture rule: `in ts` executes `floor(D)` to `ceil(D)` cycles after that and samples
+   the pre-edge TS.
+
+Scope: no delay, no CTRL / restart / release during the window, and **no stall**. A stalled
+`in ts` is evaluated from the completing retry: its capture is the pre-edge TS of that cycle,
+checked exactly by `test_stalled_in_ts_samples_on_completion`, not against the window.
+
+**OPEN:** the original frozen §4 wording and the T_TS_FRAC definition, until recovered or
+formally clarified. The frozen specification is unchanged; if the recovered text differs, the
+tests change only in the window expression.
 
 ## 2. Implementation
 
@@ -138,9 +156,13 @@ difference. The single remaining case is an engine enabled while its instruction
 holds power-up contents that happen to encode IN source 7. Then Step 1 shifts 0 and M4 shifts
 TS; both are garbage-in cases.
 
-**Decision requested:** accept this as the Step 3b compatibility scope (frozen 6.1
-unchanged), or require instruction memory to be loaded before enable as part of the 6.1
-contract. That would be a documentation statement only; no RTL change is proposed.
+**Review decision 2: accepted** as the Step 3b compatibility scope. §6.1 is unchanged: no
+"imem loaded before enable" contract is added, since that would be a new environmental
+contract needing its own specification decision.
+
+**Residual difference (documented, accepted):** an engine enabled while its instruction memory
+still holds power-up contents that encode IN source 7 shifts in TS on M4 and 0 on Step 1. No
+other difference exists under 6.1, by items 1 and 2 above.
 
 ## 5. PPA (pre-layout estimate; routed sign-off OPEN)
 
@@ -164,5 +186,6 @@ value is inside it. Routed numbers come from the M4 GDS run (OPEN).
 - **M4 GDS run (default configuration):** routed comparison against M3 run 49013951548
   (area, flip-flops, utilization, wire length, setup / hold at 3 corners, slew / cap /
   fanout, DRC, LVS, antenna, power), and an M4 SDF rerun of the full suite.
-- **Frozen §4 latency bounds:** confirmation requested (section 1).
+- **Frozen §4 latency-bound wording and T_TS_FRAC:** OPEN until recovered or formally
+  clarified (section 1); the derived bound is used meanwhile.
 - **Carried forward:** silicon T_IO / t_dcd / t_su, F_H_STABLE wording, Experiment 3 (M5).
