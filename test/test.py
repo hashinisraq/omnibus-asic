@@ -18,6 +18,7 @@ from sim import CFG_FIELDS, N_CFG_REGS  # noqa: E402
 from protocols import i2c_word, i2c_wired_and, I2CTarget  # noqa: E402
 
 NOP, WR_IMEM, WR_CFG, WR_TXF, RD_RXF, RD_STATUS, CTRL, EXEC, STEP, RD_DBG, WR_GLB, RD_GLB = range(12)
+G_TS, G_TS_DIV = 0, 1
 G_FLAGS_SET, G_FLAGS_CLR, G_ERR, G_PIN_CONFLICT, G_IRQ, G_IRQ_CFG = 2, 3, 4, 5, 6, 7
 PROG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "programs")
 
@@ -355,6 +356,39 @@ async def test_irq_via_spi(dut):
     assert pad() == 1                                     # engine 0's stored value again
     assert await h.read(RD_GLB, 0, G_ERR) == 0
     dut._log.info("IRQ over SPI ok")
+
+
+@cocotb.test()
+async def test_ts_via_spi(dut):
+    """Timestamp over the SPI host port (docs/isa.md 9.6). Every frame has the same length
+    L = 6 + 64 * half + 8 clocks and a command executes at the same point of its frame, so
+    commands k frames apart are exactly k * L clocks apart; with TS_DIV = d, TS advances by
+    one every d + 1 clocks. Checks RD_GLB TS between frames, TS_DIV read-back (bits 15:8
+    ignored), the clear on a TS_DIV write, `in ts` through EXEC (sampled in the EXEC cycle)
+    and WR_GLB TS = BAD_CMD."""
+    h = Host(dut)
+    await h.start()
+    L = 6 + 64 * h.half + 8
+    assert await h.read(RD_GLB, 0, G_TS_DIV) == 0
+    t1 = await h.read(RD_GLB, 0, G_TS)                    # read commands 2 frames apart
+    t2 = await h.read(RD_GLB, 0, G_TS)
+    assert (t2 - t1) & 0xFFFF == 2 * L, (t1, t2, L)       # TS_DIV = 0: +1 per clock
+    for d in (9, 0xAB13):                                 # write, then read 1 frame later
+        await h.frame(WR_GLB, 0, G_TS_DIV, d)
+        t = await h.read(RD_GLB, 0, G_TS)                 # executes L clocks after the write
+        assert t == (L - 1) // ((d & 0xFF) + 1), (d, t, L)
+        assert await h.read(RD_GLB, 0, G_TS_DIV) == d & 0xFF
+    d = 0x13
+    await h.frame(WR_GLB, 0, G_TS_DIV, d)
+    await h.frame(EXEC, 1, 0, assemble("in ts, 16").words[0])   # engine 1 disabled; 1 frame later
+    isr = await h.read(RD_DBG, 1, 4)
+    assert isr == (L - 1) // (d + 1), (isr, L)            # sampled in the EXEC cycle
+    await h.frame(WR_GLB, 0, G_TS, 0x1234)                # TS is read-only: BAD_CMD
+    assert await h.read(RD_GLB, 0, G_ERR) & (1 << 7)
+    await h.frame(WR_GLB, 0, G_ERR, 0xFFFF)
+    t = await h.read(RD_GLB, 0, G_TS)                     # the counter was not touched
+    assert t == (8 * L - 1) // (d + 1), (t, L)          # 8 frames after the write
+    dut._log.info(f"timestamp over SPI ok (L = {L} clocks per frame)")
 
 
 def _pad11(dut):

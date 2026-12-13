@@ -141,6 +141,9 @@ class Lockstep:
         mi = (m.irq_out << (N + 6)) | (m.irq_cfg << N) | sum(int(b) << i for i, b in enumerate(m.irq))
         if int(d.irq_state.value) != mi:
             errs.append(f"irq_state rtl={int(d.irq_state.value):#06x} model={mi:#06x}")
+        mt = (m.ts_div << 24) | (m.presc << 16) | m.ts      # timestamp: {TS_DIV, presc, TS}
+        if int(d.ts_state.value) != mt:
+            errs.append(f"ts_state rtl={int(d.ts_state.value):#010x} model={mt:#010x}")
         for i in range(N):                       # raw pin state of every engine (not masked)
             u = d.g_eng[i].u_eng
             m = self.model
@@ -1083,8 +1086,11 @@ async def test_phase3_protocols(dut):
 
 
 def rand_word(rng, lc_heavy):
-    """Random instruction; with lc_heavy, often a line-coded OUT/IN pins, 1 or lc reset."""
+    """Random instruction; with lc_heavy, often a line-coded OUT/IN pins, 1 or lc reset.
+    Step 3b: 8 % of words are `in ts, n` (random delay / side-set field and bit count)."""
     w = rng.getrandbits(16)
+    if rng.random() < 0.08:
+        return (2 << 13) | (w & 0x1F00) | (7 << 5) | (w & 0x1F)
     if lc_heavy:
         r = rng.random()
         sd = w & 0x1F00
@@ -1182,12 +1188,15 @@ async def test_global_regs_reset_flags_levels(dut):
     await ls.reset()
     for a in range(10):
         assert await g_rd(ls, a) == 0, a
-    for a in (G_TS_DIV, G_PIN_CONFLICT, G_IRQ):
+    for a in (G_PIN_CONFLICT, G_IRQ):
         await ls.cycle((WR_GLB, 0, a, 0xFFFF))
         assert await g_rd(ls, a) == 0
     await ls.cycle((WR_GLB, 0, G_IRQ_CFG, 0xFFFF))                 # Step 3c: [5:0] stored
     assert await g_rd(ls, G_IRQ_CFG) == 0x3F
     await ls.cycle((WR_GLB, 0, G_IRQ_CFG, 0))
+    await ls.cycle((WR_GLB, 0, G_TS_DIV, 0xFFFF))                  # Step 3b: [7:0] stored
+    assert await g_rd(ls, G_TS_DIV) == 0xFF
+    await ls.cycle((WR_GLB, 0, G_TS_DIV, 0))
     assert ls.model.err == 0
     await ls.cycle((WR_GLB, 0, G_FLAGS_SET, 0x1A5))
     assert await g_rd(ls, G_FLAGS_SET) == 0xA5 and await g_rd(ls, G_FLAGS_CLR) == 0xA5
@@ -1300,6 +1309,7 @@ async def test_random_global(dut):
     seeds = int(os.environ.get("GSEEDS", "8"))
     cycles = int(os.environ.get("CYCLES", "3000"))
     ls = Lockstep(dut)
+    tscov = collections.Counter()
     for seed in range(seeds):
         rng = random.Random(1000 + seed)
         await ls.reset()
@@ -1310,6 +1320,15 @@ async def test_random_global(dut):
                 v = rng.getrandbits(16) if r else rng.choice([1, 1, 2, 3])
                 await ls.cycle((WR_CFG, e, r, v))
         await ls.ctrl((1 << N) - 1, rng.getrandbits(N))
+        for eng in ls.model.eng:                     # Step 3b coverage: executed `in ts`
+            orig_ex = eng.execute
+
+            def ex(op, args, _o=orig_ex):
+                res = _o(op, args)
+                if op == 2 and args >> 5 == 7 and not res[0]:
+                    tscov["in_ts"] += 1
+                return res
+            eng.execute = ex
         pins_lo = uio = 0
         for _ in range(cycles):
             if rng.random() < 0.3:
@@ -1323,10 +1342,14 @@ async def test_random_global(dut):
                 op = (WR_TXF, e, 0, rng.getrandbits(16))
             elif r < 0.27:
                 op = (RD_RXF, e, 0, 0)
-            elif r < 0.37:
-                op = (RD_GLB, 0, rng.getrandbits(8), 0)
+            elif r < 0.37:                                   # Step 3b: TS / TS_DIV reads
+                op = (RD_GLB, 0, rng.choice([0, 0, 1, rng.getrandbits(8)]), 0)
             elif r < 0.45:
-                op = (WR_GLB, 0, rng.choice([2, 3, 4, 4, rng.getrandbits(8)]), rng.getrandbits(16))
+                a = rng.choice([1, 2, 3, 4, 4, rng.getrandbits(8)])
+                v = rng.getrandbits(16)
+                if a == 1:                                   # TS_DIV: mostly fast prescalers
+                    v = rng.choice([0, 0, 1, 2, 3, 7, rng.getrandbits(8)]) | rng.getrandbits(8) << 8
+                op = (WR_GLB, 0, a, v)
             elif r < 0.47:
                 op = (rng.randrange(12, 16), e, rng.getrandbits(8), rng.getrandbits(16))
             elif r < 0.49:
@@ -1337,9 +1360,14 @@ async def test_random_global(dut):
                 op = (CTRL, 0, 0, (rng.getrandbits(N) << 4) | rng.getrandbits(N))
             elif r < 0.52 and (e >= N or not ls.model.eng[e].enabled):
                 op = (STEP, e, 0, 0) if rng.random() < 0.5 else (EXEC, e, 0, rng.getrandbits(16))
+            if op is not None and op[0] in (WR_GLB, RD_GLB) and op[2] & 15 in (G_TS, G_TS_DIV):
+                tscov[("wr" if op[0] == WR_GLB else "rd") + ("_ts_div" if op[2] & 15 else "_ts")] += 1
             await ls.cycle(op, pins_lo, uio, abort=rng.random() < 0.01)
         dut._log.info(f"global seed {seed}: {cycles} cycles ok, ERR={ls.model.err:#06x}")
     dut._log.info(f"random global: {seeds} seeds, {ls.ncycles} cycles total, 0 mismatches")
+    dut._log.info(f"timestamp coverage: {dict(tscov)}")
+    for k in ("in_ts", "wr_ts_div", "rd_ts", "rd_ts_div", "wr_ts"):
+        assert tscov[k] > 0, (k, dict(tscov))
 
 
 # ============================== Step 3a: pin ownership ==============================
@@ -1377,14 +1405,7 @@ async def test_pin_scenarios(dut):
     dut._log.info(f"pin scenarios: {len(names)} replayed, 0 mismatches")
 
 
-@cocotb.test()
-async def test_irq_scenarios(dut):
-    """Replays every scenario of model/test_irq.py against the RTL, cycle for cycle, with the
-    recorded pin inputs and SPI aborts. The model test asserts the spec (docs/isa.md 9.5);
-    the replay checks RTL == model every clock: pins (pin 11 routing), irq / IRQ_CFG /
-    IRQ_OUT, ERR, PIN_CONFLICT, raw ownership and every host read."""
-    import test_irq as T
-
+async def _replay_model_tests(dut, T, label):
     class Rec(Chip):
         def __init__(self, n):
             super().__init__(n)
@@ -1411,7 +1432,26 @@ async def test_irq_scenarios(dut):
                 await ls.cycle(op, ui >> 3, uio, abort=ab)
             total += len(chip.ops)
         dut._log.info(f"{name}: {len(rec)} run(s), RTL == model")
-    dut._log.info(f"irq scenarios: {len(names)} replayed, {total} cycles, 0 mismatches")
+    dut._log.info(f"{label} scenarios: {len(names)} replayed, {total} cycles, 0 mismatches")
+
+
+@cocotb.test()
+async def test_ts_scenarios(dut):
+    """Replays every scenario of model/test_ts.py (Step 3b timestamp, spec 9.6) against the RTL,
+    cycle for cycle. The model test asserts the spec; the replay checks RTL == model every
+    clock, including TS / presc / TS_DIV, every engine capture (in ts) and every host read."""
+    import test_ts as T
+    await _replay_model_tests(dut, T, "timestamp")
+
+
+@cocotb.test()
+async def test_irq_scenarios(dut):
+    """Replays every scenario of model/test_irq.py against the RTL, cycle for cycle, with the
+    recorded pin inputs and SPI aborts. The model test asserts the spec (docs/isa.md 9.5);
+    the replay checks RTL == model every clock: pins (pin 11 routing), irq / IRQ_CFG /
+    IRQ_OUT, ERR, PIN_CONFLICT, raw ownership and every host read."""
+    import test_irq as T
+    await _replay_model_tests(dut, T, "irq")
 
 
 class PinCov:

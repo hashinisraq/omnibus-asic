@@ -9,7 +9,8 @@
     WR_GLB / RD_GLB at any address, invalid commands and engines, SPI aborts: pins, read
     data, ERR and FLAGS every cycle.
   * directed host-command scenarios: valid accesses, invalid addresses, W1C, each error,
-    and every pin-ownership scenario of model/test_pin_ownership.py (op for op).
+    and every pin-ownership scenario of model/test_pin_ownership.py and every timestamp
+    scenario of model/test_ts.py (op for op, with the pin inputs).
   Compared every clock: pins, read data, ERR, PIN_CONFLICT, FLAGS (cycle mode); pins,
   read data, PIN_CONFLICT (random mode).
 
@@ -161,6 +162,28 @@ def directed_scenarios():
             T.Chip = orig
         pin.append(sc("pins: " + name, [blank, blank, blank], 0,
                       [(list(op) if op else None, False) for op in rec[0].ops]))
+    import test_ts as TT                                # Step 3b timestamp scenarios
+
+    class RecU(Chip):
+        def __init__(self, n):
+            super().__init__(n)
+            self.ops = []
+
+        def cycle(self, ui_in=0, uio_in=0, op=None, spi_abort=False):
+            self.ops.append([ui_in, uio_in, list(op) if op else None, spi_abort])
+            return super().cycle(ui_in, uio_in, op, spi_abort)
+
+    for name in sorted(n for n in dir(TT) if n.startswith("test_")):
+        rec, orig = [], TT.Chip
+        TT.Chip = lambda n, rec=rec: rec.append(RecU(n)) or rec[-1]     # noqa: E731
+        try:
+            getattr(TT, name)()
+        finally:
+            TT.Chip = orig
+        for k, chip in enumerate(rec):
+            pin.append({"name": "ts: %s #%d" % (name, k), "mode": "cycle",
+                        "engines": [blank, blank, blank], "enable": 0,
+                        "cycles": len(chip.ops), "ops": chip.ops})
     return pin + [sc("valid accesses", [eng(), eng(), eng()], 0, valid),
             sc("invalid addresses and commands", [eng(), eng(), eng()], 0, invalid),
             sc("ERR W1C, event wins", [drop, eng(), eng()], 1, w1c),
