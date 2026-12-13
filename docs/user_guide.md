@@ -91,6 +91,7 @@ programs again after switching projects.
 | `irq_pending()`, `irq_ack(mask)` | sticky IRQ bits of engines 0..2 / clear them (W1C, no restart) |
 | `irq_config(mask, err=False, pin=False, active_low=False)` | IRQ_CFG: engine mask, ERR aggregation, IRQ_OUT on pin 11 (`uo[6]`), polarity (isa.md §9.5) |
 | `irq_out()` | IRQ_OUT as RD_STATUS bit 13 (before polarity) |
+| `timestamp()`, `ts_div(div=None)` | 16-bit timestamp TS; read or set TS_DIV (0..255, a write clears TS); engines capture TS with `in ts, n` (isa.md §9.6) |
 | `errors()`, `clear_errors(mask)`, `glb_read(a)`, `glb_write(a, v)` | ERR register and raw global register access |
 | `debug(eng, "pc" / "x" / "y" / "osr" / "isr" / "crc" / "flags")` | read engine state |
 | `debug(eng, "own" / "own_oe")` | raw pin ownership: value of pins 5..19 / OE of pins 12..19 (isa.md §9.4) |
