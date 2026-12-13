@@ -7,8 +7,12 @@ are immutable: final RTL `0a80e6b`, GDS source `5273005`, GDS run 49013951548, r
 Labels: **VERIFIED** = checked against independent evidence; **PASS** = the run or check
 passed; **OPEN** = not done yet.
 
-Status: OPEN. Implementation and sandbox verification are complete. Still open: the WSL
-regression, formal and mutation runs, the M4 GDS run, and the routed comparison against M3.
+Status: OPEN, ready for the implementation and verification review. Implementation and
+sandbox verification are complete. Still open:
+- two review items: the frozen §4 latency bounds (section 1) and the compatibility scope
+  (section 4);
+- the WSL regression, formal and mutation runs;
+- the M4 GDS run and the routed comparison against M3.
 
 ## 1. Specification (docs/isa.md §9.6)
 
@@ -72,6 +76,7 @@ expression only.
 | Host library | PASS, 10 / 10 | |
 | JS vs Python | PASS, 521 scenarios, 445,021 clocks, 0 mismatches | an injected JS tick bug gives 101 mismatching scenarios |
 | Lint (Verilator `-Wall`), Yosys CHECK | PASS, clean | |
+| Mutation, changed lines since `727f313` (`mutate.py --changed 727f313`, stage 1 incl. `test_ts_scenarios`) | PASS, 11 / 11 killed (pe_core 10, pe_engine 1), 0 survivors | `evidence/m4/mutation_m4_sandbox.txt` |
 | Formal | see section 4 | |
 
 The required checks map to the tests as follows:
@@ -101,14 +106,41 @@ Properties derived from §9.6:
 
 | Check | Sandbox result |
 |---|---|
-| engine (BMC 3 + k-induction 3, incl. F_IN_TS and the divider ghost) | PASS (bmc 6 s, induction 13 s) |
+| host_spi, engine, core, engine_exec_any, core_exec_any (BMC + k-induction) | PASS; core induction 1376 s (M3: about 650 s in the sandbox) |
+| cover_exec_any, cover_engine (incl. 3 `in ts` covers), cover_core, cover_irq, cover_ts (4 covers, within 12 cycles) | PASS |
+| ts_same_structural (F_TS_SAME), ts_fanout_structural, host_bus_structural | PASS |
+| compat_equiv | PASS with the timestamp value tied off (7989 / 7989); see the scope finding below |
 | F_IN_TS sensitivity (RTL leg `ts >> 1`) | FAIL as expected at step 0 |
-| F_TS_SAME | PASS at N = 3 and N = 4 |
-| Full suite (13 checks incl. cover_ts, ts_same_structural, compat_equiv) | OPEN, sandbox run in progress |
 
-The compatibility proof with Step 1 is unaffected in scope. The frozen 6.1 constraints already
-exclude commands 10 / 11 and IN source 7, so TS_DIV stays 0, and TS counts in registers with
-no Step 1 counterpart that drive no compared output.
+Evidence: `evidence/m4/formal_sandbox_m4.txt`.
+
+### Compatibility scope finding (flagged for review)
+
+IN source 7 changes meaning in Step 3b: it returned 0 in Step 1 and Step 3a / 3c, and now
+returns TS, as frozen. The frozen 6.1 constraints already exclude IN source 7 from every
+host-written word (WR_IMEM, EXEC). But instruction memory is not reset, so a power-up word
+can hold it. The equivalence proof starts from arbitrary matched states, and in such a state
+the two cores now really differ: Step 1 shifts 0, M4 shifts TS. The unmodified proof leaves
+144 cells unproven, all on that data path (n_isr, ISR, RX data).
+
+What is proven now:
+1. **Unbounded equivalence with the timestamp value tied off.** The gate side reads a copy of
+   `pe_core.v` in which only `.ts (ts_q)` becomes `.ts (16'h0)` (the script checks that
+   exactly one line changed). M4 then equals Step 1 under 6.1: 7989 / 7989 proven, every
+   compared output matched.
+2. **The timestamp's only way into engine state.**
+   - `ts_fanout_check.py`: the `ts` port is read by exactly one cell, the IN source `$pmux`.
+   - F_IN_TS: that path changes ISR / RX data exactly as an IN with source 7 defines.
+
+Together: under 6.1, M4 behaves exactly like Step 1 except for the value an IN source 7
+instruction shifts in. Host-written programs cannot contain one, so in practice there is no
+difference. The single remaining case is an engine enabled while its instruction memory still
+holds power-up contents that happen to encode IN source 7. Then Step 1 shifts 0 and M4 shifts
+TS; both are garbage-in cases.
+
+**Decision requested:** accept this as the Step 3b compatibility scope (frozen 6.1
+unchanged), or require instruction memory to be loaded before enable as part of the 6.1
+contract. That would be a documentation statement only; no RTL change is proposed.
 
 ## 5. PPA (pre-layout estimate; routed sign-off OPEN)
 
