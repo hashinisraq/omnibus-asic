@@ -172,7 +172,10 @@ def flop(name):
 
 
 pin_en = flop("u_core.irq_cfg_q[4]") or flop("u_core.g_eng[0].u_eng.pin11_lock")
-irq_out, pol = flop("u_core.irq_out_q"), flop("u_core.irq_cfg_q[5]")
+# IRQ_OUT drives RD_STATUS bit 13 directly, so synthesis may name its flop after that net;
+# a wrong flop cannot pass, because every term is checked against the derived functions
+irq_out = flop("u_core.irq_out_q") or flop("u_core.h_status[13]") or flop("h_status[13]")
+pol = flop("u_core.irq_cfg_q[5]")
 own = [flop("u_core.e_out_own[%d]" % (20 * e + 11)) for e in range(N)]
 oval = [flop("u_core.e_out_val[%d]" % (20 * e + 11)) for e in range(N)]
 alw = [flop("u_core.e_allow[%d]" % (15 * e + 6)) for e in range(N)]
