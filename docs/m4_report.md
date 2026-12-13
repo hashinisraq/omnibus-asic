@@ -231,11 +231,47 @@ The worst path is still engine PC -> decode -> execute -> CRC (no timestamp logi
 slack change is mapping variance. The ppa_plan estimate was +2.3 to 2.9k µm²; the measured
 value is inside it. Routed numbers come from the M4 GDS run (OPEN).
 
+## 5a. GDS runs at the default configuration: no layout (OPEN, blocking)
+
+Both M4 GDS runs were stopped by GitHub's 6-hour job limit inside the first detailed-routing
+step. Neither produced a layout, so there is no routed result and no SIGN-OFF entry from them.
+Evidence: `evidence/m4/gds_timeout_analysis.txt` (extract of the three job logs; full-log
+SHA-256: M3 `f1ac9a77...`, M4 primary `e2c722a4...`, M4 repro `053714dd...`).
+
+| Item | M3 run 49013951548 | M4 run 49095060778 (and 49096548784) |
+|---|---|---|
+| Instances at global placement | 38,591 | 39,099 (+1.3 %) |
+| Utilization at global placement | 46.65 % | 47.23 % |
+| Routability inflation | budget of 30 % used up (+29.30 %) | budget used up (+29.97 %) |
+| Placement HPWL | 1,896,340 µm | 2,141,117 µm (+12.9 %) |
+| Global-route wirelength | 3,249,057 µm | 4,868,078 µm (+49.8 %) |
+| Global-route usage Metal2 / Metal3 / Metal4 | 58.0 / 76.9 / 11.0 % | 79.0 / 92.3 / 33.0 % |
+| Global-route overflow (total) | 0 | 27,185 (Metal3 26,754) |
+| Detailed routing, iteration 0 violations | 22,374 | 74,331 |
+| Detailed routing to 0 violations | iteration 8, 40 min | 776 left after iteration 23 (5 h 39 min); 671 after iteration 24 in the repro run; timeout |
+
+Root cause: routing congestion, not a functional or timing failure. Timing repair found no
+setup violation and the same hold-buffer count as M3. The M3 placement was already at the
+routability limit: the placer spent its whole 30 % inflation budget. The +1.3 % instances
+then pushed global routing past capacity on Metal3. Detours raise the wirelength by 50 %, and
+detailed routing then converges too slowly to finish in 6 hours. The timestamp logic itself
+is small (+32 FF, about 500 cells); the step is a non-linear routability cliff.
+
+Reproducibility: the two runs report identical numbers at every step (placement HPWL,
+global-route wirelength and overflow, and the violation count after each of detailed-routing
+iterations 0 to 23). The flow is deterministic, so an unchanged rerun would time out the same
+way. The planned file-by-file artifact hash comparison cannot be done, because neither run
+produced artifacts.
+
+Decision requested (physical configuration): see the proposal in the review message; no
+configuration is changed on `m4-ts` without approval.
+
 ## 6. Open items
 
 - **WSL:** done, PASS at `193b8f8` (section 3); `verif/mutation/results_m4_wsl.json` has the
   same 11 mutant ids and statuses as the sandbox `results_m4.json`.
-- **M4 GDS run (default configuration):** routed comparison against M3 run 49013951548
+- **M4 GDS:** the default-configuration runs timed out in detailed routing (section 5a); a
+  configuration decision is needed. Then: routed comparison against M3 run 49013951548
   (area, flip-flops, utilization, wire length, setup / hold at 3 corners, slew / cap /
   fanout, DRC, LVS, antenna, power), and an M4 SDF rerun of the full suite.
 - **Frozen §4 latency-bound wording and T_TS_FRAC:** OPEN until recovered or formally
