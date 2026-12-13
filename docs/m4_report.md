@@ -18,6 +18,24 @@ Sandbox verification is complete. Still open:
 M4 returns for final closure review after the WSL and routed evidence is complete. M5 is not
 started.
 
+## 0. Evidence provenance
+
+| Item | Identity | Role |
+|---|---|---|
+| RTL under test | `193b8f8` | the only RTL SHA for M4 evidence (later commits on `m4-ts` change docs only) |
+| GDS run 49095060778 | `193b8f8`, workflow_dispatch, default configuration | **sole primary evidence GDS**; all routed and SIGN-OFF entries come from this run |
+| GDS run 49096548784 | `8d216cc` (docs-only diff from `193b8f8`: isa.md, m4_report.md, verification.md) | **reproducibility evidence only**; not a sign-off candidate and not a replacement |
+| M3 reference | GDS run 49013951548 at `5273005` | approved, immutable comparison baseline |
+
+Reproducibility: the artifact hashes of the two GDS runs (GDS, LEF, netlists, SDF, SPEF,
+reports) are compared file by file. Every difference is listed with its cause. Expected
+non-deterministic metadata (timestamps, run paths, host names) is identified as such; any
+other difference is OPEN until explained. Result: OPEN (runs in progress).
+
+WSL results name the tested SHA (`git log -1` line in each log) and the tool versions (Yosys,
+Z3, Icarus, cocotb, Verilator, Python). Sandbox and WSL results are reconciled item by item in
+section 3.
+
 ## 1. Specification (docs/isa.md §9.6)
 
 Source: the frozen Step 3b decisions, as relayed in `notes/parallel-work-report.md` §3.1 and
