@@ -271,6 +271,18 @@ calibration above). `sta.py` does not time through the kept submodule `pe_or3_ke
 reported unresolved): the pin-11 output path is timed only by the routed STA. Routed
 numbers: docs/m3_report.md.
 
+### Step 3b timestamp (pre-layout, `ba0145f`)
+
+Same flow and liberty, compared with the M3 final RTL (`5273005`):
+
+| Item (typ map) | M3 final | Step 3b | Delta |
+|---|---|---|---|
+| Area | 379,942.43 µm² | 382,164.65 µm² | +2,222.22 µm² (+0.58 %) |
+| Flip-flops | 3,238 | 3,270 | +32 (TS 16, presc 8, TS_DIV 8) |
+| Worst slack slow / typ / fast | +11.909 / +19.519 / +24.271 ns | +11.541 / +19.352 / +24.163 ns | worst path unchanged (engine PC -> CRC) |
+
+Planned: +32 flip-flops, +2.3 to 2.9k µm². Routed numbers: docs/m4_report.md.
+
 ### Step 3a routed (CI run 48817588543, `da51205`, pinned toolchain)
 
 Reference: Step 1 run 48365034930, reproduced byte for byte by run 48802796329
