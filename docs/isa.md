@@ -104,7 +104,7 @@ Shared between engines: **FLAGS[7:0]** (sync between engines, readable by host).
 | 100 | ISR | PINDIRS | CRC (load) | STATUS | PINDIRS |
 | 101 | OSR | PC | PC | ISR | — |
 | 110 | CRC | ISR | ISR | OSR | — |
-| 111 | — | — | OSR | CRC | — |
+| 111 | TS (timestamp, §9.6) | — | OSR | CRC | — |
 
 MOV op: `00` none, `01` invert (`~`), `10` bit-reverse (`::`), `11` reserved.
 STATUS = all ones if TX FIFO empty, else zeros.
@@ -275,8 +275,8 @@ Global registers (WR_GLB / RD_GLB):
 
 | ADDR | Name | Access | Notes |
 |---|---|---|---|
-| 0 | TS | R | timestamp, not implemented yet (reads 0); a write is BAD_CMD |
-| 1 | TS_DIV | R/W | not implemented yet: reads 0, writes ignored |
+| 0 | TS | R | 16-bit timestamp (§9.6), the pre-edge value of the cycle the command executes; a write is BAD_CMD |
+| 1 | TS_DIV | R/W | [7:0] timestamp prescaler (§9.6); a write clears TS and the prescaler; [15:8] read 0, writes ignored (no BAD_CMD) |
 | 2 | FLAGS | R, W1S | read FLAGS; write 1 to set flags |
 | 3 | FLAGS | R, W1C | read FLAGS; write 1 to clear flags |
 | 4 | ERR | R, W1C | sticky error bits, below |
@@ -442,6 +442,55 @@ sub-clock pulse is possible. The gate-level SDF runs of the routed design (fast,
 slow) cover these cases (docs/m3_report.md); no claim is made outside the tested conditions.
 
 ---
+
+### 9.6 Timestamp
+
+One global free-running counter, shared by all engines and the host.
+
+| State | Width | Reset | Notes |
+|---|---|---|---|
+| TS | 16 | 0 | timestamp; wraps 0xFFFF -> 0, no flag |
+| presc | 8 | 0 | internal prescaler, not readable |
+| TS_DIV | 8 | 0 | global register 1 |
+
+Every clock, in this order of priority:
+1. a host `WR_GLB 1` in this cycle: `TS <- 0`, `presc <- 0`, `TS_DIV <- data[7:0]` (the write
+   wins over a tick in the same cycle);
+2. else if `presc == TS_DIV`: `TS <- TS + 1` (mod 2^16), `presc <- 0`;
+3. else `presc <- presc + 1`.
+
+So TS advances once every `TS_DIV + 1` clocks: 33.3 ns to 8.53 µs at 30 MHz; a full wrap takes
+2.18 ms to 559 ms. After a `TS_DIV` write at edge t, TS = 0 and the first increment comes
+`TS_DIV + 1` clocks later. Reset clears all three. Engine restart, release, CTRL, EXEC, STEP
+and every host command other than `WR_GLB 1` leave them on their sequence.
+
+Host access: `RD_GLB 0` returns the pre-edge TS of the cycle in which the command executes;
+`WR_GLB 0` is BAD_CMD; `RD_GLB 1` returns `{8'h0, TS_DIV}`.
+
+Engines: `in ts, n` (IN source 7, `0x40E0` for n = 16) shifts `TS[n-1:0]` into ISR under the
+normal IN rules (IN_SHR, autopush, PUSH_THRESH, CRC snoop with CRC_SNOOP_IN). It is never
+line-coded (only `in pins, 1` is). Every engine reads the same TS.
+- The sample is the pre-edge TS of the cycle in which the `in ts` **completes**. An `in ts`
+  that stalls (autopush with a full RX FIFO) samples on the retry that completes, not on the
+  first attempt.
+- `in ts` through EXEC (engine disabled) samples TS in the EXEC cycle.
+- An `in ts` in the cycle of a `TS_DIV` write reads the old TS (pre-edge).
+
+Capture window (derived from §3 and the 2-flop input synchronizer; no new behaviour). A
+program `wait 1 pin k` followed directly by `in ts, n` (no delay, no stall), at divider
+D = CLKDIV_INT + CLKDIV_FRAC/256 cycles per tick, for an input edge registered at the pin at
+clock edge e:
+- the engine sees the new level from cycle e + 2 (synchronizer);
+- `wait` is satisfied at the first tick at or after that cycle, at most `ceil(D) - 1` cycles
+  later;
+- `in ts` issues on the next tick, `floor(D)` or `ceil(D)` cycles after that.
+
+So the capture cycle c lies in `[e + 2 + floor(D), e + 1 + 2*ceil(D)]`, and the captured value
+is TS(c). Two engines with the same D that were restarted and enabled by one CTRL write have
+the same tick phase and capture the same value. With a stall, the window is a lower bound
+only. The frozen latency-bound text (§4 of the frozen spec) is not in this repository; this
+window is derived from the rules above, and checked by the timestamp tests
+(docs/m4_report.md).
 
 ## 10. Example programs
 
