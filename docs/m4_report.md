@@ -266,7 +266,7 @@ produced artifacts.
 Decision requested (physical configuration): see the proposal in the review message; no
 configuration is changed on `m4-ts` without approval.
 
-## 5b. Approved placement-density experiments (in progress)
+## 5b. Approved placement-density experiments
 
 Section 5a is kept as historical evidence of the original default-density failure (runs
 49095060778 and 49096548784, analysis commit `383b751`).
@@ -278,8 +278,43 @@ configuration value and the source tree are unchanged (`git diff --stat 193b8f8 
 
 | Branch | Commit | PL_TARGET_DENSITY_PCT | GDS run | Result |
 |---|---|---|---|---|
-| `exp-m4-d55` | `7b674ee` | 55 | OPEN | OPEN |
-| `exp-m4-d50` | `8079772` | 50 | OPEN | OPEN |
+| `exp-m4-d55` | `7b674ee` | 55 | 49138494915 | gds, precheck, gl_test PASS; selected candidate (below) |
+| `exp-m4-d50` | `8079772` | 50 | 49138484187 | FAIL: 1 hold violation at nom_fast_1p32V_m40C (sign-off); precheck and gl_test not run |
+
+Results (`evidence/m4/density_experiments_analysis.txt`, extract of the job logs):
+
+| Item | M3 49013951548 (60) | M4 49095060778 (60) | M4 d55 49138494915 | M4 d50 49138484187 |
+|---|---|---|---|---|
+| Utilization at global placement | 46.65 % | 47.23 % | 47.23 % | 47.23 % |
+| Routability inflation | +29.30 % | +29.97 % | +29.97 % | +29.97 % |
+| Placement HPWL | 1,896,340 µm | 2,141,117 µm | 2,128,469 µm | 2,113,998 µm |
+| Global-route wirelength | 3,249,057 µm | 4,868,078 µm | 4,664,016 µm | 4,653,799 µm |
+| Global-route usage Metal3 | 76.92 % | 92.25 % | 89.73 % | 88.21 % |
+| Global-route overflow (total) | 0 | 27,185 | 18,841 | 15,006 |
+| Detailed routing iteration 0 | 22,374 | 74,331 | 51,132 | 46,788 |
+| Detailed routing, first pass to 0 violations | iteration 8, 38 min | not reached (776 after iteration 23) | iteration 21, 1 h 45 min | iteration 12, 53 min |
+| Detailed routing, all passes | 62 min (4 passes) | timeout | 2 h 47 min (3 passes) | 1 h 12 min (3 passes) |
+| gds job | 2 h 35 min | timeout 6 h | 4 h 48 min | failed at 2 h 38 min |
+| Setup violations (3 corners) | 0 | n/a | 0 | 0 |
+| Hold violations (3 corners) | 0 | n/a | 0 | **1 (fast corner)** |
+| Magic DRC, LVS, antenna | PASS | n/a | PASS | PASS |
+| Max slew / max cap checker warnings | slew: slow, typ; cap: all 3 | n/a | slew and cap: all 3 corners | slew and cap: all 3 corners |
+| precheck, gl_test | PASS | n/a | PASS | not run |
+
+**Selection: d55** (`exp-m4-d55`, `7b674ee`, run 49138494915) is the only configuration that
+passes the CI sign-off: gds, precheck and gl_test; 0 setup and 0 hold violations at all three
+corners; Magic DRC, LVS and antenna PASS. d50 routes faster but fails the hold check at the
+fast corner, so it does not qualify. d55 is the selected candidate and becomes the M4 evidence
+configuration once the rest of the selection rule is met (OPEN):
+- exact per-corner slack, slew / cap / fanout counts, area, power, utilization and wire
+  length from its `metrics.json` (the job-log tables are truncated); d55 reports slew
+  warnings at all 3 corners where M3 had 2, to be quantified;
+- the SDF full suite at fast, typical and slow on its routed netlist and SDFs;
+- the pin-11 consensus check on its netlist.
+
+Routability note: d55 still has global-route overflow (18,841, against 0 in M3), and its
+detailed routing needs 2 h 47 min of the 6 h limit. That headroom matters for M5.
+
 
 Selection rule: completing detailed routing is not enough. A configuration qualifies only if
 it passes every applicable physical sign-off check: DRC, LVS, antenna, setup and hold at all
