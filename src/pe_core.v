@@ -12,7 +12,7 @@
  *   Writes (WR_IMEM=1, WR_CFG=2, WR_TXF=3, CTRL=6, EXEC=7, STEP=8, WR_GLB=10) act at the
  *   edge. Commands 12..15 are invalid (BAD_CMD).
  * Global registers (WR_GLB / RD_GLB, h_addr[3:0]; docs/isa.md section 9):
- *   0 TS (not yet, reads 0, read-only)   1 TS_DIV (not yet)   2 FLAGS / W1S   3 FLAGS / W1C
+ *   0 TS (read-only)   1 TS_DIV (write clears TS, spec 9.6)   2 FLAGS / W1S   3 FLAGS / W1C
  *   4 ERR (W1C)   5 PIN_CONFLICT (W1C)   6 IRQ (W1C)   7 IRQ_CFG   8 TX_LEVEL   9 RX_LEVEL
  *   10..15 reserved (BAD_CMD).
  * ERR: [2:0] TXF_OVF  [3] SPI_ABORT  [6:4] RXF_UDF  [7] BAD_CMD  [10:8] PUSH_DROP
@@ -57,13 +57,14 @@ module pe_core #(
     output wire [7:0]    flags,
     output wire [15:0]   err,         // stored ERR bits (bit 11 is computed, reads via RD_GLB)
     output wire [14:0]   pin_conflict,
-    output wire [N+6:0]  irq_state    // {IRQ_OUT, IRQ_CFG[5:0], irq[N-1:0]}
+    output wire [N+6:0]  irq_state,   // {IRQ_OUT, IRQ_CFG[5:0], irq[N-1:0]}
+    output wire [31:0]   ts_state     // {TS_DIV, presc, TS} (spec 9.6), for lockstep
 );
 
   localparam WR_IMEM = 4'd1, WR_CFG = 4'd2, WR_TXF = 4'd3, RD_RXF = 4'd4,
              RD_STATUS = 4'd5, CTRL = 4'd6, EXEC = 4'd7, STEP = 4'd8, RD_DBG = 4'd9,
              WR_GLB = 4'd10, RD_GLB = 4'd11;
-  localparam G_TS = 4'd0, G_FLAGS_SET = 4'd2, G_FLAGS_CLR = 4'd3, G_ERR = 4'd4,
+  localparam G_TS = 4'd0, G_TS_DIV = 4'd1, G_FLAGS_SET = 4'd2, G_FLAGS_CLR = 4'd3, G_ERR = 4'd4,
              G_PIN_CONFLICT = 4'd5, G_IRQ = 4'd6, G_IRQ_CFG = 4'd7, G_TX_LEVEL = 4'd8,
              G_RX_LEVEL = 4'd9;
   localparam NE = (N < 3) ? N : 3;      // engines that report in ERR
@@ -116,6 +117,7 @@ module pe_core #(
         .exec_instr (h_data),
         .step       (sel && h_cmd == STEP),
         .pins_in    (sync2),
+        .ts         (ts_q),
         .flags_in   (flags_q),
         .out_val    (e_out_val[20*g +: 20]),
         .out_own    (e_out_own[20*g +: 20]),
@@ -209,6 +211,25 @@ module pe_core #(
   wire       conf_w1c  = glb_wr && g_addr == G_PIN_CONFLICT;
   wire       irq_w1c   = glb_wr && g_addr == G_IRQ;
   wire       cfg_wr    = glb_wr && g_addr == G_IRQ_CFG;
+  wire       div_wr    = glb_wr && g_addr == G_TS_DIV;
+
+  // ---------------- timestamp (spec 9.6): TS advances every TS_DIV + 1 clocks ----------
+  // A TS_DIV write clears TS and the prescaler and wins over a tick in the same cycle.
+  // Engines (IN source 7) and RD_GLB 0 read the pre-edge TS.
+  reg [15:0] ts_q;
+  reg [7:0]  presc_q, ts_div_q;
+  always @(posedge clk) begin
+    if (!rst_n) begin
+      ts_q <= 16'h0; presc_q <= 8'h0; ts_div_q <= 8'h0;
+    end else if (div_wr) begin
+      ts_q <= 16'h0; presc_q <= 8'h0; ts_div_q <= h_data[7:0];
+    end else if (presc_q == ts_div_q) begin
+      ts_q <= ts_q + 16'h1; presc_q <= 8'h0;
+    end else begin
+      presc_q <= presc_q + 8'h1;
+    end
+  end
+  assign ts_state = {ts_div_q, presc_q, ts_q};
 
   // ---------------- flags: host write first, then engines in index order (higher wins) ----
   reg [7:0] flags_d;
@@ -371,10 +392,12 @@ module pe_core #(
             G_PIN_CONFLICT: h_rdata = {1'b0, conf_q};
             G_IRQ:      h_rdata = {13'h0, irq_lo};
             G_IRQ_CFG:  h_rdata = {10'h0, irq_cfg_q};
+            G_TS:       h_rdata = ts_q;
+            G_TS_DIV:   h_rdata = {8'h0, ts_div_q};
             G_TX_LEVEL: h_rdata = tx_level;
             G_RX_LEVEL: h_rdata = rx_level;
-            default:    h_rdata = 16'h0;            // TS, TS_DIV (not yet),
-          endcase                                   // 10..15 reserved
+            default:    h_rdata = 16'h0;            // 10..15 reserved
+          endcase
         default: ;
       endcase
     end

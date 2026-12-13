@@ -43,6 +43,7 @@ module pe_engine (
     input  wire         step,
     // ---- chip side ----
     input  wire [19:0]  pins_in,     // synchronized pin values
+    input  wire [15:0]  ts,          // global timestamp (pre-edge), IN source 7 (spec 9.6)
     input  wire [7:0]   flags_in,    // FLAGS (pre-edge)
     output reg  [19:0]  out_val,
     output reg  [19:0]  out_own,
@@ -404,7 +405,8 @@ module pe_engine (
               3'd4: v = isr;
               3'd5: v = osr;
               3'd6: v = crc_val;
-              default: v = 16'h0;
+              3'd7: v = ts;
+              default: v = 16'h0;               // 3: NULL
             endcase
             if (lc_act) begin
               v = {15'b0, lc_b};
