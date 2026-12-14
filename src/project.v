@@ -47,7 +47,7 @@ module tt_um_hashinisraq_protoemu (
   );
 
   /* verilator lint_off PINCONNECTEMPTY */
-  pe_core #(.N(3)) u_core (
+  pe_core #(.N(2)) u_core (  // EXPERIMENT R3 (docs/m5_headroom.md): N = 2, scaling bound only
     .clk       (clk),
     .rst_n     (rst_n),
     .pin_in_lo (ui_in[7:3]),
