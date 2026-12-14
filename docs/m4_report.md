@@ -327,6 +327,22 @@ Outstanding for d55 (OPEN):
 5. The M3 matched-density reference (run 49199213672, `exp-m3-d55` `65df285`), comparative
    only.
 
+### 5b.1 Reproducibility run and M3 matched-density reference (job logs)
+
+- **d55 reproducibility, run 49199227948** (`7b674ee`): gds, precheck and gl_test PASS. The
+  62 key log lines (placement HPWL, global-route wire length and per-layer congestion, the
+  violation count after every detailed-routing iteration, the sign-off checker results) are
+  identical to the primary run 49138494915; the only differences are the wall-clock times
+  printed on 8 checker lines (`evidence/m4/repro_d55_keyline_diff.txt`). The file-by-file
+  artifact hash comparison stays OPEN until the artifacts are downloaded.
+- **M3 matched-density reference, run 49199213672** (`65df285`, comparative only): gds,
+  precheck and gl_test PASS; utilization 46.65 %, HPWL 1,879,620 µm, global-route wire
+  length 3,352,456 µm, Metal2 / 3 / 4 at 59.57 / 76.54 / 13.30 %, **0 overflow**; detailed
+  routing 0th iteration 24,424, done in 61 min; no setup or hold violations; DRC and LVS
+  clean; slew and cap warnings as in M3.
+- Conclusion: at the same density 55, M3 has 0 overflow and Metal3 at 76.5 %, M4 has 18,841
+  and 89.7 %. The congestion comes from the M4 logic change, not from the configuration.
+
 ### 5c. Routing-headroom risk for M5
 
 The numbers are from the job logs (global-route congestion report and detailed-routing

@@ -1,0 +1,18 @@
+55,62c55,62
+< [21:52:01] INFO     Check for Magic DRC errors clear.
+< [21:53:17] INFO     Check for LVS errors clear.
+< [21:53:17] VERBOSE  No setup violations found
+< [21:53:17] VERBOSE  No hold violations found
+< [21:53:17] WARNING  Max Slew violations found in the following
+< [21:53:17] VERBOSE  No max slew violations found
+< [21:53:17] WARNING  Max Cap violations found in the following
+< [21:53:17] VERBOSE  No max cap violations found
+---
+> [06:16:18] INFO     Check for Magic DRC errors clear.
+> [06:17:41] INFO     Check for LVS errors clear.
+> [06:17:41] VERBOSE  No setup violations found
+> [06:17:41] VERBOSE  No hold violations found
+> [06:17:41] WARNING  Max Slew violations found in the following
+> [06:17:41] VERBOSE  No max slew violations found
+> [06:17:41] WARNING  Max Cap violations found in the following
+> [06:17:41] VERBOSE  No max cap violations found
