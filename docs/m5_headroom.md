@@ -74,9 +74,78 @@ R1 is the candidate; R2 and R3 bound the trade space. Adoption of any of them wo
 separate RTL decision with full verification (model, lockstep, formal, mutation, gate-level
 SDF; a latch memory needs its write timing proven in addition), not part of this experiment.
 
-More tiles stays the contingency. Its cost and configuration implications (tile count in
-`info.yaml`, shuttle pricing, die aspect and therefore horizontal-track count) are to be
-documented from the current Tiny Tapeout rules before it is considered.
+## 4. More tiles: not available (measured)
 
-Decision requested: approve runs R0 to R3 as isolated measurements (experiment branches with
-a place + global-route workflow; RTL variants for R1 to R3 on scratch branches only).
+The tile sizes the flow accepts for sg13cmos5l are defined in tt-support-tools
+(`tech/ihp-sg13cmos5l/tile_sizes.yaml`). At the pinned commit `86656d9`, on the cmos5l branch
+(`d66cf17`, 2026-09-21) and on `main` (`a329b99`, 2026-12-10) the list is the same and
+**8x4 (1,724.16 x 710.64 µm) is the largest size**; the project already uses it
+(`info.yaml`: `tiles: "8x4"`). No larger digital tile size exists for this PDK in the Tiny
+Tapeout flow, so "more tiles" is not a contingency; cost and aspect ratio do not arise.
+Logic reduction is the only lever that adds routing headroom at fixed die size.
+
+## 5. Experiments R0 to R3 (approved; place + global route only)
+
+Branches (each from `exp-m4-d55` `7b674ee`; only the listed files differ):
+
+| Run | Branch | Commit | Files changed vs `7b674ee` |
+|---|---|---|---|
+| R0 | `grt-r0` | `49eea5f` | `.github/workflows/grt_exp.yaml` (the measurement workflow) |
+| R1 | `grt-r1` | `47f019b` | workflow + `src/pe_engine.v` (latch instruction memory) |
+| R2 | `grt-r2` | `015a3ee` | workflow + `src/pe_engine.v` (24 words) |
+| R3 | `grt-r3` | `89fd199` | workflow + `src/project.v` (N = 2) |
+
+Workflow: the pinned flow of the gds workflow (tt-support-tools `86656d9` user config,
+LibreLane 3.1.0rc1 dockerized, `--pdk ihp-sg13cmos5l`, the same `src/config.json` with
+density 55), with `--to OpenROAD.STAMidPNR-3`: synthesis through placement, CTS, resizer,
+global routing (the one `GRT-0096` congestion report of the full flow), post-global-route
+repair and timing. It stops before detailed routing. It logs the source SHA, file hashes,
+LibreLane version, Docker image digest, PDK SOURCES and resolved configuration, and uploads
+the run directory even on failure. The test workflow also runs on these pushes; R2 and R3
+are expected to fail tests that need words 24 to 31 or a third engine.
+
+### 5.1 Synthesis (pre-layout, sandbox)
+
+Yosys 0.71, flat, IHP sg13cmos5l typical liberty (`34163f3e...`), `abc -D 33333`; the same
+flow for all four. LibreLane's per-flop tie cells are not in these counts. Evidence:
+`docs/evidence/m5/synth_variants/grt-r*.stat`.
+
+| Run | Cells | Flip-flops | Latches | Area (µm²) | Area vs R0 | Cells vs R0 |
+|---|---|---|---|---|---|---|
+| R0 | 24,089 | 3,270 | 0 | 369,713 | | |
+| R1 | 21,650 | 1,743 | 1,536 (`dlhq_1`) | 311,180 | -15.8 % | -10.1 % |
+| R2 | 22,984 | 2,886 | 0 | 339,578 | -8.2 % | -4.6 % |
+| R3 | 16,509 | 2,260 | 0 | 252,516 | -31.7 % | -31.5 % |
+
+- R0's 3,270 flip-flops equal the routed d55 count.
+- R1 inferred the intended structure: one latch process per word (`g_imem[0..31].q`), 512
+  `dlhq_1` per engine, x 3 = 1,536. Per engine: 1,042 to 547 flip-flops (-512 memory bits,
+  +22 registered write path; 5 more registers merged by synthesis, to be identified before
+  any adoption).
+- R2: -384 flip-flops (3 x 8 words x 16 bits).
+- In the routed flow each of the 1,536 R1 memory bits also loses its tie cell (latches have
+  no reset pin), so R1's instance reduction in LibreLane should exceed the synthesis -10.1 %.
+
+### 5.2 Global routing: OPEN (runs pending)
+
+### 5.3 Capability and verification implications (for any later decision)
+
+- **R1**: same 32-word architecture, ISA, assembler and host interface. To prove before
+  adoption: write timing (data / address / enable registered; latch open only while clk is
+  low in the cycle after the write; the half-cycle path through the latch into the
+  instruction decode must meet setup at all corners), glitch-free enable (decode AND !clk;
+  a clock-gating cell or equivalent proof), read visibility (a word written in cycle t is
+  read at the edge ending cycle t+1, as in the flip-flop version), behaviour while the engine
+  runs (writes to the executing program), power-up contents (unknown, as today: the
+  instruction memory is not reset), and the formal compatibility proof (latches in the
+  model). Independent latch-timing check: gate-level SDF simulation at three corners with
+  writes at every phase relation, plus STA of the latch enable and data paths.
+- **R2**: addresses 24 to 31 removed; writes ignored and pc 24 to 31 reading `jmp 0` in the
+  experiment. Programs longer than 24 words would no longer fit: `cec_tx.asm` (28 words) and
+  any others, to be listed; the ISA (5-bit jump targets, `WRAP`), the assembler limit, the
+  host `RD`/`WR_IMEM` range and the documented 32-word architecture would all change.
+- **R3**: one engine fewer: two concurrent protocols instead of three; every three-engine
+  example and test (for example `example_03_three_protocols`) and the 3-engine capture
+  scenarios would no longer apply. Scaling bound only.
+
+Approved at review: R0 to R3 as isolated measurements; no adoption without a separate decision.
