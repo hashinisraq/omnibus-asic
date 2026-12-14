@@ -312,8 +312,57 @@ configuration once the rest of the selection rule is met (OPEN):
 - the SDF full suite at fast, typical and slow on its routed netlist and SDFs;
 - the pin-11 consensus check on its netlist.
 
-Routability note: d55 still has global-route overflow (18,841, against 0 in M3), and its
-detailed routing needs 2 h 47 min of the 6 h limit. That headroom matters for M5.
+Review decision: d55 is accepted as the selected M4 physical candidate; d50 is rejected
+(hold violation). M4 is not SIGN-OFF until the metrics, SDF, consensus and reproducibility
+evidence below is complete and reviewed.
+
+Outstanding for d55 (OPEN):
+1. Exact per-corner setup and hold slack, slew / cap / fanout counts, area, power,
+   utilization and wire length from `metrics.json`, compared against M3. The rise in
+   slew / cap warnings (all 3 corners, against slew at 2 and cap at 3 corners in M3) is to
+   be explained by severity and distribution; a warning count alone is not a violation.
+2. The SDF full suite at fast, typical and slow on the d55 routed netlist and SDFs.
+3. The routed pin-11 consensus check on the d55 netlist, with the negative control.
+4. The reproducibility build (run 49199227948, `7b674ee`), compared file by file.
+5. The M3 matched-density reference (run 49199213672, `exp-m3-d55` `65df285`), comparative
+   only.
+
+### 5c. Routing-headroom risk for M5
+
+The numbers are from the job logs (global-route congestion report and detailed-routing
+progress).
+
+| Item | M3 (60) | M4 d55 (selected) | Limit / note |
+|---|---|---|---|
+| Metal2 usage | 57.97 % | 78.18 % | |
+| Metal3 usage | 76.92 % | **89.73 %** | the binding layer |
+| Metal4 usage | 10.95 % | 29.73 % | far from full |
+| Global-route overflow edges | 0 | **18,841** (Metal3 18,583, Metal4 196, Metal2 62) | detailed routing has to repair these |
+| Detailed routing, all passes | 62 min | 2 h 47 min | |
+| gds job | 2 h 35 min | 4 h 48 min | **80 % of the 6 h GitHub limit** |
+| Slew / cap checker warnings | slew 2, cap 3 corners | slew and cap at all 3 corners | quantified once metrics.json is in |
+
+What the data shows:
+- **Sensitivity:** M4 added about 1.3 % instances (the timestamp, +32 FF) to M3 and moved
+  Metal3 from 76.9 % to 92.3 % and overflow from 0 to 27,185 at the same configuration.
+  The design is past the point where routing cost grows in proportion to logic.
+- **The density lever is spent:** 55 recovered about 2.5 points of Metal3 and 31 % of the
+  overflow; 50 routes faster but fails hold at the fast corner; the placer's 30 %
+  routability-inflation budget is used up in every run.
+- **The load is on Metal3:** Metal4 stays at about 30 %; the shortage is on one layer,
+  not on all routing resources.
+- **Runtime:** at 4 h 48 min, d55 leaves about 1 h 12 min of the 6 h limit. Based on the
+  M3 to M4 step, an M5 increase of a similar size (about 1 % of instances) would likely
+  bring d55 back to the density-60 condition: Metal3 above 92 %, overflow above 27,000,
+  detailed routing past the limit.
+
+Assessment: **high risk.** M5 cannot add even a small amount of logic at 8x4 with the
+current configuration and still be expected to route inside the GitHub limit. Options, each
+needing a separate decision before M5: (a) reduce logic elsewhere to fund M5 additions,
+(b) more tiles, (c) flow settings that shift load from Metal3 to Metal4 (global-route layer
+adjustments), measured first on a quick local placement plus global-route loop. The M3
+matched-density reference (5) gives a second data point for how much of the change comes
+from the configuration rather than the logic.
 
 
 Selection rule: completing detailed routing is not enough. A configuration qualifies only if
