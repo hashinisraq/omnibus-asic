@@ -1,0 +1,213 @@
+
+11. Printing statistics.
+
+=== pe_engine ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+     6353        - wires
+     7514        - wire bits
+      110        - public wires
+     1265        - public wire bits
+       37        - ports
+      379        - port bits
+     7325  1.2E+05 cells
+       80 1.02E+03   sg13cmos5l_a21o_1
+      735  6667.92   sg13cmos5l_a21oi_1
+      172  2.5E+03   sg13cmos5l_a221oi_1
+      256 2.78E+03   sg13cmos5l_a22oi_1
+      117 1.06E+03   sg13cmos5l_and2_1
+       14  177.811   sg13cmos5l_and3_1
+       18  261.274   sg13cmos5l_and4_1
+     1042  5.1E+04   sg13cmos5l_dfrbpq_1
+      286 1.56E+03   sg13cmos5l_inv_1
+      792 1.44E+04   sg13cmos5l_mux2_1
+      170 6.48E+03   sg13cmos5l_mux4_1
+      800  5806.08   sg13cmos5l_nand2_1
+      161 1.46E+03   sg13cmos5l_nand2b_1
+      117 1.06E+03   sg13cmos5l_nand3_1
+       14  177.811   sg13cmos5l_nand3b_1
+       25   272.16   sg13cmos5l_nand4_1
+      856 6.21E+03   sg13cmos5l_nor2_1
+      179 1.62E+03   sg13cmos5l_nor2b_1
+      143  1.3E+03   sg13cmos5l_nor3_1
+       32  348.365   sg13cmos5l_nor4_1
+      821 7.45E+03   sg13cmos5l_o21ai_1
+       81  734.832   sg13cmos5l_or2_1
+        7   88.906   sg13cmos5l_or3_1
+        2    29.03   sg13cmos5l_or4_1
+      273  3962.65   sg13cmos5l_xnor2_1
+      132 1.92E+03   sg13cmos5l_xor2_1
+
+   Chip area for module '\pe_engine': 120348.547200
+     of which used for sequential elements: 51046.329600 (42.42%)
+
+=== pe_or3_keep ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+        4        - wires
+        4        - wire bits
+        4        - public wires
+        4        - public wire bits
+        4        - ports
+        4        - port bits
+        1   12.701 cells
+        1   12.701   sg13cmos5l_or3_1
+
+   Chip area for module '\pe_or3_keep': 12.700800
+     of which used for sequential elements: 0.000000 (0.00%)
+
+=== $paramod\pe_core\N=s32'00000000000000000000000000000011 ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+     1273        - wires
+     2256        - wire bits
+       46        - public wires
+     1029        - public wire bits
+       21        - ports
+      569        - port bits
+     1397  17561.2 cells
+        3   38.102   sg13cmos5l_a21o_1
+      204 1.85E+03   sg13cmos5l_a21oi_1
+       22  319.334   sg13cmos5l_a221oi_1
+      202 2.19E+03   sg13cmos5l_a22oi_1
+       86  780.192   sg13cmos5l_and2_1
+        5   63.504   sg13cmos5l_and3_1
+        2    29.03   sg13cmos5l_and4_1
+      122 5.98E+03   sg13cmos5l_dfrbpq_1
+       45  244.944   sg13cmos5l_inv_1
+       18  326.592   sg13cmos5l_mux2_1
+      245 1.78E+03   sg13cmos5l_nand2_1
+       18  163.296   sg13cmos5l_nand2b_1
+       53  480.816   sg13cmos5l_nand3_1
+        3   38.102   sg13cmos5l_nand3b_1
+       29  315.706   sg13cmos5l_nand4_1
+      140 1.02E+03   sg13cmos5l_nor2_1
+       12  108.864   sg13cmos5l_nor2b_1
+       34  308.448   sg13cmos5l_nor3_1
+       26  283.046   sg13cmos5l_nor4_1
+      102  925.344   sg13cmos5l_o21ai_1
+       10    90.72   sg13cmos5l_or2_1
+        2    29.03   sg13cmos5l_or4_1
+        7  101.606   sg13cmos5l_xnor2_1
+        7  101.606   sg13cmos5l_xor2_1
+        4        - submodules
+        3        -   pe_engine
+        1        -   pe_or3_keep
+
+   Chip area for module '$paramod\pe_core\N=s32'00000000000000000000000000000011': 17561.199600
+     of which used for sequential elements: 5976.633600 (34.03%)
+
+=== pe_host_spi ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+      458        - wires
+      601        - wire bits
+       21        - public wires
+      164        - public wire bits
+       14        - ports
+       72        - port bits
+      564 9.75E+03 cells
+      113 1.03E+03   sg13cmos5l_a21oi_1
+        7   63.504   sg13cmos5l_and2_1
+      127 6.22E+03   sg13cmos5l_dfrbpq_1
+       95  517.104   sg13cmos5l_inv_1
+        1   18.144   sg13cmos5l_mux2_1
+       53  384.653   sg13cmos5l_nand2_1
+       21  190.512   sg13cmos5l_nand2b_1
+        1    9.072   sg13cmos5l_nand3_1
+        1   10.886   sg13cmos5l_nand4_1
+        8   58.061   sg13cmos5l_nor2_1
+        2   18.144   sg13cmos5l_nor2b_1
+        5    45.36   sg13cmos5l_nor3_1
+        2   21.773   sg13cmos5l_nor4_1
+      125     1134   sg13cmos5l_o21ai_1
+        1    9.072   sg13cmos5l_or2_1
+        1   12.701   sg13cmos5l_or3_1
+        1   14.515   sg13cmos5l_xor2_1
+
+   Chip area for module '\pe_host_spi': 9754.214400
+     of which used for sequential elements: 6221.577600 (63.78%)
+
+=== tt_um_hashinisraq_protoemu ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+       17        - wires
+      110        - wire bits
+       17        - public wires
+      110        - public wire bits
+        8        - ports
+       43        - port bits
+        2        - submodules
+        1        -   $paramod\pe_core\N=s32'00000000000000000000000000000011
+        1        -   pe_host_spi
+
+   Chip area for module '\tt_um_hashinisraq_protoemu': 0.000000
+     of which used for sequential elements: 0.000000 (-nan%)
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        |        +-Area including submodules.
+        |        | 
+    23937 3.88E+05 tt_um_hashinisraq_protoemu
+     1397  17561.2 $paramod\pe_core\N=s32'00000000000000000000000000000011
+     7325  1.2E+05   pe_engine
+        1   12.701   pe_or3_keep
+      564 9.75E+03 pe_host_spi
+
+        +----------Count including submodules.
+        |        +-Area including submodules.
+        |        | 
+    20811        - wires
+    25513        - wire bits
+      418        - public wires
+     5102        - public wire bits
+      158        - ports
+     1825        - port bits
+        -        - memories
+        -        - memory bits
+        -        - processes
+    23937 3.88E+05 cells
+      243 3.09E+03   sg13cmos5l_a21o_1
+     2522 2.29E+04   sg13cmos5l_a21oi_1
+      538 7.81E+03   sg13cmos5l_a221oi_1
+      970 1.05E+04   sg13cmos5l_a22oi_1
+      444 4.03E+03   sg13cmos5l_and2_1
+       47  596.938   sg13cmos5l_and3_1
+       56  812.851   sg13cmos5l_and4_1
+     3375 1.65E+05   sg13cmos5l_dfrbpq_1
+      998 5.43E+03   sg13cmos5l_inv_1
+     2395 4.35E+04   sg13cmos5l_mux2_1
+      510 1.94E+04   sg13cmos5l_mux4_1
+     2698 1.96E+04   sg13cmos5l_nand2_1
+      522 4.74E+03   sg13cmos5l_nand2b_1
+      405  3674.16   sg13cmos5l_nand3_1
+       45  571.536   sg13cmos5l_nand3b_1
+      105 1.14E+03   sg13cmos5l_nand4_1
+     2716 1.97E+04   sg13cmos5l_nor2_1
+      551    5E+03   sg13cmos5l_nor2b_1
+      468 4.25E+03   sg13cmos5l_nor3_1
+      124 1.35E+03   sg13cmos5l_nor4_1
+     2690 2.44E+04   sg13cmos5l_o21ai_1
+      254  2.3E+03   sg13cmos5l_or2_1
+       23  292.118   sg13cmos5l_or3_1
+        8  116.122   sg13cmos5l_or4_1
+      826  1.2E+04   sg13cmos5l_xnor2_1
+      404 5.86E+03   sg13cmos5l_xor2_1
+        2 3.88E+05 submodules
+        1 3.79E+05   $paramod\pe_core\N=s32'00000000000000000000000000000011
+        1 9.75E+03   pe_host_spi
+
+   Chip area for top module '\tt_um_hashinisraq_protoemu': 388373.756400
+     of which used for sequential elements: 165337.200000 (42.57%)
+

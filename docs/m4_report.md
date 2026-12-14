@@ -356,11 +356,16 @@ What the data shows:
   bring d55 back to the density-60 condition: Metal3 above 92 %, overflow above 27,000,
   detailed routing past the limit.
 
+Follow-up measurement (`docs/m5_headroom.md`): in the IHP sg13cmos5l tech LEF at the pinned
+PDK, Metal3 is the **only horizontal signal-routing layer** (Metal2 and Metal4 are vertical;
+routing range Metal2 to Metal4). The overflow is horizontal (max H 16, max V 1), so
+global-route layer adjustment cannot move it onto Metal4: that option is not feasible.
+
 Assessment: **high risk.** M5 cannot add even a small amount of logic at 8x4 with the
 current configuration and still be expected to route inside the GitHub limit. Options, each
 needing a separate decision before M5: (a) reduce logic elsewhere to fund M5 additions,
-(b) more tiles, (c) flow settings that shift load from Metal3 to Metal4 (global-route layer
-adjustments), measured first on a quick local placement plus global-route loop. The M3
+(b) more tiles, (c) flow settings that shift load from Metal3 to Metal4 (shown infeasible in
+`docs/m5_headroom.md`: Metal4 is vertical). The M3
 matched-density reference (5) gives a second data point for how much of the change comes
 from the configuration rather than the logic.
 
