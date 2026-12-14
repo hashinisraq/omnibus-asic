@@ -1,0 +1,30 @@
+acc [24:8] | $sdffe | 17 | line 643
+acc [7:0] | $sdffe | 8 | line 643
+allow_q | $sdffe | 15 | line 163
+crc | $sdff | 16 | line 643
+crc_on | $sdffe | 1 | line 643
+delay | $sdff | 5 | line 643
+isr | $sdffe | 16 | line 643
+isr_cnt | $sdffe | 5 | line 643
+lc_h1 | $sdffe | 1 | line 643
+lc_half | $sdffe | 1 | line 643
+lc_last | $sdffe | 1 | line 643
+lc_lvl | $sdffe | 1 | line 643
+lc_run | $sdffe | 4 | line 643
+lc_stuff | $sdffe | 1 | line 643
+oe_own | $sdffe | 20 | line 635
+oe_val | $sdffe | 20 | line 635
+osr | $sdffe | 16 | line 643
+osr_cnt | $sdffe | 5 | line 643
+out_own | $sdffe | 20 | line 635
+out_val | $sdffe | 20 | line 635
+pc | $sdffe | 5 | line 643
+pend_nb | $sdff | 5 | line 643
+pend_strm | $sdff | 16 | line 643
+pend_v | $sdff | 1 | line 643
+rx_cnt | $sdff | 3 | line 643
+rx_rd | $sdffe | 2 | line 643
+tx_cnt | $sdff | 3 | line 643
+tx_rd | $sdffe | 2 | line 643
+x | $sdffe | 16 | line 643
+y | $sdffe | 16 | line 643

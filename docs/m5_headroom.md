@@ -119,9 +119,26 @@ flow for all four. LibreLane's per-flop tie cells are not in these counts. Evide
 
 - R0's 3,270 flip-flops equal the routed d55 count.
 - R1 inferred the intended structure: one latch process per word (`g_imem[0..31].q`), 512
-  `dlhq_1` per engine, x 3 = 1,536. Per engine: 1,042 to 547 flip-flops (-512 memory bits,
-  +22 registered write path; 5 more registers merged by synthesis, to be identified before
-  any adoption).
+  `dlhq_1` per engine, x 3 = 1,536.
+- Flip-flop reconciliation (evidence `docs/evidence/m5/r1_reconcile/`, Q-net names of every
+  mapped cell and the RTL-level register list of both versions):
+  - RTL level (before mapping): R1 has exactly R0's 262 named register bits plus
+    `imem_wa_q` 5, `imem_wd_q` 16, `imem_we_q` 1. Nothing is merged there.
+  - Mapped engine: 1,042 = 512 `imem` + 5 + 2 + 2 anonymous + 521 named. The 5 anonymous bits
+    in R0 are the instruction memory's read-address register: Yosys infers `imem` as a
+    synchronous-read memory and absorbs the next-pc register into its read port
+    (`RD_CLK_ENABLE 1`, read address driven by the next-pc mux; `grt-r0_memories.txt`).
+    Mapped to flip-flops, that becomes a 5-bit duplicate of `pc`. In R1 the latch rows are
+    read through a plain mux on `pc`, so the duplicate does not exist. The other anonymous
+    2 + 2 bits are the TX and RX FIFO read-address registers, present in both.
+  - So per engine R1 = 1,042 - 512 - 5 + 22 = 547 (measured 547).
+  - Top level: 3 x 547 + 144 (core and host) = 1,785 expected; measured 1,743. The 42 bits
+    are `imem_wa_q` and `imem_wd_q` (21 bits): the three engines receive the same host write
+    bus, so the flattened design keeps one copy (2 x 21 merged). `imem_we_q` stays per
+    engine.
+- Tie cells: LibreLane ties RESET_B of every flip-flop whose reset is not used (R0: 3,270
+  `tiehi` = 3,270 flip-flops, all reset logic is synchronous). `dlhq_1` has no reset pin, so
+  R1 should need 1,743 ties, 1,527 fewer than R0; confirmed or corrected by the R1 run.
 - R2: -384 flip-flops (3 x 8 words x 16 bits).
 - In the routed flow each of the 1,536 R1 memory bits also loses its tie cell (latches have
   no reset pin), so R1's instance reduction in LibreLane should exceed the synthesis -10.1 %.
