@@ -212,9 +212,11 @@ module pe_engine (
   // ------------------------------------------------------------------
   // instruction memory (no reset: always loaded by host before use)
   // ------------------------------------------------------------------
-  reg [15:0] imem [0:31];
+  // EXPERIMENT R2 (docs/m5_headroom.md, feasibility only, not adopted): 24 words. Writes to
+  // addresses 24..31 are ignored; pc 24..31 reads 0x0000 (jmp 0).
+  reg [15:0] imem [0:23];
   always @(posedge clk)
-    if (imem_we) imem[imem_addr] <= imem_wdata;
+    if (imem_we && imem_addr < 5'd24) imem[imem_addr] <= imem_wdata;
 
   // ------------------------------------------------------------------
   // FIFOs (4 x 16)
@@ -259,7 +261,7 @@ module pe_engine (
 
   wire issue     = exec_valid || step || (tick_now && delay == 5'd0);
   wire dec_delay = tick_now && delay != 5'd0 && !exec_valid && !step;
-  wire [15:0] instr = exec_valid ? exec_instr : imem[pc];
+  wire [15:0] instr = exec_valid ? exec_instr : (pc < 5'd24 ? imem[pc] : 16'h0000);
   wire [4:0]  jmp_idx  = mod20({1'b0, jmp_pin});
   wire [4:0]  wpin_idx = mod20({1'b0, in_base} + {1'b0, instr[4:0]});
   wire [4:0]  wgpio_idx = mod20({1'b0, instr[4:0]});
