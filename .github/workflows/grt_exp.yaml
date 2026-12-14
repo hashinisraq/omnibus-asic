@@ -1,0 +1,77 @@
+name: grt_exp
+
+# M5 routing-headroom feasibility (docs/m5_headroom.md): the pinned Tiny Tapeout flow of the gds
+# workflow (tt-gds-action 715292c: LibreLane 3.1.0rc1 dockerized, IHP sg13cmos5l; tt-support-tools
+# 86656d9), stopped after global routing and post-global-route timing (--to OpenROAD.STAMidPNR-3).
+# Measurement only: no detailed routing, no layout, no sign-off. Runs on pushes to grt-* branches.
+on:
+  push:
+    branches: ['grt-*']
+  workflow_dispatch:
+
+jobs:
+  place_grt:
+    runs-on: ubuntu-26.04
+    env:
+      PDK: ihp-sg13cmos5l
+      PDK_ROOT: /home/runner/pdk
+      LIBRELANE_VERSION: 3.1.0rc1
+      TT_ARGS: --pdk ihp-sg13cmos5l
+    steps:
+      - name: checkout repo
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Checkout tt-support-tools (pinned)
+        uses: actions/checkout@v7
+        with:
+          repository: TinyTapeout/tt-support-tools
+          ref: 86656d938f82c9a21c704294be885e0d21d8b136
+          path: tt
+
+      - name: Setup python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install tt-support-tools dependencies
+        run: pip install -r tt/requirements.txt
+
+      - name: Fetch verilog and build config
+        run: ./tt/tt_tool.py --create-user-config $TT_ARGS
+
+      - name: Install LibreLane
+        run: pip install librelane==$LIBRELANE_VERSION
+
+      - name: Place and global route (stop before detailed routing)
+        run: |
+          set -o pipefail
+          git log -1 --format='EXP_SOURCE %H %s'
+          sha256sum src/*.v src/config.json src/config_merged.json info.yaml | sed 's/^/EXP_HASH /'
+          python -m librelane --version | sed 's/^/EXP_LIBRELANE /'
+          python -m librelane --pdk-root "$PDK_ROOT" --docker-no-tty --dockerized --pdk-root "$PDK_ROOT" \
+            --pdk ihp-sg13cmos5l --run-tag wokwi --force-run-dir runs/wokwi --hide-progress-bar \
+            --to OpenROAD.STAMidPNR-3 src/config_merged.json 2>&1 | tee runs_flow.log
+
+      - name: Summary (always)
+        if: always()
+        run: |
+          set +e
+          docker images --digests | grep -i librelane | sed 's/^/EXP_IMAGE /'
+          cat "$PDK_ROOT"/ihp-sg13cmos5l/SOURCES 2>/dev/null | sed 's/^/EXP_PDK /'
+          grep -E "PL_TARGET_DENSITY_PCT|\"DIE_AREA\"|RT_MAX_LAYER|RT_MIN_LAYER|GRT_" runs/wokwi/resolved.json | sed 's/^/EXP_CFG /'
+          ls runs/wokwi | sed 's/^/EXP_STEP /'
+          grep -h -E "Number of cells|Chip area|_DFF|dfrbp|dlhq|tiehi" runs/wokwi/*-yosys-synthesis/reports/stat.rpt 2>/dev/null | sed 's/^/EXP_SYN /' | head -60
+          find runs/wokwi -name metrics.json -path '*stamidpnr-3*' | head -1 | xargs -r cat | sed 's/^/EXP_METRICS /'
+
+      - name: Upload run directory (always)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: grt_run
+          path: |
+            runs/wokwi
+            runs_flow.log
+            src/config_merged.json
