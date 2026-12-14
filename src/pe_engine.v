@@ -212,9 +212,28 @@ module pe_engine (
   // ------------------------------------------------------------------
   // instruction memory (no reset: always loaded by host before use)
   // ------------------------------------------------------------------
-  reg [15:0] imem [0:31];
-  always @(posedge clk)
-    if (imem_we) imem[imem_addr] <= imem_wdata;
+  // EXPERIMENT R1 (docs/m5_headroom.md, feasibility only, not adopted): latch memory.
+  // The host write is registered; word w is a row of 16 transparent-high latches, open
+  // while clk is low in the cycle after the write. Read path unchanged (mux on pc).
+  reg [15:0] imem_wd_q;
+  reg [4:0]  imem_wa_q;
+  reg        imem_we_q;
+  always @(posedge clk) begin
+    imem_we_q <= imem_we;
+    imem_wa_q <= imem_addr;
+    imem_wd_q <= imem_wdata;
+  end
+  wire [15:0] imem [0:31];
+  genvar gw;
+  generate
+    for (gw = 0; gw < 32; gw = gw + 1) begin : g_imem
+      wire en = imem_we_q && imem_wa_q == gw && !clk;
+      reg [15:0] q;
+      always @*
+        if (en) q = imem_wd_q;
+      assign imem[gw] = q;
+    end
+  endgenerate
 
   // ------------------------------------------------------------------
   // FIFOs (4 x 16)
