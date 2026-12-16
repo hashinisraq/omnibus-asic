@@ -388,8 +388,10 @@ paths (and the lint / json-header files that name them), Magic `timestamp` lines
 `.ext`), the workflow URL in `commit_id.json`, line order of parallel log output (`flow.log`,
 `yosys-synthesis.log`; the synthesized netlist is identical), test durations in `results.xml`,
 and `metrics.json` / `metrics.csv`, whose first difference is `global_route__fastroute__initial_rsmt_s`
-(a run time in seconds). Still OPEN: a full key-by-key `metrics.json` comparison (the tool shows
-the first difference only) and the binary gate-level waveform `tb.fst`.
+(a run time in seconds). Full key-by-key `metrics.json` comparison (`evidence/m4/repro_d55_metrics_keys.txt`): 10 keys
+differ, all run times (nine `global_route__fastroute__*_s` stage times and
+`dpl__legalize__runtime`); every design metric is identical. Not classified: the binary
+gate-level test waveform `tb.fst` (its `results.xml` is identical except test durations).
 
 **Routed metrics against M3** (`docs/routed/m4_d55_vs_m3.md`; M3 at density 60, d55 at 55):
 instances 43,227 to 43,594; cell area 592,775 to 598,803 µm²; utilization 49.06 to 49.56 %;
