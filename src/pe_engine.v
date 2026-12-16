@@ -724,6 +724,9 @@ module pe_imem (
     end
   endgenerate
   assign rdata = row[raddr];
+`ifdef FV_IMEM
+`include "r1b/fv_imem_inv.vh"
+`endif
 endmodule
 
 // Integrated clock gate: enable latched while clk is low; gclk = clk & latched enable.
@@ -746,5 +749,8 @@ module pe_icg (
   /* verilator lint_on COMBDLY */
   /* verilator lint_on LATCH */
   assign gclk = clk & en_l;
+`endif
+`ifdef FV_IMEM
+`include "r1b/fv_icg_inv.vh"
 `endif
 endmodule
