@@ -476,6 +476,83 @@ run is investigated, not retried unchanged. Options for review (none implemented
    of removing it.
 3. Stop the latch path and take R2 (24-word imem) as the M5 headroom option.
 
+### 5.2.6 R1c pre-dispatch verification (branch `grt-r1c`, in progress; no physical run)
+
+Decided at review: R1c as an isolated experiment; R2 stays the fallback; R1b is not rerun and
+the resizer margin is not changed. Branch `grt-r1c` from `grt-r1b` (`22953b4`): RTL and
+verification `c324446`. Evidence: `docs/evidence/m5/r1c/`.
+
+Change from R1b (src/pe_engine.v, pe_imem only): the write-data flip-flop `wd_q` is replaced
+by a latch `wd_l`, transparent while clk is low. It takes wdata in the second half of the
+write cycle t and holds it from the rising edge that ends t through the high phase of t+1,
+while the row is open. So the row's data settles before the row opens: no time borrowing at
+the 1,536 row latches (the R1b failure).
+
+**Phase and timing relationships** (one clock, `clk`; every gated clock is `clk` through a
+library clock gate, so no generated clock is needed; all sequential cells are clocked from
+the clk port, check 5):
+
+| Edge | Event | Check (launch -> capture) | Window |
+|---|---|---|---|
+| rising, end of t | write-data latch closes; host flip-flop launches the next wdata | hold: host FF (rise) -> wd_l D, at wd_l closing (rise) | same-edge hold; setup to closing has a full cycle |
+| rising, end of t | row opens (GCLK rises) | none at opening: row D settled in the low phase of t (arrives about 16.7 ns before the opening, if the hold above holds, nothing new enters wd_l) | no borrowing |
+| falling, mid t+1 | row closes (GCLK falls); wd_l reopens and passes the next wdata | hold: wd_l (opening, fall) -> row D, at row closing (fall). **The same-edge race** | about 16 ns of setup window available for hold-fix delay |
+| rising | clock gate closes its enable latch | clock-gating setup / hold on GATE vs CLK (library arcs) | full cycle / same-edge hold |
+| rising, start of t+1 | row Q changes after GCLK rises | row (rise) -> read mux -> FF (next rise), full cycle; hold vs the same rise | as R1b |
+
+Library values (`r1c_lib_arcs.txt`, input slew 0.1 ns): fast corner, clock gate CLK -> GCLK
+0.12 / 0.13 ns, write-data latch GATE_N -> Q 0.15 / 0.19 ns, row latch hold at closing
+-0.07 / -0.02 ns, write-data latch hold at closing -0.05 / -0.07 ns, flip-flop CLK -> Q 0.15
+ns. Hand estimate of the falling-edge race with equal clock latency at the clock-gate CLK pin
+and the write-data latch: hold slack = 0.15 (wd_l GATE_N -> Q) + data distribution - 0.12
+(clock gate) - gated-net subtree + 0.02, so about +0.05 ns plus (distribution - subtree). R1b
+built 2-level subtrees (about 0.17 ns at fast); the 16 data nets drive 96 latches each across
+three engines, so they will be buffered too. **The sign therefore depends on the placed clock
+tree and buffering; it is a real, constrained hold check that only STA on the routed design
+can settle.** It is repairable without conflict: a hold fix delays the 16 data nets, which
+have about 16 ns before the next row opening. Same for the rising-edge flip-flop -> wd_l
+hold (+0.2 ns plus skew).
+
+**Status of the review gates**
+
+1. Phase relationship: formal A4 (below) proves the row input is constant while clk is high
+   (whenever a row can be open), I1/I1b prove the write-data latch contents per phase; GL
+   controls N7 (gated clock 1 ns late: the falling-edge race lost) is caught and P1
+   (write-data latch 1 ns late: the race won) passes. The sub-phase timing itself: STA
+   (pending, see the end of this section).
+2. Setup and hold: relationship table and hand estimate above. Confirmation by STA: pending.
+3. Functional equivalence:
+   - pe_imem, phase-accurate (`run_r1c_formal.sh`): **PASS**, BMC 8 phases and k-induction 8,
+     with A1-A4, I1, I1b, I2, J1, J2.
+   - Whole engine vs `7b674ee` with pe_imem replaced by the M4 memory: **PASS**, N = 3
+     8,390 / 0 unproven, N = 4 10,856 / 0 unproven.
+   - Compatibility proof with the substitution: **PASS**, 7,989 / 7,989.
+   - Baseline regression (sandbox, `c324446`): 17 of 18 steps PASS; formal 13 of 14 PASS;
+     `compat_equiv` fails only because its SAT steps cannot model latches (as for R1b), and
+     passes with the substitution above.
+4. Negative controls and gate-level phase tests:
+   - Formal (`neg_controls.sh`): 10 of 10 killed, including the write-data latch transparent
+     while high (I1), the latch removed (I1) and **R1b's data flip-flop (A4)**: the phase
+     property separates R1c from R1b.
+   - GL (`run_gl_r1c.sh`, 5 input-timing modes x 20,000 cycles): R1c 0 errors in every mode
+     (4,874 to 5,107 writes, about 1,500 reads in t and in t+1 of the written word per mode,
+     178 to 209 back-to-back writes); N1 to N7 all killed; positive control P1 passes.
+   - Mutation (`mutate.py --changed 7b674ee`): 4 of 4 valid killed, 1 invalid.
+5. Synthesis (Yosys 0.71, flat, typ): 21,592 cells, 312,379 µm²; 1,719 flip-flops (R1b's 16
+   `wd_q` flip-flops removed), 16 `dllrq_1` write-data latches (one copy shared by the three
+   engines, as `wd_q` was), 1,536 `dlhq_1` row latches, 96 `lgcp_1`. Netlist structure: every
+   clock gate on the clk port; every row latch GATE on a gated clock (16 each); every row
+   latch D on a write-data latch Q; every write-data latch GATE_N on the clk port with RESET_B
+   constant 1 and D from a host flip-flop (no logic); the clk port drives only 1,719 FF CLK,
+   16 latch GATE_N and 96 clock-gate CLK pins.
+
+**Open before dispatch:** a pre-route STA run of the synthesized netlist with the flow's
+`base.sdc` at the three corners, to list every latch setup/hold check (including the two
+same-edge races), the 96 clock-gating checks, confirm no time-borrowing endpoint and no
+unconstrained endpoint. OpenSTA is not installed in the sandbox; building it was blocked by
+the session's automatic safety check and is waiting for the user's approval. Without it the
+timing part of gates 1 and 2 rests on the table and hand estimate above.
+
 ### 5.3 Capability and verification implications (for any later decision)
 
 - **R1**: same 32-word architecture, ISA, assembler and host interface. To prove before

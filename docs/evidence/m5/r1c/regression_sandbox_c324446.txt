@@ -1,0 +1,39 @@
+baseline regression of c3244463725328d43a1be8375ab5975eb9500929 -> /tmp/r1c_base
+PASS  golden_manifest                  0s  (golden_manifest.log)
+PASS  model_tests                     20s  (model_tests.log)
+PASS  model_pytest                    29s  (model_pytest.log)
+PASS  lockstep_n3                    190s  (lockstep_n3.log)
+PASS  lockstep_n4                    226s  (lockstep_n4.log)
+PASS  random_n3_100x4000             209s  (random_n3_100x4000.log)
+PASS  tt_top_spi                      27s  (tt_top_spi.log)
+PASS  spi_timing                      10s  (spi_timing.log)
+PASS  host_driver                     20s  (host_driver.log)
+PASS  example_01_uart_hello            2s  (example_01_uart_hello.log)
+PASS  example_02_i2c_registers         2s  (example_02_i2c_registers.log)
+PASS  example_03_three_protocols       4s  (example_03_three_protocols.log)
+PASS  example_04_new_protocol          1s  (example_04_new_protocol.log)
+PASS  example_05_logic_analyzer        7s  (example_05_logic_analyzer.log)
+PASS  playground_xcheck               39s  (playground_xcheck.log)
+FAIL  formal                        4642s  (formal.log)
+PASS  lint                             0s  (lint.log)
+PASS  yosys_check                      2s  (yosys_check.log)
+failures: 1
+
+# formal step detail
+PASS  host_spi (BMC 6 cycles + k-induction depth 6: proved for all time; bmc 0 s, induction 1 s)
+PASS  engine (BMC 3 cycles + k-induction depth 3: proved for all time; bmc 13 s, induction 59 s)
+PASS  core (BMC 2 cycles + k-induction depth 2: proved for all time; bmc 14 s, induction 2025 s)
+PASS  engine_exec_any (BMC 3 cycles + k-induction depth 3: proved for all time; bmc 5 s, induction 49 s)
+PASS  cover_exec_any (all covers reached within 6 cycles)
+PASS  core_exec_any (BMC 2 cycles + k-induction depth 2: proved for all time; bmc 15 s, induction 939 s)
+PASS  cover_engine (all covers reached within 8 cycles, 355 s)
+PASS  cover_core (all covers reached within 14 cycles, 66 s)
+PASS  cover_irq (all covers reached within 14 cycles, 654 s)
+PASS  cover_ts (all covers reached within 12 cycles, 327 s)
+FAIL  compat_equiv (see build/compat_equiv.log)
+PASS  ts_same_structural (every engine's ts port is u_core.ts_q, 3 s)
+PASS  ts_fanout_structural (ts reaches engine state only through the IN source mux, 1 s)
+PASS  host_bus_structural (A1 A2 B1, 53 s)
+
+# compat_equiv: the script's SAT steps cannot model latches:
+ERROR: No SAT model available for async FF cell $flatten\u_core.\g_eng[0].u_eng.\u_imem.$auto$proc_dlatch.cc:649:proc_dlatch$10381_gate ($dlatch).  Consider running `async2sync` or `clk2fflogic` first.

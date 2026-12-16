@@ -21,6 +21,14 @@ print(f"latches whose GATE is a clock gate's GCLK: {sum(v for k, v in per.items(
       f"distinct GATE nets {len(per)}; latches per gated clock {sorted(set(per.values()))}")
 print(f"latch D drivers: {dict(collections.Counter(drv.get(l['connections']['D'][0], 'port') for l in lat))}")
 print(f"clock-gate GATE (enable) drivers: {dict(collections.Counter(drv.get(c['connections']['GATE'][0], 'const') for c in icg))}")
+dl = [c for c in cells.values() if c['type'] == 'sg13cmos5l_dllrq_1']
+if dl:   # R1c write-data latches (transparent while GATE_N is low)
+    q = {c['connections']['Q'][0] for c in dl}
+    print(f"write-data latches (sg13cmos5l_dllrq_1): {len(dl)}; GATE_N on the clk port: "
+          f"{sum(c['connections']['GATE_N'][0] == clk for c in dl)}; RESET_B constant 1: "
+          f"{sum(c['connections']['RESET_B'][0] == '1' for c in dl)}")
+    print(f"row latches whose D is a write-data latch Q: {sum(l['connections']['D'][0] in q for l in lat)}")
+    print(f"write-data latch D drivers: {dict(collections.Counter(drv.get(c['connections']['D'][0], 'port') for c in dl))}")
 use = collections.Counter((c['type'], p) for c in cells.values() for p, b in c['connections'].items()
                           if c['port_directions'].get(p) == 'input' and clk in b)
 print(f"clk port loads: {dict(use)}")

@@ -1,0 +1,9 @@
+clock gates (sg13cmos5l_lgcp_1): 96; row latches (sg13cmos5l_dlhq_1): 1536
+clock gates with CLK on the clk port: 96
+latches whose GATE is a clock gate's GCLK: 1536; distinct GATE nets 96; latches per gated clock [16]
+latch D drivers: {'sg13cmos5l_dllrq_1': 1536}
+clock-gate GATE (enable) drivers: {'sg13cmos5l_nor3_1': 33, 'sg13cmos5l_nor4_1': 15, 'sg13cmos5l_nor2_1': 48}
+write-data latches (sg13cmos5l_dllrq_1): 16; GATE_N on the clk port: 16; RESET_B constant 1: 16
+row latches whose D is a write-data latch Q: 1536
+write-data latch D drivers: {'sg13cmos5l_dfrbpq_1': 16}
+clk port loads: {('sg13cmos5l_dfrbpq_1', 'CLK'): 1719, ('sg13cmos5l_dllrq_1', 'GATE_N'): 16, ('sg13cmos5l_lgcp_1', 'CLK'): 96}
