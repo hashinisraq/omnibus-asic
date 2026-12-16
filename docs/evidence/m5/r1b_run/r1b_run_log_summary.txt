@@ -1,0 +1,41 @@
+# R1b gds run 49792422377 (grt-r1b 22953b4), job 153403150998: cancelled at the 6 h job limit (12:05:20 -> 18:05:36 UTC). precheck, gl_test, viewer skipped. No artifact uploaded.
+
+## Step start times (from CTS)
+[12:10:15] 'OpenROAD.CTS'
+[12:10:41] 'OpenROAD.STAMidPNR-1'
+[12:10:55] 'OpenROAD.ResizerTimingPostCTS'
+
+## CTS (step 35)
+[INFO CTS-0007] Net "clk" found for clock "clk".                                
+[INFO CTS-0011]  Clock net "clk" for macros has 96 sinks.                       
+[INFO CTS-0011]  Clock net "clk_regs" for registers has 1735 sinks.             
+[INFO CTS-0008] TritonCTS found 98 clock nets.                                  
+[INFO CTS-0018]     Created 29 clock buffers.                                   
+[INFO CTS-0018]     Created 271 clock buffers.                                  
+[INFO CTS-0033] Balancing latency for clock clk                                 
+[INFO CTS-0036]  inserted 0 delay buffers                                       
+96 x gated-clock nets u_core.g_eng[e].u_eng.u_imem.g_row[w].gclk: 16 sinks each, 'Created 5 clock buffers', max level 2 (CTS-0010/0018/0017, 96 occurrences each)
+
+## Cell type report after CTS
+Cell type report:                       Count        Area                       
+  Buffer                                 8865    82985.21                       
+  Clock buffer                            787    29863.21                       
+  Timing Repair Buffer                    978     7210.43                       
+  Inverter                                776     4272.91                       
+  Clock inverter                            8       45.36                       
+  Clock gate cell                          96     2612.74                       
+  Sequential cell                        3271   132373.18                       
+  Multi-Input combinational cell        22381   229327.46                       
+  Total                                 37162   488690.50                       
+Writing OpenROAD database to                                                    
+
+## ResizerTimingPostCTS (step 37): repair_timing -setup -setup_margin 0.05
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove      
+[INFO RSZ-0094] Found 1536 endpoints with setup violations.                     
+[INFO RSZ-0099] Repairing 1536 out of 1536 (100.00%) violating endpoints...     
+first and last iteration lines:
+12:11:12.3203598Z        0* |       0 |       0 |        0 |      0 |     0 |    +0.0% |    0.000 
+18:05:00.7467776Z     5804* |       0 |       0 |        0 |      0 |     0 |    +0.0% |    0.000 
+iterations logged: 1299; worst endpoint every line: _62194_/D; violating endpoints every line: 1536; WNS printed 0.000, TNS 0.0
+
+## For comparison, ResizerTimingPostCTS: R1 (49733316791) 'No setup violations found', 06:22:40 -> 06:41:51; d55/R0 (49325687972) 'No setup violations found', 15:50:30 -> 15:52:00

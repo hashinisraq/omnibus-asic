@@ -426,6 +426,56 @@ Requested at review: dispatch the R1b full gds run (workflow `gds` on `grt-r1b`,
 flow, density 55 from `exp-m4-d55`) with the acceptance criteria above. Measurement only;
 R2 stays the fallback.
 
+### 5.2.5 R1b physical run 49792422377: did not complete (measured)
+
+The gds job was cancelled at the 6 h job limit (12:05 to 18:05 UTC); precheck and gl_test
+were skipped and no artifact was uploaded. Evidence: `docs/evidence/m5/r1b_run/`
+(extracted from the job log).
+
+Where the time went: synthesis to CTS took 5 min; CTS 26 s; then
+`OpenROAD.ResizerTimingPostCTS` ran from 12:10:55 until cancellation (5 h 54 min,
+about 5,800 repair iterations). Its `repair_timing -setup -setup_margin 0.05` found **1,536
+endpoints with setup violations**, printed WNS 0.000 and TNS 0.0 on every iteration, never
+reduced the count, and reported the same worst endpoint (`_62194_/D`) throughout. R1 and
+d55 found no setup violations at this step (R1 19 min, d55 1.5 min).
+
+Cause (inference from the log; the netlist was not uploaded, so the endpoint cell type is
+not confirmed): 1,536 is exactly the number of row latches, so these are the latch D pins.
+In R1b the write data `wd_q` is launched on the same rising edge that opens the row (GCLK),
+so it always arrives while the latch is already transparent. OpenSTA then times the D pin by
+time borrowing, which reports slack 0. A slack of 0 is below the resizer's 0.05 ns setup
+margin, so every latch counts as violating, and no repair move can change it (the borrowed
+time is not a delay to fix). In R1 the rows opened in the second half of the cycle and the
+data arrived before they opened, so there was no borrowing. This is a timing-model and flow
+interaction, not a measured functional or electrical failure: the real requirement on these
+paths is setup to the latch closing edge (half cycle; R1 margin on the same data path 10.9
+ns).
+
+Clock-gate gate, from the CTS log only (STA not reached):
+- All 96 `lgcp_1` kept (cell report: 96 clock-gate cells, 2,612.74 µm²).
+- CTS recognized them: `clk` "for macros" has 96 sinks (the gates) and `clk_regs` has 1,735
+  (the flip-flops); 98 clock nets plus 96 gated-clock nets `g_row[w].gclk` with 16 sinks
+  each (5 clock buffers, depth 2 per gated net; R1 built the same per-row subtrees on its
+  `row_en` nets).
+- Latency balancing: 0 delay buffers (R1: 63). Clock buffers after CTS: 787 (d55 495 after
+  CTS, 534 final; R1 857 final).
+- No clock tree on any enable net; the enable logic stays data logic.
+- Skew, the 96 clock-gating checks, latch launch/capture, setup/hold, DRC/LVS/antenna,
+  precheck and gl_test: not available (the run stopped before STA).
+
+Status: R1b is not a candidate (the run did not complete). Per the review instruction, the
+run is investigated, not retried unchanged. Options for review (none implemented):
+1. Design: hold the write data in a latch transparent while clk is low (wdata of cycle t
+   settles in the low phase of t and is held through the high phase of t+1, while the row is
+   open). Data then arrives before the row opens, so there is no borrowing. Same behavior
+   as R0. New check: hold at the row's closing edge, where the data latch reopens on the same
+   falling edge. Needs the same pre-dispatch verification as R1b.
+2. Flow: lower the post-CTS (and post-GRT) resizer setup margin to 0. Not recommended: it
+   is a configuration change from the pinned flow, it may still loop if the borrowing slack
+   is reported as a tiny negative number, and it hides the case from the resizer instead
+   of removing it.
+3. Stop the latch path and take R2 (24-word imem) as the M5 headroom option.
+
 ### 5.3 Capability and verification implications (for any later decision)
 
 - **R1**: same 32-word architecture, ISA, assembler and host interface. To prove before
