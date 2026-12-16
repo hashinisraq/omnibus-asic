@@ -5,9 +5,9 @@
 # run_r1b_formal.sh proves pe_imem equal to that memory phase-accurately (2a in
 # docs/m5_headroom.md 5.2.4) and equiv_engine_ref.sh proves the rest of the engine unchanged.
 #   bash verif/formal/r1b/compat_r1bref.sh
-set -u
+set -u -o pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)
-T=$(mktemp -d); trap 'rm -rf "$T" "$ROOT/verif/formal/compat/equiv_compat_r1bref.sh"' EXIT
+T=$(mktemp -d -p "$HERE" .tmp.XXXX); trap 'rm -rf "$T" "$ROOT/verif/formal/compat/equiv_compat_r1bref.sh"' EXIT
 python3 -I - "$T" "$ROOT" "$HERE" <<'PY'
 import sys
 t, root, here = sys.argv[1:]

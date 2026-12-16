@@ -7,7 +7,7 @@
 set -u
 REF=${1:-7b674ee}
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)
-W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+W=$(mktemp -d -p "$HERE" .tmp.XXXX); trap 'rm -rf "$W"' EXIT
 cd "$W"
 git -C "$ROOT" show "$REF:src/pe_core.v" | sed 's/^module pe_core\b/module pe_core_ref/' > ref_core.v
 git -C "$ROOT" show "$REF:src/pe_engine.v" | sed 's/^module pe_engine\b/module pe_engine_ref/' > ref_eng.v
