@@ -1,0 +1,12 @@
+PASS  imem (BMC 8 phases: pass; k-induction 8: pass)  src=../../../src/pe_engine.v
+##   0:00:04  Status: PASSED
+
+# negative controls (verif/formal/r1b/neg_controls.sh 8, grt-r1b aa9aa37); vh:25 is I2 (row == flip-flop memory, unlabeled in the generate loop)
+KILLED   h1_gate_latch_high (Assert failed in fv_imem: r1b/fv_imem_inv.vh:25.42-25.72 ($flatten/dut.$r1b/fv_imem_inv.vh:25$assert$1463))
+KILLED   h2_rows_open_low_phase (Assert failed in fv_imem: dut.A3)
+KILLED   h3_no_enable_latch (Assert failed in fv_imem: r1b/fv_imem_inv.vh:25.42-25.72 ($flatten/dut.$r1b/fv_imem_inv.vh:25$assert$1499))
+KILLED   h4_unregistered_data (Assert failed in fv_imem: r1b/fv_imem_inv.vh:25.42-25.72 ($flatten/dut.$r1b/fv_imem_inv.vh:25$assert$1379))
+KILLED   h5_row_open_when_gclk_low (Assert failed in fv_imem: dut.A3)
+KILLED   h6_data_reg_negedge (Assert failed in fv_imem: dut.I1)
+KILLED   h7_enable_ignores_we (Assert failed in fv_imem: dut.A3)
+KILLED   h8_read_wrong_address (Assert failed in fv_imem: dut.A3)

@@ -1,0 +1,127 @@
+
+12. Printing statistics.
+
+=== pe_or3_keep ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+        4        - wires
+        4        - wire bits
+        4        - public wires
+        4        - public wire bits
+        4        - ports
+        4        - port bits
+        1   12.701 cells
+        1   12.701   sg13cmos5l_or3_1
+
+   Chip area for module '\pe_or3_keep': 12.700800
+     of which used for sequential elements: 0.000000 (0.00%)
+
+=== tt_um_hashinisraq_protoemu ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+    19124        - wires
+    29552        - wire bits
+     1177        - public wires
+    11599        - public wire bits
+        8        - ports
+       43        - port bits
+    21533 3.12E+05 cells
+      104        -   $scopeinfo
+      262  3327.61   sg13cmos5l_a21o_1
+     2410 2.19E+04   sg13cmos5l_a21oi_1
+      412 5.98E+03   sg13cmos5l_a221oi_1
+     1835 1.99E+04   sg13cmos5l_a22oi_1
+      404 3.67E+03   sg13cmos5l_and2_1
+       69  876.355   sg13cmos5l_and3_1
+       31  449.971   sg13cmos5l_and4_1
+     1735  8.5E+04   sg13cmos5l_dfrbpq_1
+     1536 4.74E+04   sg13cmos5l_dlhq_1
+      954 5.19E+03   sg13cmos5l_inv_1
+       96 2.61E+03   sg13cmos5l_lgcp_1
+      598 1.09E+04   sg13cmos5l_mux2_1
+      176 6.71E+03   sg13cmos5l_mux4_1
+     1946 1.41E+04   sg13cmos5l_nand2_1
+      443 4.02E+03   sg13cmos5l_nand2b_1
+      503 4.56E+03   sg13cmos5l_nand3_1
+       32  406.426   sg13cmos5l_nand3b_1
+      286  3113.51   sg13cmos5l_nand4_1
+     2726 1.98E+04   sg13cmos5l_nor2_1
+      315  2857.68   sg13cmos5l_nor2b_1
+      534 4.84E+03   sg13cmos5l_nor3_1
+      178 1.94E+03   sg13cmos5l_nor4_1
+     2393 2.17E+04   sg13cmos5l_o21ai_1
+      262 2.38E+03   sg13cmos5l_or2_1
+       53  673.142   sg13cmos5l_or3_1
+       15  217.728   sg13cmos5l_or4_1
+      841 1.22E+04   sg13cmos5l_xnor2_1
+      384 5.57E+03   sg13cmos5l_xor2_1
+        1        - submodules
+        1        -   pe_or3_keep
+
+   Area for cell type $scopeinfo is unknown!
+
+   Chip area for module '\tt_um_hashinisraq_protoemu': 312212.464200
+     of which used for sequential elements: 84995.568000 (27.22%)
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        |        +-Area including submodules.
+        |        | 
+    21534 3.12E+05 tt_um_hashinisraq_protoemu
+        1   12.701 pe_or3_keep
+
+        +----------Count including submodules.
+        |        +-Area including submodules.
+        |        | 
+    19128        - wires
+    29556        - wire bits
+     1181        - public wires
+    11603        - public wire bits
+       12        - ports
+       47        - port bits
+        -        - memories
+        -        - memory bits
+        -        - processes
+    21534 3.12E+05 cells
+      104        -   $scopeinfo
+      262  3327.61   sg13cmos5l_a21o_1
+     2410 2.19E+04   sg13cmos5l_a21oi_1
+      412 5.98E+03   sg13cmos5l_a221oi_1
+     1835 1.99E+04   sg13cmos5l_a22oi_1
+      404 3.67E+03   sg13cmos5l_and2_1
+       69  876.355   sg13cmos5l_and3_1
+       31  449.971   sg13cmos5l_and4_1
+     1735  8.5E+04   sg13cmos5l_dfrbpq_1
+     1536 4.74E+04   sg13cmos5l_dlhq_1
+      954 5.19E+03   sg13cmos5l_inv_1
+       96 2.61E+03   sg13cmos5l_lgcp_1
+      598 1.09E+04   sg13cmos5l_mux2_1
+      176 6.71E+03   sg13cmos5l_mux4_1
+     1946 1.41E+04   sg13cmos5l_nand2_1
+      443 4.02E+03   sg13cmos5l_nand2b_1
+      503 4.56E+03   sg13cmos5l_nand3_1
+       32  406.426   sg13cmos5l_nand3b_1
+      286  3113.51   sg13cmos5l_nand4_1
+     2726 1.98E+04   sg13cmos5l_nor2_1
+      315  2857.68   sg13cmos5l_nor2b_1
+      534 4.84E+03   sg13cmos5l_nor3_1
+      178 1.94E+03   sg13cmos5l_nor4_1
+     2393 2.17E+04   sg13cmos5l_o21ai_1
+      262 2.38E+03   sg13cmos5l_or2_1
+       54  685.843   sg13cmos5l_or3_1
+       15  217.728   sg13cmos5l_or4_1
+      841 1.22E+04   sg13cmos5l_xnor2_1
+      384 5.57E+03   sg13cmos5l_xor2_1
+        1   12.701 submodules
+        1   12.701   pe_or3_keep
+
+   Area for cell type $scopeinfo is unknown!
+
+   Chip area for top module '\tt_um_hashinisraq_protoemu': 312225.165000
+     of which used for sequential elements: 84995.568000 (27.22%)
+

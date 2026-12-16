@@ -306,6 +306,126 @@ branch `grt-r1b` from `exp-m4-d55` (R1, d55 and M3 evidence untouched). If R1b d
 close timing with these semantics, R2 stays the fallback with its 24-word capability loss
 (5.3).
 
+### 5.2.4 R1b pre-dispatch verification (branch `grt-r1b`, measured; no physical run yet)
+
+Approved at review: R1b as an isolated measurement, dispatched only after the checks below.
+Branch `grt-r1b` from `exp-m4-d55` (`7b674ee`): RTL `78bb03f`; verification `aa9aa37` to
+`22953b4` (`aa9aa37` also adds formal-only `ifdef FV_IMEM` includes to src, inactive in the
+flow). R1, d55 and M3 evidence unchanged. Evidence: `docs/evidence/m5/r1b/`.
+
+RTL (src/pe_engine.v): the memory becomes `pe_imem` (32 rows x 16 `dlhq` latches, one
+`pe_icg` per row, registered write data, combinational read on `pc`); `pe_icg` is
+`sg13cmos5l_lgcp_1` under `__librelane__` (flow lint and synthesis) and a behavioral model
+of the same function elsewhere (non-blocking latch updates, so zero-delay RTL simulation has
+no race between the gated clocks and the clk flip-flops). Everything else in pe_engine is
+unchanged (check 2b).
+
+**1. Cell check, `sg13cmos5l_lgcp_1` at the pinned PDK `e73adb4`**
+
+| Item | Result |
+|---|---|
+| LEF | `MACRO sg13cmos5l_lgcp_1`, CLASS CORE, 7.2 x 3.78 µm, pins GATE, CLK (in), GCLK (out), VDD, VSS |
+| GDS | cell present in `sg13cmos5l_stdcell.gds` |
+| Liberty (slow 1.08 V 125 C, typ 1.20 V 25 C, fast 1.32 V -40 C) | `clock_gating_integrated_cell : "latch_posedge"`; CLK `clock_gate_clock_pin`, GATE `clock_gate_enable_pin` (setup_rising, hold_rising to CLK), GCLK `clock_gate_out_pin` (CLK -> GCLK positive unate, max_capacitance 0.3 pF); CLK min_pulse_width; statetable: internal latch transparent while CLK is low, GCLK = CLK & latched GATE; area 27.216 µm² |
+| Verilog model | `not(CLK)` -> `ihp_latch` on GATE -> `and` with CLK: the same function and polarity |
+| Clock polarity | rising-edge gate: GCLK pulses high in the first half of the cycle after GATE was high at the rising edge; matches the R1b design |
+| Exclusion | **listed in both `synth_exclude.cells` and `pnr_exclude.cells`** of the PDK's LibreLane config (with `slgcp_1`, `sighold`, `sdfbbp_1`, `dfrbp_2`; the same list exists for sg13g2). In LibreLane 3.1.0rc1 these lists only become `-dont_use` for dfflibmap / abc and `set_dont_use` for the OpenROAD resizer; library cells are read as blackboxes, so an instantiated cell is kept (confirmed: synthesis keeps all 96). The PDK repository does not state why the cell is excluded; the likely reason is that an ICG must not be used as logic by abc or the resizer, but this is not confirmed. Risk, not a blocker for a measurement run. |
+
+**2. Equivalence to R0 (M4 flip-flop memory)**
+
+- 2a. pe_imem, phase-accurate (`verif/formal/r1b/run_r1b_formal.sh`, Yosys `clk2fflogic`:
+  one solver step per clock phase; inputs change only at rising edges, as they come from clk
+  flip-flops): **PASS**, BMC 8 phases and k-induction 8 (unbounded). Properties: A1 read data
+  equals the flip-flop memory at the end of every low phase for every word written since
+  power-up; A2 the read word never changes while clk is low; A3 the read word changes only at
+  the rising edge after a write to that word; invariants I1 (registered data), I2 (every
+  written row equals the flip-flop memory), J1/J2 (the gate holds the enable of the
+  preceding low phase while clk is high; transparent while low). This covers same-cycle
+  old-value reads, t+1 new-value reads, consecutive writes to the same or different words,
+  writes while the engine reads (raddr free, every cycle) and power-up (unwritten words
+  unconstrained in both).
+- 2b. Whole engine (`verif/formal/r1b/equiv_engine_ref.sh`): pe_core + pe_engine at
+  `7b674ee` against the R1b sources with pe_imem replaced by the M4 memory code: **PASS**,
+  unbounded (equiv_induct -seq 4), N = 3: 8,390 cells proven, 0 unproven; N = 4: 10,856,
+  0 unproven. So R1b differs from M4 only inside pe_imem, which 2a proves.
+
+**3. Phase-sensitive gate-level simulation** (`verif/gl_r1b/run_gl_r1b.sh`): pe_imem
+synthesized as in the flow (32 `lgcp_1`, 512 `dlhq_1`, 16 `dfrbpq_1`), PDK cell models,
+20,000 random cycles per mode, inputs changing 1 ns, 10 ns, 20 ns or 32.3 ns after the
+rising edge, or glitching in both phases and settling 1 ns before the edge. Checks: C1 read
+data equals the reference 0.5 ns before every edge; C2 no read-data change while clk is low;
+C3 no change without a write in the previous cycle; C4 never-written words read X.
+
+| Mode | Writes | Reads of the word written that cycle (t) | Reads of the word written the cycle before (t+1) | Back-to-back writes to one word | Errors |
+|---|---|---|---|---|---|
+| 0 (+1 ns) | 4,874 | 1,469 | 1,506 | 178 | 0 |
+| 1 (+10 ns) | 4,874 | 1,469 | 1,506 | 178 | 0 |
+| 2 (+20 ns, low phase) | 4,874 | 1,469 | 1,506 | 178 | 0 |
+| 3 (+32.3 ns) | 4,874 | 1,469 | 1,506 | 178 | 0 |
+| 4 (glitches) | 5,107 | 1,518 | 1,579 | 209 | 0 |
+
+**4. Regression, formal, mutation, negative controls**
+
+- Baseline regression (`verif/baseline/run_baseline.sh`, sandbox, `78bb03f`): 17 of 18
+  steps PASS (golden manifest, model tests, lockstep N = 3 and N = 4, 100 random seeds x 4,000
+  cycles, full chip over SPI, SPI timing, host driver, 5 examples, playground cross-check,
+  lint, Yosys check). The formal step: 13 of 14 PASS, including the engine and core proofs
+  (the latch rows are modeled by `async2sync` there, so these proofs say nothing about the
+  phase behavior; that is 2a). `compat_equiv` FAILED for a tool reason: its Yosys SAT steps
+  cannot model latches (`No SAT model available for ... ($dlatch)`). Rerun with pe_imem
+  replaced by the M4 memory (`verif/formal/r1b/compat_r1bref.sh`, sound by 2a and 2b):
+  **PASS**, 7,989 of 7,989 cells proven, 5 of 5 outputs compared (the M4 count).
+- Lint as the flow (`--Wall`, `__librelane__`, lgcp blackbox) and without: 0 warnings, 0
+  errors. Yosys `check -assert` with the library: 0 problems.
+- Mutation (`mutate.py --changed 7b674ee`): 5 sites on the changed lines; 4 valid, 4 killed
+  by the lockstep suite, 1 invalid (does not compile).
+- Negative controls, formal (`neg_controls.sh`): 8 hand mutants, all killed: gate latch
+  transparent while high (I2), rows open while clk is low (A3), gate without latch (I2),
+  unregistered latch data (I2), rows open while the gated clock is low (A3), data register on
+  the falling edge (I1), enable ignores `we` (A3), read with the write address (A3).
+- Negative controls, gate level (broken cell models), each must fail in at least one mode:
+  no latch (C4 in modes 0, 1, 4), latch transparent while high (C4 / C3 in all modes), rows
+  open in the low phase (C2 / C4 in all modes), R1 timing, rows open in the second half of
+  t+1 (C2 in all modes: the cycle-level reads stay correct, only the phase checks catch it),
+  unregistered latch data (C1 in modes 0, 1, 4). All killed. Modes where a control passes are
+  the input timings that hide that defect (for example no-latch with inputs changing in the
+  low phase), which is why all five modes run.
+
+**5. Synthesis and the CTS precondition** (Yosys 0.71, flat, typ liberty; R1 rerun with the
+same script for calibration: 21,654 cells, 1,743 FF, 1,536 latches, 311,173 µm², against the
+recorded 21,650 / 1,743 / 1,536 / 311,180)
+
+| Run | Cells | Flip-flops | Latches | Clock gates | Area (µm²) | Area vs R0 |
+|---|---|---|---|---|---|---|
+| R0 | 24,089 | 3,270 | 0 | 0 | 369,713 | |
+| R1 | 21,650 | 1,743 | 1,536 | 0 | 311,180 | -15.8 % |
+| R1b | 21,534 | 1,735 | 1,536 | 96 | 312,225 | -15.5 % |
+
+- Flip-flops: R1's `imem_we_q` (3) and `imem_wa_q` (5, one copy after merging) are gone; the
+  16 data bits remain (one copy shared by the three engines).
+- Netlist structure (`verif/physical/icg_connectivity.py`): all 96 gates have CLK on the clk
+  port; every latch GATE is a gate's GCLK, 16 latches per gate; every latch D is a flip-flop
+  output; the clk port drives only flip-flop CLK pins (1,735) and gate CLK pins (96), no
+  logic. In R1 clk also entered logic (the `!clk` term of each row enable), and that logic
+  output became a clock net.
+- CTS itself cannot be run here (OpenROAD is not available in the sandbox; the LibreLane
+  image registry is blocked; the only installable OpenROAD build is from 2024 and not
+  representative). Recognition of the gates by CTS and the absence of R1's row-enable clock
+  trees are therefore acceptance criteria of the R1b run, checked before anything else:
+  1. CTS log: no clock tree built on any `en` / row-enable net; one gated net per gate
+     (GCLK, 16 sinks); report how CTS treats the 96 gates (sinks of the root tree, or
+     traversed).
+  2. Clock buffers, delay buffers on `clk` and skew against d55 (534, 0, 0.60 ns setup skew
+     at fast) and R1 (857, 63, 1.40 ns).
+  3. STA: 96 x clock-gating checks on the `lgcp_1` GATE pins reported by the library arcs;
+     latch -> flip-flop paths launched on the rising edge (`clk`), not `clk'`.
+  4. Setup and hold clean at all corners, DRC / LVS / antenna clean, precheck and gl_test
+     pass.
+
+Requested at review: dispatch the R1b full gds run (workflow `gds` on `grt-r1b`, pinned
+flow, density 55 from `exp-m4-d55`) with the acceptance criteria above. Measurement only;
+R2 stays the fallback.
+
 ### 5.3 Capability and verification implications (for any later decision)
 
 - **R1**: same 32-word architecture, ISA, assembler and host interface. To prove before

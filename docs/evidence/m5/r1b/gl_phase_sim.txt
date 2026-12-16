@@ -1,0 +1,12 @@
+netlist: 32 lgcp_1, 512 dlhq_1, 16 dfrbpq_1
+models: timing checks removed, delayed nets tied in 16 cells
+PASS  R1b mode 0:  20000 cycles, 4874 writes, 1469 reads of the word being written (cycle t), 1506 reads of the word written the cycle before (t+1), 178 back-to-back writes to one word, 19885 checked reads, errors 0
+PASS  R1b mode 1:  20000 cycles, 4874 writes, 1469 reads of the word being written (cycle t), 1506 reads of the word written the cycle before (t+1), 178 back-to-back writes to one word, 19885 checked reads, errors 0
+PASS  R1b mode 2:  20000 cycles, 4874 writes, 1469 reads of the word being written (cycle t), 1506 reads of the word written the cycle before (t+1), 178 back-to-back writes to one word, 19885 checked reads, errors 0
+PASS  R1b mode 3:  20000 cycles, 4874 writes, 1469 reads of the word being written (cycle t), 1506 reads of the word written the cycle before (t+1), 178 back-to-back writes to one word, 19885 checked reads, errors 0
+PASS  R1b mode 4:  20000 cycles, 5107 writes, 1518 reads of the word being written (cycle t), 1579 reads of the word written the cycle before (t+1), 209 back-to-back writes to one word, 19852 checked reads, errors 0
+KILLED    N1_no_latch (failing modes and first check: 0:C4 1:C4 4:C4)
+KILLED    N2_latch_high (failing modes and first check: 0:C4 1:C4 2:C3 3:C3 4:C4)
+KILLED    N3_low_phase (failing modes and first check: 0:C2 1:C2 2:C4 3:C4 4:C4)
+KILLED    N4_r1_timing (failing modes and first check: 0:C2 1:C2 2:C2 3:C2 4:C2)
+KILLED    N5_unregistered_data (failing modes and first check: 0:C1 1:C1 4:C1)
