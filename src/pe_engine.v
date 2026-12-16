@@ -225,15 +225,17 @@ module pe_engine (
   end
   wire [15:0] imem [0:31];
   genvar gw;
+  /* verilator lint_off LATCH */  // intentional: the latch rows are the experiment
   generate
     for (gw = 0; gw < 32; gw = gw + 1) begin : g_imem
-      wire en = imem_we_q && imem_wa_q == gw && !clk;
+      wire row_en = imem_we_q && imem_wa_q == gw && !clk;
       reg [15:0] q;
       always @*
-        if (en) q = imem_wd_q;
+        if (row_en) q = imem_wd_q;
       assign imem[gw] = q;
     end
   endgenerate
+  /* verilator lint_on LATCH */
 
   // ------------------------------------------------------------------
   // FIFOs (4 x 16)
