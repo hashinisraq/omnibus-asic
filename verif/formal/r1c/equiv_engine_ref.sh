@@ -1,9 +1,9 @@
 #!/bin/bash
-# EXPERIMENT R1b: unbounded sequential equivalence (Yosys equiv_make / equiv_simple /
+# EXPERIMENT R1c: unbounded sequential equivalence (Yosys equiv_make / equiv_simple /
 # equiv_induct -seq 4 / equiv_status -assert) of pe_core + pe_engine at REF (default 7b674ee,
 # the M4 d55 source) against the current pe_core + pe_engine with pe_imem replaced by
 # ref_imem.v (the M4 flip-flop memory), for N = 3 and N = 4. With the phase-accurate pe_imem
-# proof (run_r1b_formal.sh), this covers the whole engine.
+# proof (run_r1c_formal.sh), this covers the whole engine.
 set -u
 REF=${1:-7b674ee}
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)

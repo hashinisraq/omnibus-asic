@@ -1,5 +1,5 @@
-// EXPERIMENT R1b, formal only (FV_IMEM): induction invariants inside pe_imem, against a
-// shadow flip-flop memory. Each solver step is one clock phase (clk2fflogic); fv_imem.v
+// EXPERIMENT R1c, formal only (FV_IMEM): induction invariants inside pe_imem, against a
+// shadow flip-flop memory (R1c: write data through a latch transparent while clk is low). Each solver step is one clock phase (clk2fflogic); fv_imem.v
 // drives clk and holds the inputs between rising edges.
   reg [15:0] fv_ref [0:31];
   reg [31:0] fv_wr = 32'h0;
@@ -13,7 +13,16 @@
   end
   reg fv_init = 1'b1;
   always @($global_clock) fv_init <= 1'b0;
-  always @* if (!fv_init && fv_e) I1: assert (wd_q == fv_wd_d);
+  // write-data latch: while clk is high it holds the wdata of the cycle that just ended (I1);
+  // while clk is low it is transparent (I1b); it does not change while clk is high (A4:
+  // stable at the row input for the whole time a row can be open)
+  reg [15:0] fv_wdl_p;
+  always @($global_clock) fv_wdl_p <= wd_l;
+  always @* if (!fv_init && fv_e) begin
+    if (clk) I1: assert (wd_l == fv_wd_d);
+    else     I1b: assert (wd_l == wdata);
+    if (clk) A4: assert (wd_l == fv_wdl_p);
+  end
   reg [15:0] fv_rdata_p; reg [4:0] fv_raddr_p; reg fv_clk_p;
   always @($global_clock) begin fv_rdata_p <= rdata; fv_raddr_p <= raddr; fv_clk_p <= clk; end
   always @* if (!fv_init) begin

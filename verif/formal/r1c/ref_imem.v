@@ -1,5 +1,5 @@
-// EXPERIMENT R1b, equivalence only: pe_imem replaced by the M4 flip-flop memory (the code of
-// src/pe_engine.v at 7b674ee, lines 215-217 and the imem[pc] read), to show that R1b changes
+// EXPERIMENT R1c, equivalence only: pe_imem replaced by the M4 flip-flop memory (the code of
+// src/pe_engine.v at 7b674ee, lines 215-217 and the imem[pc] read), to show that R1c changes
 // nothing in pe_engine except the memory itself (equiv_engine_ref.sh).
 module pe_imem (
     input  wire        clk,

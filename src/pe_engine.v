@@ -212,7 +212,7 @@ module pe_engine (
   // ------------------------------------------------------------------
   // instruction memory (no reset: always loaded by host before use)
   // ------------------------------------------------------------------
-  // EXPERIMENT R1b (docs/m5_headroom.md 5.2.3, measurement only, not adopted): latch rows
+  // EXPERIMENT R1c (docs/m5_headroom.md 5.2.6, measurement only, not adopted): latch rows
   // clocked by one integrated clock gate per word. Same behavior as the flip-flop memory:
   // a word written in cycle t reads old in cycle t and new from cycle t+1.
   wire [15:0] imem_rdata;
@@ -688,11 +688,15 @@ module pe_engine (
 endmodule
 
 // ----------------------------------------------------------------------------
-// EXPERIMENT R1b: instruction memory as 32 rows of 16 transparent-high latches.
-//   cycle t:   host write (we, waddr, wdata). wdata is registered at the edge ending t.
-//              The row's clock gate samples (we && waddr == row) while clk is low in t.
-//   cycle t+1: the row's gated clock is high during the first half of t+1 only; the row
-//              is transparent and takes the registered word; it closes at the falling edge.
+// EXPERIMENT R1c: instruction memory as 32 rows of 16 transparent-high latches.
+//   cycle t:   host write (we, waddr, wdata). A data latch, transparent while clk is low,
+//              takes wdata in the second half of t and holds it from the rising edge that
+//              ends t through the first half of t+1. The row's clock gate samples
+//              (we && waddr == row) while clk is low in t.
+//   cycle t+1: the row's gated clock is high during the first half of t+1 only; the row is
+//              transparent and takes the held word, which settled before the row opened (no
+//              time borrowing at the row latch, unlike R1b); the row closes at the falling
+//              edge, where the data latch reopens (hold check row-close vs data-latch-open).
 // Read: combinational mux on raddr (pc), as the flip-flop memory's read.
 // No reset: contents unknown at power-up, as before.
 // ----------------------------------------------------------------------------
@@ -704,8 +708,13 @@ module pe_imem (
     input  wire [4:0]  raddr,
     output wire [15:0] rdata
 );
-  reg [15:0] wd_q;
-  always @(posedge clk) wd_q <= wdata;
+  reg [15:0] wd_l;
+  /* verilator lint_off LATCH */  // intentional: write-data latch, transparent while clk is low
+  /* verilator lint_off COMBDLY */
+  always @*
+    if (!clk) wd_l <= wdata;
+  /* verilator lint_on COMBDLY */
+  /* verilator lint_on LATCH */
 
   wire [15:0] row [0:31];
   genvar gw;
@@ -717,7 +726,7 @@ module pe_imem (
       /* verilator lint_off LATCH */  // intentional: the latch rows are the experiment
       /* verilator lint_off COMBDLY */  // non-blocking latch update: see pe_icg
       always @*
-        if (gclk) q <= wd_q;
+        if (gclk) q <= wd_l;
       /* verilator lint_on COMBDLY */
       /* verilator lint_on LATCH */
       assign row[gw] = q;
@@ -725,7 +734,7 @@ module pe_imem (
   endgenerate
   assign rdata = row[raddr];
 `ifdef FV_IMEM
-`include "r1b/fv_imem_inv.vh"
+`include "r1c/fv_imem_inv.vh"
 `endif
 endmodule
 
@@ -751,6 +760,6 @@ module pe_icg (
   assign gclk = clk & en_l;
 `endif
 `ifdef FV_IMEM
-`include "r1b/fv_icg_inv.vh"
+`include "r1c/fv_icg_inv.vh"
 `endif
 endmodule

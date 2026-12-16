@@ -1,7 +1,7 @@
 #!/bin/bash
-# EXPERIMENT R1b: phase-accurate proofs of pe_imem (fv_imem.v), BMC and k-induction, with
+# EXPERIMENT R1c: phase-accurate proofs of pe_imem (fv_imem.v), BMC and k-induction, with
 # clk2fflogic. SRC may point at a mutated copy of pe_engine.v (negative controls).
-#   bash verif/formal/r1b/run_r1b_formal.sh [depth]
+#   bash verif/formal/r1c/run_r1c_formal.sh [depth]
 set -u
 cd "$(dirname "$0")"
 SRC=${SRC:-../../../src/pe_engine.v}

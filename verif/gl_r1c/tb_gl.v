@@ -1,4 +1,4 @@
-// EXPERIMENT R1b: phase-sensitive gate-level simulation of the synthesized pe_imem
+// EXPERIMENT R1c: phase-sensitive gate-level simulation of the synthesized pe_imem
 // (sg13cmos5l_lgcp_1 + sg13cmos5l_dlhq_1 + dfrbpq, PDK Verilog models) against the M4
 // flip-flop memory. MODE sets when the inputs change inside each cycle:
 //   0: 1 ns after the rising edge      1: 10 ns after (late high phase)

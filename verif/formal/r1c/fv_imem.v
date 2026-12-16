@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: © 2026 Hashin Israq
 // SPDX-License-Identifier: Apache-2.0
-// EXPERIMENT R1b: phase-accurate proof harness for pe_imem (src/pe_engine.v), with
+// EXPERIMENT R1c: phase-accurate proof harness for pe_imem (src/pe_engine.v), with
 // clk2fflogic: every solver step is one clock phase; clk is a primary input that toggles
 // every step; the inputs (driven by clk flip-flops in the chip) change only in the step in
 // which clk rises. The properties are in fv_imem_inv.vh and fv_icg_inv.vh (included into
@@ -11,7 +11,9 @@
 //   A2  the read word does not change while clk is low (rows change only in the first half
 //       of a cycle); raddr is free, so this covers every row.
 //   A3  the read word changes only in the cycle after a write to that word.
-//   I1, I2 (unlabeled, fv_imem_inv.vh line 25), J1, J2  induction invariants (registered data; rows equal the shadow memory;
+//   I1, I1b (write-data latch contents), A4 (write data stable while clk is high, i.e.
+//       whenever a row can be open), I2 (unlabeled, fv_imem_inv.vh line 34), J1, J2
+//       induction invariants (rows equal the shadow memory;
 //       the gate holds the enable of the preceding low phase while clk is high).
 `default_nettype none
 module fv_imem (
