@@ -353,9 +353,9 @@ reproducibility run.
 | Pin-11 consensus, routed d55 netlist | **PASS**: pad = OR3(PIN_EN&R, ~PIN_EN&E, R&E) through buffers only | `evidence/m4/consensus_structural_routed_d55.txt` |
 | SDF full suite, 3 corners | **11 / 11 tests PASS** at fast, typ and slow | `evidence/m4/sdf_d55_wsl/` |
 | Mandatory pin-11 handover pass | **0 glitches** at all 3 corners | same |
-| Diagnostic pass (sequences outside the documented one) | **2 sub-clock pulses on uo_out[6]** at all 3 corners (0.24 / 0.44 / 0.85 ns, at the same two moments); M3: 0. **OPEN**, see below | same |
-| Runner RESULT | printed FAIL, caused by a runner bug, not by the design (below); fixed | |
-| Reproducibility, file by file | design data identical (netlist, DEF, ODB, LEF, PNL, OAS); GDS, SPEF, SDF, metrics and logs differ, classification **OPEN** (tool below) | `evidence/m4/repro_d55_hash_compare.txt` |
+| Diagnostic pass (sequences outside the documented one) | 2 sub-clock pulses on uo_out[6] at all 3 corners (0.24 / 0.44 / 0.85 ns); **root cause found: documented function hazard** of a write that changes PIN_EN and POL together (below); M3: 0 by path delays | same, `evidence/m4/pin11_diag_d55/` |
+| Runner RESULT | **PASS** with the fixed runner (`3db04fc`): selftest exit 0, all passes exit 0 (`run_gl_sdf_full_3db04fc.txt`); the first run printed FAIL only through the runner bug below | `evidence/m4/sdf_d55_wsl/` |
+| Reproducibility, file by file | 1,017 common files: 687 identical; **0 content differences**; 19 GDS / SPEF / SDF differ only in their date fields; the other 311 differ only in run metadata (below) | `evidence/m4/repro_d55_hash_compare.txt`, `repro_d55_classify.txt` |
 | Routed comparison against M3 | below | `docs/routed/m4_d55_vs_m3.md` |
 
 **Runner bug (fixed).** `run_gl_sdf.sh` wrote `[ $P_ONLY = 1 ] || echo "selftest exit $?"`:
@@ -365,12 +365,31 @@ reported `selftest exit 0`). The self-test itself passed (2 / 2, injected 1 ns p
 reported; `selftest.txt` is byte-identical to M3's). Fixed: the exit code is taken right after
 `make`. A full rerun with the fixed runner is pending.
 
-**Diagnostic pulses (OPEN).** In the RTL reference both moments are pin 11 rising through the
-engine path (`p11_e` 0 to 1 with `pin_en` 0 and `p11_r` 0) in a clock in which `irq_cfg_q` is
-written. That is not the PIN_EN handover the consensus term protects; the likely source is a
-hazard in the engine-resolved value `E` itself in the routed netlist. A gate-level waveform of
-the two windows (`GL_DUMP`, added to the testbench, off in all sign-off passes) is pending to
-identify the net. Mandatory-pass requirement (0 glitches) is met.
+**Diagnostic pulses: root cause.** Gate-level waveform of both pulses (fast corner, `GL_DUMP`
+window, `evidence/m4/pin11_diag_d55/trace.txt`): one IRQ_CFG write clears PIN_EN
+(`pin11_lock` 1 to 0) and POL (`irq_cfg_q[5]` 1 to 0, so R = IRQ_OUT xor POL 1 to 0) in the
+same clock, while the engine value E stays 1. The output is 1 before (PIN_EN = R = E = 1) and
+1 after (PIN_EN = R = 0, E = 1), but the two inputs change together: `p11_r` and `p11_c` (R&E)
+fall at +400 / +440 ps, `p11_e` (~PIN_EN&E) rises at +700 ps, so the OR output is low for
+about 260 ps (240 ps at the pad). This is a function hazard of a two-input change, which no
+logic cover removes, and it is the case `isa.md` §9.5 already names ("one write that changes
+PIN_EN and POL together") and excludes from the pulse-free handover procedure; the diagnostic
+test exercises it on purpose (case (b), `test_irq_pin11_diag_via_spi`). The consensus term
+(PIN_EN change with R = E stable) is unaffected and the mandatory pass is clean. M3's 0 pulses
+in the same test came from its path delays, not from a guarantee. Classification: documented
+behaviour of an unsupported sequence; no design change.
+
+**Reproducibility classification** (`verif/physical/compare_repro.py`, run on WSL over both
+runs' full artifacts): GDS (final, KLayout, Magic, submission) equal record by record after the
+BGNLIB / BGNSTR dates; SPEF and SDF equal without their date lines; no file is CONTENT. The
+other differing files are run metadata: `runtime.txt` and `*.process_stats.json` (run times),
+`# <date>` comment lines in `resolved.sdc` and OpenROAD logs, the random `tmp/<id>.bb.v` black-box
+paths (and the lint / json-header files that name them), Magic `timestamp` lines (`.mag`,
+`.ext`), the workflow URL in `commit_id.json`, line order of parallel log output (`flow.log`,
+`yosys-synthesis.log`; the synthesized netlist is identical), test durations in `results.xml`,
+and `metrics.json` / `metrics.csv`, whose first difference is `global_route__fastroute__initial_rsmt_s`
+(a run time in seconds). Still OPEN: a full key-by-key `metrics.json` comparison (the tool shows
+the first difference only) and the binary gate-level waveform `tb.fst`.
 
 **Routed metrics against M3** (`docs/routed/m4_d55_vs_m3.md`; M3 at density 60, d55 at 55):
 instances 43,227 to 43,594; cell area 592,775 to 598,803 µm²; utilization 49.06 to 49.56 %;

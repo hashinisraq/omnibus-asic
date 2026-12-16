@@ -1,0 +1,1 @@
+glitch monitor (nom_fast_1p32V_m40C): 838 output transitions, 2 pulses narrower than one clock, narrowest pulse 0.240 ns, smallest clk-to-output delay 1.160 ns; first on uo_out[6] at 278707.614 ns, width 0.240 ns
