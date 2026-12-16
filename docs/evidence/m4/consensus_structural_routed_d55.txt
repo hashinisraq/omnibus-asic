@@ -1,0 +1,7 @@
+pad path: uo_out[6] <- sg13cmos5l_buf_1 _74924_ <- sg13cmos5l_or3_1 u_core.u_p11_or/_0_
+driving cell: sg13cmos5l_or3_1 u_core.u_p11_or/_0_, function (A+B+C), inputs {'A': 'u_core.p11_e', 'B': 'u_core.p11_c', 'C': 'u_core.p11_r'}
+state flops: PIN_EN=u_core.g_eng[0].u_eng.pin11_lock IRQ_OUT=h_status[13] POL=u_core.irq_cfg_q[5], engine own/val/allow found for 3 engines
+OR input A (u_core.p11_e): equals ['~PIN_EN&E'] over 4000 vectors
+OR input B (u_core.p11_c): equals ['R&E'] over 4000 vectors
+OR input C (u_core.p11_r): equals ['PIN_EN&R'] over 4000 vectors
+PASS: pad = OR3(PIN_EN&R, ~PIN_EN&E, R&E) through buffers only; consensus term R&E present

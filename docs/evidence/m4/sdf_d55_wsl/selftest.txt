@@ -1,0 +1,1 @@
+glitch monitor (no SDF): 12 output transitions, 1 pulses narrower than one clock, narrowest pulse 1.000 ns, smallest clk-to-output delay 0.000 ns; first on uo_out[0] at 50001.000 ns, width 1.000 ns

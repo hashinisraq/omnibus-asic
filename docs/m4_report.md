@@ -343,6 +343,46 @@ Outstanding for d55 (OPEN):
 - Conclusion: at the same density 55, M3 has 0 overflow and Metal3 at 76.5 %, M4 has 18,841
   and 89.7 %. The congestion comes from the M4 logic change, not from the configuration.
 
+### 5b.2 d55 sign-off evidence (WSL and artifacts)
+
+Netlist under test: d55 `final/nl` SHA-256 `a47ef443c124...` (run 49138494915), identical in the
+reproducibility run.
+
+| Item | Result | Evidence |
+|---|---|---|
+| Pin-11 consensus, routed d55 netlist | **PASS**: pad = OR3(PIN_EN&R, ~PIN_EN&E, R&E) through buffers only | `evidence/m4/consensus_structural_routed_d55.txt` |
+| SDF full suite, 3 corners | **11 / 11 tests PASS** at fast, typ and slow | `evidence/m4/sdf_d55_wsl/` |
+| Mandatory pin-11 handover pass | **0 glitches** at all 3 corners | same |
+| Diagnostic pass (sequences outside the documented one) | **2 sub-clock pulses on uo_out[6]** at all 3 corners (0.24 / 0.44 / 0.85 ns, at the same two moments); M3: 0. **OPEN**, see below | same |
+| Runner RESULT | printed FAIL, caused by a runner bug, not by the design (below); fixed | |
+| Reproducibility, file by file | design data identical (netlist, DEF, ODB, LEF, PNL, OAS); GDS, SPEF, SDF, metrics and logs differ, classification **OPEN** (tool below) | `evidence/m4/repro_d55_hash_compare.txt` |
+| Routed comparison against M3 | below | `docs/routed/m4_d55_vs_m3.md` |
+
+**Runner bug (fixed).** `run_gl_sdf.sh` wrote `[ $P_ONLY = 1 ] || echo "selftest exit $?"`:
+`$?` there is the status of the `[ ]` test on the same line, so a full run always reported
+`selftest exit 1` (introduced with `PASSES_ONLY` in `6098ed0`, after the M3 full run, which
+reported `selftest exit 0`). The self-test itself passed (2 / 2, injected 1 ns pulse
+reported; `selftest.txt` is byte-identical to M3's). Fixed: the exit code is taken right after
+`make`. A full rerun with the fixed runner is pending.
+
+**Diagnostic pulses (OPEN).** In the RTL reference both moments are pin 11 rising through the
+engine path (`p11_e` 0 to 1 with `pin_en` 0 and `p11_r` 0) in a clock in which `irq_cfg_q` is
+written. That is not the PIN_EN handover the consensus term protects; the likely source is a
+hazard in the engine-resolved value `E` itself in the routed netlist. A gate-level waveform of
+the two windows (`GL_DUMP`, added to the testbench, off in all sign-off passes) is pending to
+identify the net. Mandatory-pass requirement (0 glitches) is met.
+
+**Routed metrics against M3** (`docs/routed/m4_d55_vs_m3.md`; M3 at density 60, d55 at 55):
+instances 43,227 to 43,594; cell area 592,775 to 598,803 µm²; utilization 49.06 to 49.56 %;
+routed wire length 2,524,834 to 3,171,498 µm (+25.6 %); DRC, LVS, antenna 0; setup slack
+fast / typ / slow +21.02 / +18.02 / +12.93 to +21.03 / +16.53 / **+6.74** ns; hold slack
++0.033 / +0.213 / +0.537 to **+0.001** / +0.200 / +0.540 ns; no setup or hold violation.
+Max-cap pins 80 to 262 (all corners), max-slew pins at slow 219 to 717, typ 24 to 126, fast 0
+to 15; max-fanout 60 to 42. The new cap / slew nets are mainly the host decode fan-out
+(`h_addr`, `h_cmd`, `h_data` to configuration, instruction-memory and debug registers), which
+is consistent with the longer, detoured routing. They are checker warnings (precheck PASS),
+not sign-off errors; the severity per net (worst slew and cap against limit) is OPEN.
+
 ### 5c. Routing-headroom risk for M5
 
 The numbers are from the job logs (global-route congestion report and detailed-routing

@@ -1,0 +1,502 @@
+# d55 primary (run 49138494915) vs reproducibility (run 49199227948): SHA-256 of every artifact file
+# files 1021 / 1021; identical 687; different 330; only in one run 4 + 4 (tmp/<random>.bb.v and its yosys log)
+
+## key design files
+SAME  final/nl/tt_um_hashinisraq_protoemu.nl.v  a47ef443c124168a / a47ef443c124168a
+SAME  final/def/tt_um_hashinisraq_protoemu.def  fd228b619189fdb3 / fd228b619189fdb3
+SAME  final/odb/tt_um_hashinisraq_protoemu.odb  aa3bda788355f2ca / aa3bda788355f2ca
+SAME  final/lef/tt_um_hashinisraq_protoemu.lef  fac8985e61c911c1 / fac8985e61c911c1
+SAME  final/pnl/tt_um_hashinisraq_protoemu.pnl.v  c36f649a5109ae54 / c36f649a5109ae54
+DIFF  final/gds/tt_um_hashinisraq_protoemu.gds  4fb97d72c68a6bfc / 4f891f6d9eda205e
+DIFF  final/spef/nom/tt_um_hashinisraq_protoemu.nom.spef  1e1f42483ad4f78f / e38413094a9d0c07
+DIFF  final/metrics.json  fb1998388879c67c / c56f6ab49ea67374
+DIFF  GDS_logs/runs/wokwi/final/sdf/nom_fast_1p32V_m40C/tt_um_hashinisraq_protoemu__nom_fast_1p32V_m40C.sdf
+DIFF  GDS_logs/runs/wokwi/final/sdf/nom_slow_1p08V_125C/tt_um_hashinisraq_protoemu__nom_slow_1p08V_125C.sdf
+DIFF  GDS_logs/runs/wokwi/final/sdf/nom_typ_1p20V_25C/tt_um_hashinisraq_protoemu__nom_typ_1p20V_25C.sdf
+DIFF  tt_submission/tt_submission/commit_id.json
+SAME  tt_submission/tt_submission/pdk.json
+SAME  tt_submission/tt_submission/resolved.json
+DIFF  tt_submission/tt_submission/stats/metrics.csv
+SAME  tt_submission/tt_submission/stats/synthesis-stats.txt
+DIFF  tt_submission/tt_submission/tt_um_hashinisraq_protoemu.gds
+SAME  tt_submission/tt_submission/tt_um_hashinisraq_protoemu.lef
+DIFF  tt_submission/tt_submission/tt_um_hashinisraq_protoemu.nom.spef
+SAME  tt_submission/tt_submission/tt_um_hashinisraq_protoemu.oas
+SAME  tt_submission/tt_submission/tt_um_hashinisraq_protoemu.v
+
+## differing files by name
+  55 runtime.txt
+  36 state_out.json
+  35 state_in.json
+  27 resolved.sdc
+   6 COMMANDS
+   6 sta.log
+   6 sta.process_stats.json
+   3 tt_um_hashinisraq_protoemu__nom_fast_1p32V_m40C.sdf
+   3 tt_um_hashinisraq_protoemu__nom_slow_1p08V_125C.sdf
+   3 tt_um_hashinisraq_protoemu__nom_typ_1p20V_25C.sdf
+   3 or_metrics_out.json
+   3 tt_um_hashinisraq_protoemu.nom.spef
+   3 filter_unannotated.process_stats.json
+   3 tt_um_hashinisraq_protoemu.gds
+   2 extra.json
+   2 openroad-checkantennas.log
+   2 openroad-checkantennas.process_stats.json
+   2 tt_um_hashinisraq_protoemu.mag
+   2 tt_um_hashinisraq_protoemu.magic.gds
+   2 tt_um_hashinisraq_protoemu.klayout.gds
+   2 commit_id.json
+   2 metrics.csv
+   2 results.xml
+   1 _deps.vlt
+   1 verilator-lint.log
+   1 verilator-lint.process_stats.json
+   1 yosys-jsonheader.log
+   1 yosys-jsonheader.process_stats.json
+   1 yosys-synthesis.log
+   1 yosys-synthesis.process_stats.json
+   1 openroad-floorplan.log
+   1 openroad-floorplan.process_stats.json
+   1 openroad-dumprcvalues.process_stats.json
+   1 odb-setpowerconnections.process_stats.json
+   1 openroad-cutrows.log
+   1 openroad-cutrows.process_stats.json
+   1 openroad-tapendcapinsertion.log
+   1 openroad-tapendcapinsertion.process_stats.json
+   1 openroad-generatepdn.log
+   1 openroad-generatepdn.process_stats.json
+   1 odb-applydeftemplate.process_stats.json
+   1 openroad-globalplacement.log
+   1 openroad-globalplacement.process_stats.json
+   1 odb-writeverilogheader.process_stats.json
+   1 openroad-stamidpnr.log
+   1 openroad-stamidpnr.process_stats.json
+   1 openroad-repairdesignpostgpl.log
+   1 openroad-repairdesignpostgpl.process_stats.json
+   1 openroad-detailedplacement.log
+   1 openroad-detailedplacement.process_stats.json
+   1 openroad-cts.log
+   1 openroad-cts.process_stats.json
+   1 openroad-stamidpnr-1.log
+   1 openroad-stamidpnr-1.process_stats.json
+   1 openroad-resizertimingpostcts.log
+   1 openroad-resizertimingpostcts.process_stats.json
+   1 openroad-stamidpnr-2.log
+   1 openroad-stamidpnr-2.process_stats.json
+   1 openroad-globalrouting.log
+   1 openroad-globalrouting.process_stats.json
+   1 openroad-diodeinsertion.log
+   1 openroad-diodeinsertion.process_stats.json
+   1 openroad-stamidpnr-3.log
+   1 openroad-stamidpnr-3.process_stats.json
+   1 openroad-detailedrouting.log
+   1 openroad-detailedrouting.process_stats.json
+   1 openroad-checkantennas-1.log
+   1 openroad-checkantennas-1.process_stats.json
+   1 odb-reportdisconnectedpins.process_stats.json
+   1 odb-reportwirelength.process_stats.json
+   1 openroad-fillinsertion.log
+   1 openroad-fillinsertion.process_stats.json
+   1 buffer_list.process_stats.json
+   1 odb-cellfrequencytables.process_stats.json
+   1 rcx.process_stats.json
+   1 openroad-irdropreport.log
+   1 openroad-irdropreport.process_stats.json
+   1 magic-streamout.process_stats.json
+   1 klayout-streamout.process_stats.json
+   1 klayout-render.process_stats.json
+   1 magic-writelef.process_stats.json
+   1 odb-checkdesignantennaproperties.log
+   1 odb-checkdesignantennaproperties.process_stats.json
+   1 magic-drc.process_stats.json
+   1 sg13cmos5l_a21o_1.ext
+   1 sg13cmos5l_a21o_2.ext
+   1 sg13cmos5l_a21oi_1.ext
+   1 sg13cmos5l_a21oi_2.ext
+   1 sg13cmos5l_a221oi_1.ext
+   1 sg13cmos5l_a22oi_1.ext
+   1 sg13cmos5l_and2_1.ext
+   1 sg13cmos5l_and2_2.ext
+   1 sg13cmos5l_and3_1.ext
+   1 sg13cmos5l_and3_2.ext
+   1 sg13cmos5l_and4_1.ext
+   1 sg13cmos5l_and4_2.ext
+   1 sg13cmos5l_antennanp.ext
+   1 sg13cmos5l_buf_1.ext
+   1 sg13cmos5l_buf_16.ext
+   1 sg13cmos5l_buf_2.ext
+   1 sg13cmos5l_buf_4.ext
+   1 sg13cmos5l_buf_8.ext
+   1 sg13cmos5l_decap_4.ext
+   1 sg13cmos5l_decap_8.ext
+   1 sg13cmos5l_dfrbpq_1.ext
+   1 sg13cmos5l_dlygate4sd3_1.ext
+   1 sg13cmos5l_fill_1.ext
+   1 sg13cmos5l_fill_2.ext
+   1 sg13cmos5l_inv_1.ext
+   1 sg13cmos5l_inv_2.ext
+   1 sg13cmos5l_mux2_1.ext
+   1 sg13cmos5l_mux2_2.ext
+   1 sg13cmos5l_mux4_1.ext
+   1 sg13cmos5l_nand2_1.ext
+   1 sg13cmos5l_nand2_2.ext
+   1 sg13cmos5l_nand2b_1.ext
+   1 sg13cmos5l_nand2b_2.ext
+   1 sg13cmos5l_nand3_1.ext
+   1 sg13cmos5l_nand3b_1.ext
+   1 sg13cmos5l_nand4_1.ext
+   1 sg13cmos5l_nor2_1.ext
+   1 sg13cmos5l_nor2_2.ext
+   1 sg13cmos5l_nor2b_1.ext
+   1 sg13cmos5l_nor2b_2.ext
+   1 sg13cmos5l_nor3_1.ext
+   1 sg13cmos5l_nor3_2.ext
+   1 sg13cmos5l_nor4_1.ext
+   1 sg13cmos5l_nor4_2.ext
+   1 sg13cmos5l_o21ai_1.ext
+   1 sg13cmos5l_or2_1.ext
+   1 sg13cmos5l_or3_1.ext
+   1 sg13cmos5l_or3_2.ext
+   1 sg13cmos5l_or4_1.ext
+   1 sg13cmos5l_or4_2.ext
+   1 sg13cmos5l_tiehi.ext
+   1 sg13cmos5l_xnor2_1.ext
+   1 sg13cmos5l_xor2_1.ext
+   1 tt_um_hashinisraq_protoemu.ext
+   1 magic-spiceextraction.process_stats.json
+   1 netgen-lvs.process_stats.json
+   1 metrics.json
+   1 flow.log
+   1 tb.fst
+
+## all differing files
+GDS_logs/runs/wokwi/01-verilator-lint/COMMANDS
+GDS_logs/runs/wokwi/01-verilator-lint/_deps.vlt
+GDS_logs/runs/wokwi/01-verilator-lint/runtime.txt
+GDS_logs/runs/wokwi/01-verilator-lint/verilator-lint.log
+GDS_logs/runs/wokwi/01-verilator-lint/verilator-lint.process_stats.json
+GDS_logs/runs/wokwi/02-checker-linttimingconstructs/runtime.txt
+GDS_logs/runs/wokwi/03-checker-linterrors/runtime.txt
+GDS_logs/runs/wokwi/04-checker-lintwarnings/runtime.txt
+GDS_logs/runs/wokwi/05-yosys-jsonheader/extra.json
+GDS_logs/runs/wokwi/05-yosys-jsonheader/runtime.txt
+GDS_logs/runs/wokwi/05-yosys-jsonheader/yosys-jsonheader.log
+GDS_logs/runs/wokwi/05-yosys-jsonheader/yosys-jsonheader.process_stats.json
+GDS_logs/runs/wokwi/06-yosys-synthesis/extra.json
+GDS_logs/runs/wokwi/06-yosys-synthesis/runtime.txt
+GDS_logs/runs/wokwi/06-yosys-synthesis/yosys-synthesis.log
+GDS_logs/runs/wokwi/06-yosys-synthesis/yosys-synthesis.process_stats.json
+GDS_logs/runs/wokwi/07-checker-yosysunmappedcells/runtime.txt
+GDS_logs/runs/wokwi/08-checker-yosyssynthchecks/runtime.txt
+GDS_logs/runs/wokwi/09-checker-netlistassignstatements/runtime.txt
+GDS_logs/runs/wokwi/10-openroad-checksdcfiles/runtime.txt
+GDS_logs/runs/wokwi/11-openroad-checkmacroinstances/runtime.txt
+GDS_logs/runs/wokwi/12-openroad-staprepnr/nom_fast_1p32V_m40C/resolved.sdc
+GDS_logs/runs/wokwi/12-openroad-staprepnr/nom_fast_1p32V_m40C/sta.log
+GDS_logs/runs/wokwi/12-openroad-staprepnr/nom_fast_1p32V_m40C/sta.process_stats.json
+GDS_logs/runs/wokwi/12-openroad-staprepnr/nom_fast_1p32V_m40C/tt_um_hashinisraq_protoemu__nom_fast_1p32V_m40C.sdf
+GDS_logs/runs/wokwi/12-openroad-staprepnr/nom_slow_1p08V_125C/resolved.sdc
+GDS_logs/runs/wokwi/12-openroad-staprepnr/nom_slow_1p08V_125C/sta.log
+GDS_logs/runs/wokwi/12-openroad-staprepnr/nom_slow_1p08V_125C/sta.process_stats.json
+GDS_logs/runs/wokwi/12-openroad-staprepnr/nom_slow_1p08V_125C/tt_um_hashinisraq_protoemu__nom_slow_1p08V_125C.sdf
+GDS_logs/runs/wokwi/12-openroad-staprepnr/nom_typ_1p20V_25C/resolved.sdc
+GDS_logs/runs/wokwi/12-openroad-staprepnr/nom_typ_1p20V_25C/sta.log
+GDS_logs/runs/wokwi/12-openroad-staprepnr/nom_typ_1p20V_25C/sta.process_stats.json
+GDS_logs/runs/wokwi/12-openroad-staprepnr/nom_typ_1p20V_25C/tt_um_hashinisraq_protoemu__nom_typ_1p20V_25C.sdf
+GDS_logs/runs/wokwi/12-openroad-staprepnr/runtime.txt
+GDS_logs/runs/wokwi/13-openroad-floorplan/openroad-floorplan.log
+GDS_logs/runs/wokwi/13-openroad-floorplan/openroad-floorplan.process_stats.json
+GDS_logs/runs/wokwi/13-openroad-floorplan/resolved.sdc
+GDS_logs/runs/wokwi/13-openroad-floorplan/runtime.txt
+GDS_logs/runs/wokwi/14-openroad-dumprcvalues/openroad-dumprcvalues.process_stats.json
+GDS_logs/runs/wokwi/14-openroad-dumprcvalues/runtime.txt
+GDS_logs/runs/wokwi/16-odb-setpowerconnections/COMMANDS
+GDS_logs/runs/wokwi/16-odb-setpowerconnections/odb-setpowerconnections.process_stats.json
+GDS_logs/runs/wokwi/16-odb-setpowerconnections/runtime.txt
+GDS_logs/runs/wokwi/17-odb-manualmacroplacement/runtime.txt
+GDS_logs/runs/wokwi/18-openroad-cutrows/openroad-cutrows.log
+GDS_logs/runs/wokwi/18-openroad-cutrows/openroad-cutrows.process_stats.json
+GDS_logs/runs/wokwi/18-openroad-cutrows/resolved.sdc
+GDS_logs/runs/wokwi/18-openroad-cutrows/runtime.txt
+GDS_logs/runs/wokwi/19-openroad-tapendcapinsertion/openroad-tapendcapinsertion.log
+GDS_logs/runs/wokwi/19-openroad-tapendcapinsertion/openroad-tapendcapinsertion.process_stats.json
+GDS_logs/runs/wokwi/19-openroad-tapendcapinsertion/resolved.sdc
+GDS_logs/runs/wokwi/19-openroad-tapendcapinsertion/runtime.txt
+GDS_logs/runs/wokwi/21-openroad-generatepdn/openroad-generatepdn.log
+GDS_logs/runs/wokwi/21-openroad-generatepdn/openroad-generatepdn.process_stats.json
+GDS_logs/runs/wokwi/21-openroad-generatepdn/resolved.sdc
+GDS_logs/runs/wokwi/21-openroad-generatepdn/runtime.txt
+GDS_logs/runs/wokwi/27-odb-applydeftemplate/COMMANDS
+GDS_logs/runs/wokwi/27-odb-applydeftemplate/odb-applydeftemplate.process_stats.json
+GDS_logs/runs/wokwi/27-odb-applydeftemplate/runtime.txt
+GDS_logs/runs/wokwi/28-openroad-globalplacement/openroad-globalplacement.log
+GDS_logs/runs/wokwi/28-openroad-globalplacement/openroad-globalplacement.process_stats.json
+GDS_logs/runs/wokwi/28-openroad-globalplacement/resolved.sdc
+GDS_logs/runs/wokwi/28-openroad-globalplacement/runtime.txt
+GDS_logs/runs/wokwi/29-odb-writeverilogheader/odb-writeverilogheader.process_stats.json
+GDS_logs/runs/wokwi/29-odb-writeverilogheader/runtime.txt
+GDS_logs/runs/wokwi/31-openroad-stamidpnr/openroad-stamidpnr.log
+GDS_logs/runs/wokwi/31-openroad-stamidpnr/openroad-stamidpnr.process_stats.json
+GDS_logs/runs/wokwi/31-openroad-stamidpnr/resolved.sdc
+GDS_logs/runs/wokwi/31-openroad-stamidpnr/runtime.txt
+GDS_logs/runs/wokwi/32-openroad-repairdesignpostgpl/openroad-repairdesignpostgpl.log
+GDS_logs/runs/wokwi/32-openroad-repairdesignpostgpl/openroad-repairdesignpostgpl.process_stats.json
+GDS_logs/runs/wokwi/32-openroad-repairdesignpostgpl/resolved.sdc
+GDS_logs/runs/wokwi/32-openroad-repairdesignpostgpl/runtime.txt
+GDS_logs/runs/wokwi/34-openroad-detailedplacement/openroad-detailedplacement.log
+GDS_logs/runs/wokwi/34-openroad-detailedplacement/openroad-detailedplacement.process_stats.json
+GDS_logs/runs/wokwi/34-openroad-detailedplacement/resolved.sdc
+GDS_logs/runs/wokwi/34-openroad-detailedplacement/runtime.txt
+GDS_logs/runs/wokwi/35-openroad-cts/openroad-cts.log
+GDS_logs/runs/wokwi/35-openroad-cts/openroad-cts.process_stats.json
+GDS_logs/runs/wokwi/35-openroad-cts/resolved.sdc
+GDS_logs/runs/wokwi/35-openroad-cts/runtime.txt
+GDS_logs/runs/wokwi/36-openroad-stamidpnr-1/openroad-stamidpnr-1.log
+GDS_logs/runs/wokwi/36-openroad-stamidpnr-1/openroad-stamidpnr-1.process_stats.json
+GDS_logs/runs/wokwi/36-openroad-stamidpnr-1/resolved.sdc
+GDS_logs/runs/wokwi/36-openroad-stamidpnr-1/runtime.txt
+GDS_logs/runs/wokwi/37-openroad-resizertimingpostcts/openroad-resizertimingpostcts.log
+GDS_logs/runs/wokwi/37-openroad-resizertimingpostcts/openroad-resizertimingpostcts.process_stats.json
+GDS_logs/runs/wokwi/37-openroad-resizertimingpostcts/resolved.sdc
+GDS_logs/runs/wokwi/37-openroad-resizertimingpostcts/runtime.txt
+GDS_logs/runs/wokwi/38-openroad-stamidpnr-2/openroad-stamidpnr-2.log
+GDS_logs/runs/wokwi/38-openroad-stamidpnr-2/openroad-stamidpnr-2.process_stats.json
+GDS_logs/runs/wokwi/38-openroad-stamidpnr-2/resolved.sdc
+GDS_logs/runs/wokwi/38-openroad-stamidpnr-2/runtime.txt
+GDS_logs/runs/wokwi/39-openroad-globalrouting/openroad-globalrouting.log
+GDS_logs/runs/wokwi/39-openroad-globalrouting/openroad-globalrouting.process_stats.json
+GDS_logs/runs/wokwi/39-openroad-globalrouting/or_metrics_out.json
+GDS_logs/runs/wokwi/39-openroad-globalrouting/resolved.sdc
+GDS_logs/runs/wokwi/39-openroad-globalrouting/runtime.txt
+GDS_logs/runs/wokwi/39-openroad-globalrouting/state_out.json
+GDS_logs/runs/wokwi/40-openroad-checkantennas/openroad-checkantennas.log
+GDS_logs/runs/wokwi/40-openroad-checkantennas/openroad-checkantennas.process_stats.json
+GDS_logs/runs/wokwi/40-openroad-checkantennas/resolved.sdc
+GDS_logs/runs/wokwi/40-openroad-checkantennas/runtime.txt
+GDS_logs/runs/wokwi/40-openroad-checkantennas/state_in.json
+GDS_logs/runs/wokwi/40-openroad-checkantennas/state_out.json
+GDS_logs/runs/wokwi/41-odb-diodesonports/state_in.json
+GDS_logs/runs/wokwi/41-odb-diodesonports/state_out.json
+GDS_logs/runs/wokwi/42-openroad-repairantennas/1-openroad-diodeinsertion/openroad-diodeinsertion.log
+GDS_logs/runs/wokwi/42-openroad-repairantennas/1-openroad-diodeinsertion/openroad-diodeinsertion.process_stats.json
+GDS_logs/runs/wokwi/42-openroad-repairantennas/1-openroad-diodeinsertion/or_metrics_out.json
+GDS_logs/runs/wokwi/42-openroad-repairantennas/1-openroad-diodeinsertion/resolved.sdc
+GDS_logs/runs/wokwi/42-openroad-repairantennas/1-openroad-diodeinsertion/runtime.txt
+GDS_logs/runs/wokwi/42-openroad-repairantennas/1-openroad-diodeinsertion/state_in.json
+GDS_logs/runs/wokwi/42-openroad-repairantennas/1-openroad-diodeinsertion/state_out.json
+GDS_logs/runs/wokwi/42-openroad-repairantennas/2-openroad-checkantennas/openroad-checkantennas.log
+GDS_logs/runs/wokwi/42-openroad-repairantennas/2-openroad-checkantennas/openroad-checkantennas.process_stats.json
+GDS_logs/runs/wokwi/42-openroad-repairantennas/2-openroad-checkantennas/resolved.sdc
+GDS_logs/runs/wokwi/42-openroad-repairantennas/2-openroad-checkantennas/runtime.txt
+GDS_logs/runs/wokwi/42-openroad-repairantennas/2-openroad-checkantennas/state_in.json
+GDS_logs/runs/wokwi/42-openroad-repairantennas/2-openroad-checkantennas/state_out.json
+GDS_logs/runs/wokwi/42-openroad-repairantennas/runtime.txt
+GDS_logs/runs/wokwi/42-openroad-repairantennas/state_in.json
+GDS_logs/runs/wokwi/42-openroad-repairantennas/state_out.json
+GDS_logs/runs/wokwi/43-openroad-stamidpnr-3/openroad-stamidpnr-3.log
+GDS_logs/runs/wokwi/43-openroad-stamidpnr-3/openroad-stamidpnr-3.process_stats.json
+GDS_logs/runs/wokwi/43-openroad-stamidpnr-3/resolved.sdc
+GDS_logs/runs/wokwi/43-openroad-stamidpnr-3/runtime.txt
+GDS_logs/runs/wokwi/43-openroad-stamidpnr-3/state_in.json
+GDS_logs/runs/wokwi/43-openroad-stamidpnr-3/state_out.json
+GDS_logs/runs/wokwi/44-openroad-detailedrouting/openroad-detailedrouting.log
+GDS_logs/runs/wokwi/44-openroad-detailedrouting/openroad-detailedrouting.process_stats.json
+GDS_logs/runs/wokwi/44-openroad-detailedrouting/or_metrics_out.json
+GDS_logs/runs/wokwi/44-openroad-detailedrouting/resolved.sdc
+GDS_logs/runs/wokwi/44-openroad-detailedrouting/runtime.txt
+GDS_logs/runs/wokwi/44-openroad-detailedrouting/state_in.json
+GDS_logs/runs/wokwi/44-openroad-detailedrouting/state_out.json
+GDS_logs/runs/wokwi/45-odb-removeroutingobstructions/state_in.json
+GDS_logs/runs/wokwi/45-odb-removeroutingobstructions/state_out.json
+GDS_logs/runs/wokwi/46-openroad-checkantennas-1/openroad-checkantennas-1.log
+GDS_logs/runs/wokwi/46-openroad-checkantennas-1/openroad-checkantennas-1.process_stats.json
+GDS_logs/runs/wokwi/46-openroad-checkantennas-1/resolved.sdc
+GDS_logs/runs/wokwi/46-openroad-checkantennas-1/runtime.txt
+GDS_logs/runs/wokwi/46-openroad-checkantennas-1/state_in.json
+GDS_logs/runs/wokwi/46-openroad-checkantennas-1/state_out.json
+GDS_logs/runs/wokwi/47-checker-trdrc/state_in.json
+GDS_logs/runs/wokwi/47-checker-trdrc/state_out.json
+GDS_logs/runs/wokwi/48-odb-reportdisconnectedpins/COMMANDS
+GDS_logs/runs/wokwi/48-odb-reportdisconnectedpins/odb-reportdisconnectedpins.process_stats.json
+GDS_logs/runs/wokwi/48-odb-reportdisconnectedpins/runtime.txt
+GDS_logs/runs/wokwi/48-odb-reportdisconnectedpins/state_in.json
+GDS_logs/runs/wokwi/48-odb-reportdisconnectedpins/state_out.json
+GDS_logs/runs/wokwi/49-checker-disconnectedpins/state_in.json
+GDS_logs/runs/wokwi/49-checker-disconnectedpins/state_out.json
+GDS_logs/runs/wokwi/50-odb-reportwirelength/odb-reportwirelength.process_stats.json
+GDS_logs/runs/wokwi/50-odb-reportwirelength/runtime.txt
+GDS_logs/runs/wokwi/50-odb-reportwirelength/state_in.json
+GDS_logs/runs/wokwi/50-odb-reportwirelength/state_out.json
+GDS_logs/runs/wokwi/51-checker-wirelength/state_in.json
+GDS_logs/runs/wokwi/51-checker-wirelength/state_out.json
+GDS_logs/runs/wokwi/52-openroad-fillinsertion/openroad-fillinsertion.log
+GDS_logs/runs/wokwi/52-openroad-fillinsertion/openroad-fillinsertion.process_stats.json
+GDS_logs/runs/wokwi/52-openroad-fillinsertion/resolved.sdc
+GDS_logs/runs/wokwi/52-openroad-fillinsertion/runtime.txt
+GDS_logs/runs/wokwi/52-openroad-fillinsertion/state_in.json
+GDS_logs/runs/wokwi/52-openroad-fillinsertion/state_out.json
+GDS_logs/runs/wokwi/53-odb-cellfrequencytables/COMMANDS
+GDS_logs/runs/wokwi/53-odb-cellfrequencytables/buffer_list.process_stats.json
+GDS_logs/runs/wokwi/53-odb-cellfrequencytables/odb-cellfrequencytables.process_stats.json
+GDS_logs/runs/wokwi/53-odb-cellfrequencytables/runtime.txt
+GDS_logs/runs/wokwi/53-odb-cellfrequencytables/state_in.json
+GDS_logs/runs/wokwi/53-odb-cellfrequencytables/state_out.json
+GDS_logs/runs/wokwi/54-openroad-rcx/nom/rcx.process_stats.json
+GDS_logs/runs/wokwi/54-openroad-rcx/nom/tt_um_hashinisraq_protoemu.nom.spef
+GDS_logs/runs/wokwi/54-openroad-rcx/runtime.txt
+GDS_logs/runs/wokwi/54-openroad-rcx/state_in.json
+GDS_logs/runs/wokwi/54-openroad-rcx/state_out.json
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/COMMANDS
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_fast_1p32V_m40C/filter_unannotated.process_stats.json
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_fast_1p32V_m40C/resolved.sdc
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_fast_1p32V_m40C/sta.log
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_fast_1p32V_m40C/sta.process_stats.json
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_fast_1p32V_m40C/tt_um_hashinisraq_protoemu__nom_fast_1p32V_m40C.sdf
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_slow_1p08V_125C/filter_unannotated.process_stats.json
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_slow_1p08V_125C/resolved.sdc
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_slow_1p08V_125C/sta.log
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_slow_1p08V_125C/sta.process_stats.json
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_slow_1p08V_125C/tt_um_hashinisraq_protoemu__nom_slow_1p08V_125C.sdf
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_typ_1p20V_25C/filter_unannotated.process_stats.json
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_typ_1p20V_25C/resolved.sdc
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_typ_1p20V_25C/sta.log
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_typ_1p20V_25C/sta.process_stats.json
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/nom_typ_1p20V_25C/tt_um_hashinisraq_protoemu__nom_typ_1p20V_25C.sdf
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/runtime.txt
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/state_in.json
+GDS_logs/runs/wokwi/55-openroad-stapostpnr/state_out.json
+GDS_logs/runs/wokwi/56-openroad-irdropreport/openroad-irdropreport.log
+GDS_logs/runs/wokwi/56-openroad-irdropreport/openroad-irdropreport.process_stats.json
+GDS_logs/runs/wokwi/56-openroad-irdropreport/resolved.sdc
+GDS_logs/runs/wokwi/56-openroad-irdropreport/runtime.txt
+GDS_logs/runs/wokwi/56-openroad-irdropreport/state_in.json
+GDS_logs/runs/wokwi/56-openroad-irdropreport/state_out.json
+GDS_logs/runs/wokwi/57-magic-streamout/magic-streamout.process_stats.json
+GDS_logs/runs/wokwi/57-magic-streamout/runtime.txt
+GDS_logs/runs/wokwi/57-magic-streamout/state_in.json
+GDS_logs/runs/wokwi/57-magic-streamout/state_out.json
+GDS_logs/runs/wokwi/57-magic-streamout/tt_um_hashinisraq_protoemu.mag
+GDS_logs/runs/wokwi/57-magic-streamout/tt_um_hashinisraq_protoemu.magic.gds
+GDS_logs/runs/wokwi/58-klayout-streamout/klayout-streamout.process_stats.json
+GDS_logs/runs/wokwi/58-klayout-streamout/runtime.txt
+GDS_logs/runs/wokwi/58-klayout-streamout/state_in.json
+GDS_logs/runs/wokwi/58-klayout-streamout/state_out.json
+GDS_logs/runs/wokwi/58-klayout-streamout/tt_um_hashinisraq_protoemu.gds
+GDS_logs/runs/wokwi/58-klayout-streamout/tt_um_hashinisraq_protoemu.klayout.gds
+GDS_logs/runs/wokwi/59-klayout-render/klayout-render.process_stats.json
+GDS_logs/runs/wokwi/59-klayout-render/runtime.txt
+GDS_logs/runs/wokwi/59-klayout-render/state_in.json
+GDS_logs/runs/wokwi/59-klayout-render/state_out.json
+GDS_logs/runs/wokwi/60-magic-writelef/magic-writelef.process_stats.json
+GDS_logs/runs/wokwi/60-magic-writelef/runtime.txt
+GDS_logs/runs/wokwi/60-magic-writelef/state_in.json
+GDS_logs/runs/wokwi/60-magic-writelef/state_out.json
+GDS_logs/runs/wokwi/61-odb-checkdesignantennaproperties/odb-checkdesignantennaproperties.log
+GDS_logs/runs/wokwi/61-odb-checkdesignantennaproperties/odb-checkdesignantennaproperties.process_stats.json
+GDS_logs/runs/wokwi/61-odb-checkdesignantennaproperties/runtime.txt
+GDS_logs/runs/wokwi/61-odb-checkdesignantennaproperties/state_in.json
+GDS_logs/runs/wokwi/61-odb-checkdesignantennaproperties/state_out.json
+GDS_logs/runs/wokwi/62-magic-drc/magic-drc.process_stats.json
+GDS_logs/runs/wokwi/62-magic-drc/runtime.txt
+GDS_logs/runs/wokwi/62-magic-drc/state_in.json
+GDS_logs/runs/wokwi/62-magic-drc/state_out.json
+GDS_logs/runs/wokwi/63-checker-magicdrc/state_in.json
+GDS_logs/runs/wokwi/63-checker-magicdrc/state_out.json
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_a21o_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_a21o_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_a21oi_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_a21oi_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_a221oi_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_a22oi_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_and2_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_and2_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_and3_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_and3_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_and4_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_and4_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_antennanp.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_buf_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_buf_16.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_buf_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_buf_4.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_buf_8.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_decap_4.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_decap_8.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_dfrbpq_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_dlygate4sd3_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_fill_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_fill_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_inv_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_inv_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_mux2_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_mux2_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_mux4_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nand2_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nand2_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nand2b_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nand2b_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nand3_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nand3b_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nand4_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nor2_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nor2_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nor2b_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nor2b_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nor3_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nor3_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nor4_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_nor4_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_o21ai_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_or2_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_or3_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_or3_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_or4_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_or4_2.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_tiehi.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_xnor2_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/sg13cmos5l_xor2_1.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/extraction/tt_um_hashinisraq_protoemu.ext
+GDS_logs/runs/wokwi/64-magic-spiceextraction/magic-spiceextraction.process_stats.json
+GDS_logs/runs/wokwi/64-magic-spiceextraction/runtime.txt
+GDS_logs/runs/wokwi/64-magic-spiceextraction/state_in.json
+GDS_logs/runs/wokwi/64-magic-spiceextraction/state_out.json
+GDS_logs/runs/wokwi/65-checker-illegaloverlap/state_in.json
+GDS_logs/runs/wokwi/65-checker-illegaloverlap/state_out.json
+GDS_logs/runs/wokwi/66-netgen-lvs/netgen-lvs.process_stats.json
+GDS_logs/runs/wokwi/66-netgen-lvs/runtime.txt
+GDS_logs/runs/wokwi/66-netgen-lvs/state_in.json
+GDS_logs/runs/wokwi/66-netgen-lvs/state_out.json
+GDS_logs/runs/wokwi/67-checker-lvs/state_in.json
+GDS_logs/runs/wokwi/67-checker-lvs/state_out.json
+GDS_logs/runs/wokwi/68-checker-setupviolations/state_in.json
+GDS_logs/runs/wokwi/68-checker-setupviolations/state_out.json
+GDS_logs/runs/wokwi/69-checker-holdviolations/state_in.json
+GDS_logs/runs/wokwi/69-checker-holdviolations/state_out.json
+GDS_logs/runs/wokwi/70-checker-maxslewviolations/runtime.txt
+GDS_logs/runs/wokwi/70-checker-maxslewviolations/state_in.json
+GDS_logs/runs/wokwi/70-checker-maxslewviolations/state_out.json
+GDS_logs/runs/wokwi/71-checker-maxcapviolations/runtime.txt
+GDS_logs/runs/wokwi/71-checker-maxcapviolations/state_in.json
+GDS_logs/runs/wokwi/71-checker-maxcapviolations/state_out.json
+GDS_logs/runs/wokwi/72-misc-reportmanufacturability/runtime.txt
+GDS_logs/runs/wokwi/72-misc-reportmanufacturability/state_in.json
+GDS_logs/runs/wokwi/72-misc-reportmanufacturability/state_out.json
+GDS_logs/runs/wokwi/final/commit_id.json
+GDS_logs/runs/wokwi/final/gds/tt_um_hashinisraq_protoemu.gds
+GDS_logs/runs/wokwi/final/klayout_gds/tt_um_hashinisraq_protoemu.klayout.gds
+GDS_logs/runs/wokwi/final/mag/tt_um_hashinisraq_protoemu.mag
+GDS_logs/runs/wokwi/final/mag_gds/tt_um_hashinisraq_protoemu.magic.gds
+GDS_logs/runs/wokwi/final/metrics.csv
+GDS_logs/runs/wokwi/final/metrics.json
+GDS_logs/runs/wokwi/final/sdf/nom_fast_1p32V_m40C/tt_um_hashinisraq_protoemu__nom_fast_1p32V_m40C.sdf
+GDS_logs/runs/wokwi/final/sdf/nom_slow_1p08V_125C/tt_um_hashinisraq_protoemu__nom_slow_1p08V_125C.sdf
+GDS_logs/runs/wokwi/final/sdf/nom_typ_1p20V_25C/tt_um_hashinisraq_protoemu__nom_typ_1p20V_25C.sdf
+GDS_logs/runs/wokwi/final/spef/nom/tt_um_hashinisraq_protoemu.nom.spef
+GDS_logs/runs/wokwi/flow.log
+gatelevel_test_results/results.xml
+gatelevel_test_results/tb.fst
+precheck_reports/results.xml
+tt_submission/tt_submission/commit_id.json
+tt_submission/tt_submission/stats/metrics.csv
+tt_submission/tt_submission/tt_um_hashinisraq_protoemu.gds
+tt_submission/tt_submission/tt_um_hashinisraq_protoemu.nom.spef

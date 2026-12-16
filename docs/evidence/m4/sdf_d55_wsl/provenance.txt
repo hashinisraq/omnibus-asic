@@ -1,0 +1,7 @@
+netlist  a47ef443c124168a3d71f941fb11198f6b11f3838d2c7861ce0772d12aeb9f56  /home/hashinisraq/m4_m/tt_um_hashinisraq_protoemu.nl.v (simulated copy: /home/hashinisraq/m4_sdf_out/netlist.v)
+pdk      IHP-Open-PDK e73adb4045731ddec21634146d536380057f6a26
+iverilog Icarus Verilog version 12.0 (stable) ()
+cocotb   2.1.0
+sdf nom_fast_1p32V_m40C 429ca48aac38ef4cb0e036a6d646d1a5214f1bfe858fda0ef2602796299bc899  /home/hashinisraq/m4_m/55-openroad-stapostpnr/nom_fast_1p32V_m40C/tt_um_hashinisraq_protoemu__nom_fast_1p32V_m40C.sdf
+sdf nom_typ_1p20V_25C a302ff2f78ec075d0e69d07fae7dbbad8bccc49360c9f25ecfaffd2c2d1938fd  /home/hashinisraq/m4_m/55-openroad-stapostpnr/nom_typ_1p20V_25C/tt_um_hashinisraq_protoemu__nom_typ_1p20V_25C.sdf
+sdf nom_slow_1p08V_125C 4548c382df5819c35c83793c2bf691ec2a397a6e665055bc9fffbc69b9e156fc  /home/hashinisraq/m4_m/55-openroad-stapostpnr/nom_slow_1p08V_125C/tt_um_hashinisraq_protoemu__nom_slow_1p08V_125C.sdf

@@ -20,5 +20,9 @@ endif
 ifeq ($(MON_SELFTEST),1)
 COMPILE_ARGS += -DMON_SELFTEST
 endif
+# GL_DUMP=<file.vcd> DUMP_T0=<ns> DUMP_T1=<ns>: debug waveform windows (tb_sdf.v), off by default.
+ifneq ($(GL_DUMP),)
+COMPILE_ARGS += -DGL_DUMP=\"$(GL_DUMP)\" -DDUMP_T0=$(DUMP_T0) -DDUMP_T1=$(DUMP_T1)
+endif
 export SDF_CORNER GLITCH_OUT MON_SELFTEST
 include $(shell cocotb-config --makefiles)/Makefile.sim

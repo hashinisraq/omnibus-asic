@@ -28,6 +28,16 @@ module tb ();
   initial $sdf_annotate(`SDF_FILE, user_project);
 `endif
 
+`ifdef GL_DUMP
+  // debug only, never set by run_gl_sdf.sh: VCD of the whole design in two 300 ns windows
+  // starting at DUMP_T0 and DUMP_T1 (ns), to look at a reported pulse
+  initial begin
+    $dumpfile(`GL_DUMP); $dumpvars(0, tb); $dumpoff;
+    #(`DUMP_T0) $dumpon; #300 $dumpoff;
+    #(`DUMP_T1 - `DUMP_T0 - 300) $dumpon; #300 $dumpoff;
+  end
+`endif
+
   parameter real GLITCH_PS = 33334.0;
 `ifdef MON_SELFTEST
   // monitor self-test: a 1 ns pulse on uo_out[0] as seen by the monitor, 50 us after start

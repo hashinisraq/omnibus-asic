@@ -38,10 +38,13 @@ python3 prep.py models $PDK/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog "
 rm -f "$OUT/exit.txt"; [ $P_ONLY = 1 ] || rm -f "$OUT/glitch_report.txt"
 [ $P_ONLY = 1 ] && echo "PASSES_ONLY=1: self-test and full suite skipped" >> "$OUT/provenance.txt"
 # monitor sensitivity: a 1 ns pulse injected into the monitored outputs must be reported
-[ $P_ONLY = 1 ] || make NOSDF=1 MON_SELFTEST=1 SDF_CORNER= SIM_BUILD=sim_build/selftest NETLIST="$NL" MODELS="$OUT/models" \
-  COCOTB_RESULTS_FILE="$OUT/results_selftest.xml" GLITCH_OUT="$OUT/selftest.txt" \
-  COCOTB_TEST_FILTER='test_host_readback\|test_zz' > "$OUT/sim_selftest.log" 2>&1
-[ $P_ONLY = 1 ] || echo "selftest exit $?" >> "$OUT/exit.txt"
+# (the exit code is taken right after make: '[ ... ] || echo $?' would report the test)
+if [ $P_ONLY != 1 ]; then
+  make NOSDF=1 MON_SELFTEST=1 SDF_CORNER= SIM_BUILD=sim_build/selftest NETLIST="$NL" MODELS="$OUT/models" \
+    COCOTB_RESULTS_FILE="$OUT/results_selftest.xml" GLITCH_OUT="$OUT/selftest.txt" \
+    COCOTB_TEST_FILTER='test_host_readback\|test_zz' > "$OUT/sim_selftest.log" 2>&1
+  echo "selftest exit $?" >> "$OUT/exit.txt"
+fi
 for c in $CORNERS; do
   sdf=$(ls "$STA/$c"/*.sdf)
   echo "sdf $c $(sha256sum "$sdf")" >> "$OUT/provenance.txt"
