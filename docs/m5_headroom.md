@@ -480,7 +480,8 @@ run is investigated, not retried unchanged. Options for review (none implemented
 
 Decided at review: R1c as an isolated experiment; R2 stays the fallback; R1b is not rerun and
 the resizer margin is not changed. Branch `grt-r1c` from `grt-r1b` (`22953b4`): RTL and
-verification `c324446`. Evidence: `docs/evidence/m5/r1c/`.
+verification `b97dffd` (`c324446` holds only the r1b -> r1c renames; all checks below ran on
+the sources committed in `b97dffd`, byte-identical; mutation results `89ff8ea`). Evidence: `docs/evidence/m5/r1c/`.
 
 Change from R1b (src/pe_engine.v, pe_imem only): the write-data flip-flop `wd_q` is replaced
 by a latch `wd_l`, transparent while clk is low. It takes wdata in the second half of the
@@ -527,7 +528,7 @@ hold (+0.2 ns plus skew).
    - Whole engine vs `7b674ee` with pe_imem replaced by the M4 memory: **PASS**, N = 3
      8,390 / 0 unproven, N = 4 10,856 / 0 unproven.
    - Compatibility proof with the substitution: **PASS**, 7,989 / 7,989.
-   - Baseline regression (sandbox, `c324446`): 17 of 18 steps PASS; formal 13 of 14 PASS;
+   - Baseline regression (sandbox, `b97dffd` sources): 17 of 18 steps PASS; formal 13 of 14 PASS;
      `compat_equiv` fails only because its SAT steps cannot model latches (as for R1b), and
      passes with the substitution above.
 4. Negative controls and gate-level phase tests:

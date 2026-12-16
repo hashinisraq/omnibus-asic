@@ -1,3 +1,4 @@
+# Note: the script records HEAD (c324446) but runs the working tree; the working-tree sources were byte-identical to b97dffd (committed afterwards).
 baseline regression of c3244463725328d43a1be8375ab5975eb9500929 -> /tmp/r1c_base
 PASS  golden_manifest                  0s  (golden_manifest.log)
 PASS  model_tests                     20s  (model_tests.log)
