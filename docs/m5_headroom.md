@@ -91,7 +91,7 @@ Branches (each from `exp-m4-d55` `7b674ee`; only the listed files differ):
 | Run | Branch | Commit | Files changed vs `7b674ee` |
 |---|---|---|---|
 | R0 | `grt-r0` | `49eea5f` | `.github/workflows/grt_exp.yaml` (the measurement workflow) |
-| R1 | `grt-r1` | `47f019b` | workflow + `src/pe_engine.v` (latch instruction memory) |
+| R1 | `grt-r1` | `79b2ecf` | workflow + `src/pe_engine.v` (latch instruction memory; LATCH lint waived, row enable renamed after the first run failed lint) |
 | R2 | `grt-r2` | `015a3ee` | workflow + `src/pe_engine.v` (24 words) |
 | R3 | `grt-r3` | `89fd199` | workflow + `src/project.v` (N = 2) |
 
@@ -143,7 +143,84 @@ flow for all four. LibreLane's per-flop tie cells are not in these counts. Evide
 - In the routed flow each of the 1,536 R1 memory bits also loses its tie cell (latches have
   no reset pin), so R1's instance reduction in LibreLane should exceed the synthesis -10.1 %.
 
-### 5.2 Global routing: OPEN (runs pending)
+### 5.2 Physical results (full gds runs)
+
+The `grt_exp` workflow failed on its first use (`runs/wokwi` missing). The user instead ran
+the full gds workflow on each branch; the place and global-route data below come from those
+runs, and the runs also went through detailed routing and sign-off checks. Same flow, pins
+and density 55 as d55. Evidence: `docs/evidence/m5/grt_runs_metrics.txt` (extracted from the
+job logs by `verif/physical/extract_run_metrics.py`). Step times are from step start times in
+the log.
+
+| Run | gds run | Result |
+|---|---|---|
+| R0 | 49325687972 | gds success. Calibration: all 64 key log lines identical to d55 49138494915 |
+| R1 | 49733316791 | gds failed at the final timing checkers (setup, hold); routing, DRC, LVS, antenna passed; precheck and gl_test skipped |
+| R1 (first) | 49325719900 | failed in lint (32 `%Error-LATCH`); kept as history |
+| R2 | 49325779602 | gds success; timing, DRC, LVS clean |
+| R3 | 49325806065 | gds success; gl_test fails as expected (tests need 3 engines) |
+
+| Metric | R0 | R1 | R2 | R3 |
+|---|---|---|---|---|
+| Instances at placement | 39,099 | 34,663 (-11.3 %) | 37,379 (-4.4 %) | 22,405 (-42.7 %) |
+| tiehi | 3,270 | 1,743 | 2,886 | 2,260 |
+| Latches (`dlhq_1`) | 0 | 1,536 | 0 | 0 |
+| Placement utilization | 47.23 % | 40.49 % | 44.18 % | 28.86 % |
+| GRT Metal2 | 78.18 % | 60.78 % | 58.57 % | 33.52 % |
+| GRT Metal3 | 89.73 % | 73.18 % | 72.89 % | 41.29 % |
+| GRT Metal4 | 29.73 % | 11.66 % | 11.42 % | 5.26 % |
+| GRT total overflow | 18,841 | 77 | 45 | 0 |
+| Routed wirelength (µm) | 3,171,498 | 2,438,013 (-23.1 %) | 2,439,833 (-23.1 %) | 1,397,182 (-55.9 %) |
+| Detailed routing | 146 min | 72 min | 46 min | 35 min |
+| Setup (slow corner) | clean (WS 6.74 ns) | FAIL: 69 reg-to-reg violations | clean | clean |
+| Hold (fast corner) | clean (WS 0.001 ns) | FAIL: 3 violations | clean | clean |
+| DRC / LVS / antenna | pass | pass | pass | pass |
+
+R1 notes:
+- The tie and latch counts confirm 5.1: 1,743 ties (one per remaining flip-flop) and 1,536
+  latches.
+- The log's timing table truncates the slack columns; the worst slacks and the failing paths
+  are in the run artifact (`GDS_logs`: `runs/wokwi/final/metrics.json` and the
+  `*-openroad-stapostpnr` reports). Until those are read, the cause is a hypothesis: the row
+  enable is `imem_we_q && addr match && !clk`, a clock gated in plain logic. With the generic
+  SDC, OpenSTA checks it as clock gating: the registered enable must settle within the
+  half cycle before the falling edge (setup) and must not change until the clock edge
+  reaches the gate (hold, where clock-tree delay to the gate exceeds the enable's fast path).
+  That fits violations at the slow corner for setup and the fast corner for hold.
+- The reported maximum clock frequencies (55.6 MHz slow) are for full-cycle paths and do not
+  cover these checks.
+
+### 5.2.1 Comparison and recommendation (feasibility only; no sign-off claim)
+
+- R0 reproduces d55 exactly, so the comparisons are normalized.
+- Routability: R1 and R2 reach the same level (Metal3 73 %, overflow under 100, wirelength
+  -23 %), against 89.7 % and 18,841 for R0. Either one gives M5 real headroom: about 16
+  percentage points of Metal3 and half the detailed-routing time.
+- R1 keeps the full capability (32 words, no ISA, assembler, host or program change) and has
+  the larger area margin (utilization 40.5 % vs 44.2 %). It is not clean as built: it fails
+  setup and hold, both most likely in the ad hoc latch enable, and it adds the latch
+  verification burden of 5.3.
+- R2 is clean as built but removes words 24 to 31 and changes the ISA, assembler, host range
+  and documentation; `cec_tx.asm` (28 words) would no longer fit.
+- R3 is a scaling bound only (removes a third of the product's concurrency).
+
+Recommendation: R1 is the strongest candidate on capability and routing, subject to one
+condition: its timing failures must be shown to come from the enable structure and be fixable
+without losing the routing gain. R2 is the fallback if R1 cannot meet that condition. Neither
+is adopted by this report.
+
+Next step for R1 (no RTL change made here): read the R1 artifact's STA reports to confirm
+the failing endpoints. If they are the row enables, the candidate fix is a library
+clock-gating cell per row (or an equivalent glitch-free gated-enable structure), then a new
+isolated R1b run. The adoption plan for R1, for a separate decision, if it passes:
+1. RTL review of the latch memory and its enable.
+2. Latch write and read timing proof: STA clean at all corners with an SDC that constrains
+   the gated enables, plus gate-level SDF simulation at three corners with writes at every
+   phase relation.
+3. Initialization semantics: unknown at power-up, as today (documented imem residual);
+   no change to the compatibility statement.
+4. Full regression, formal (latches in the model) and mutation, on WSL.
+5. A complete physical run with precheck and gl_test, and a routed comparison against d55.
 
 ### 5.3 Capability and verification implications (for any later decision)
 

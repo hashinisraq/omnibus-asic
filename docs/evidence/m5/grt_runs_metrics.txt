@@ -1,0 +1,43 @@
+# Source: gds job logs (gh api .../jobs/<id>/logs). Runs: R0 49325687972, R1 49733316791 (grt-r1 79b2ecf), R2 49325779602, R3 49325806065.
+# Extractor: verif/physical/extract_run_metrics.py.
+R0 {'tiehi': '3270', 'inst': '39099', 'util': '47.230', 'grt_Metal2': '78.18% ovf 62', 'grt_Metal3': '89.73% ovf 18583', 'grt_Metal4': '29.73% ovf 196', 'grt_Total': '67.70% ovf 18841', 'wl': '3171498'} {'OpenROAD.GlobalRouting': ('15:52:00', '15:58:56'), 'OpenROAD.DetailedRouting': ('16:00:28', '18:26:11'), 'OpenROAD.STAPostPNR': ('18:26:38', '18:27:05')}
+R1 {'tiehi': '1743', 'inst': '34663', 'util': '40.491', 'grt_Metal2': '60.78% ovf 0', 'grt_Metal3': '73.18% ovf 77', 'grt_Metal4': '11.66% ovf 0', 'grt_Total': '50.42% ovf 77', 'wl': '2438013', 'viol': ['Setup violations found in the following', 'Hold violations found in the following']} {'OpenROAD.GlobalRouting': ('06:41:51', '06:53:42'), 'OpenROAD.DetailedRouting': ('06:55:09', '08:06:39'), 'OpenROAD.STAPostPNR': ('08:07:04', '08:08:08')}
+R2 {'tiehi': '2886', 'inst': '37379', 'util': '44.184', 'grt_Metal2': '58.57% ovf 0', 'grt_Metal3': '72.89% ovf 44', 'grt_Metal4': '11.42% ovf 1', 'grt_Total': '49.55% ovf 45', 'wl': '2439833'} {'OpenROAD.GlobalRouting': ('15:51:28', '15:53:59'), 'OpenROAD.DetailedRouting': ('15:54:51', '16:41:04'), 'OpenROAD.STAPostPNR': ('16:41:24', '16:41:50')}
+R3 {'tiehi': '2260', 'inst': '22405', 'util': '28.863', 'grt_Metal2': '33.52% ovf 0', 'grt_Metal3': '41.29% ovf 0', 'grt_Metal4': '5.26% ovf 0', 'grt_Total': '27.80% ovf 0', 'wl': '1397182'} {'OpenROAD.GlobalRouting': ('15:51:06', '15:51:13'), 'OpenROAD.DetailedRouting': ('15:51:48', '16:27:06'), 'OpenROAD.STAPostPNR': ('16:27:24', '16:27:45')}
+
+# R1 final STA summary table (rich table, columns truncated by the log width):
+                    8V_125C/filter_unannotated.log'…                            
+┏━━━━━━━━━━━━━━━━━━━━━━┳━━━━┳━━━━┳━━━━┳━━━━┳━━━┳━━━━┳━━━┳━━━━┳━━━┳━━━━┳━━━┳━━━━┓
+┃                      ┃    ┃    ┃    ┃    ┃   ┃    ┃   ┃    ┃   ┃    ┃ … ┃ M… ┃
+┃                      ┃ H… ┃ ←  ┃ H… ┃ H… ┃ ← ┃ S… ┃ ← ┃ S… ┃ … ┃ ←  ┃ … ┃ S… ┃
+┃ Corner/Group         ┃ WS ┃ R… ┃ T… ┃ V… ┃ … ┃ WS ┃ … ┃ T… ┃ … ┃ R… ┃ … ┃ V… ┃
+┡━━━━━━━━━━━━━━━━━━━━━━╇━━━━╇━━━━╇━━━━╇━━━━╇━━━╇━━━━╇━━━╇━━━━╇━━━╇━━━━╇━━━╇━━━━┩
+│ Overall              │ -… │ -… │ -… │ 3  │ 3 │ -… │ … │ -… │ … │ 69 │ … │ 1… │
+│ nom_fast_1p32V_m40C  │ -… │ -… │ -… │ 3  │ 3 │ 8… │ … │ 0… │ 0 │ 0  │ … │ 0  │
+│ nom_slow_1p08V_125C  │ 0… │ 0… │ 0… │ 0  │ 0 │ -… │ … │ -… │ … │ 69 │ … │ 1… │
+│ nom_typ_1p20V_25C    │ 0… │ 0… │ 0… │ 0  │ 0 │ 4… │ … │ 0… │ 0 │ 0  │ … │ 3  │
+└──────────────────────┴────┴────┴────┴────┴───┴────┴───┴────┴───┴────┴───┴────┘
+Possible Clock Frequencies
+┏━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━┓
+┃ Corner/Clock Name    ┃ clk      ┃
+┡━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━┩
+│ nom_fast_1p32V_m40C  │ 131.3927 │
+│ nom_slow_1p08V_125C  │ 55.5758  │
+│ nom_typ_1p20V_25C    │ 87.2620  │
+│ Worst Corner         │ 55.5758  │
+
+# R1 deferred errors:
+                    One or more deferred errors were                            
+                    encountered:                                                
+                    Setup violations found in the following                     
+                    corners:                                                    
+                    * nom_slow_1p08V_125C                                       
+                    Hold violations found in the following                      
+                    corners:                                                    
+                    * nom_fast_1p32V_m40C                                       
+[09:21:52] ERROR    LibreLane will now quit.                     __main__.py:190
+2026-12-16 09:21:53,442 - project    - ERROR    - harden failed
+# R1 cell counts:
+[INFO RSZ-0042] Inserted 1743 tie sg13cmos5l_tiehi instances.                   
+│ sg13cmos5l_dlhq_1                                           │ 1536           │
+│ sg13cmos5l_tiehi                                            │ 1743           │
