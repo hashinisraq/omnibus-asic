@@ -1,0 +1,5 @@
+Found 7749 $equiv cells in eq:
+  Of those cells 7749 are proven and 0 are unproven.
+  Equivalence successfully proven!
+outputs: 5 listed, compared through $equiv: 5
+PASS  compat equivalence (unbounded, equiv_induct -seq 4, 197 s)

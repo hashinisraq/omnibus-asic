@@ -1,0 +1,129 @@
+rm -f results.xml
+mkdir -p sim_build
+/usr/bin/iverilog -o sim_build/sim.vvp -s pe_core -g2012 -g2005 -Ppe_core.N=3 -f sim_build/cmds.f  /home/hashinisraq/r1cg_gate_a/verif/../src/pe_core.v /home/hashinisraq/r1cg_gate_a/verif/../src/pe_engine.v
+/home/hashinisraq/venv/lib/python3.12/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:68: Using TESTCASE is deprecated, please use COCOTB_TESTCASE instead.
+rm -f results.xml
+COCOTB_TEST_MODULES=test_core COCOTB_TESTCASE=test_random_lockstep  COCOTB_TOPLEVEL=pe_core TOPLEVEL_LANG=verilog       \
+	 /usr/bin/vvp -m /home/hashinisraq/venv/lib/python3.12/site-packages/cocotb/libs/libcocotbvpi_icarus.so   sim_build/sim.vvp   
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/home/hashinisraq/venv/lib/python3.12/site-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /home/hashinisraq/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1797513213
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /home/hashinisraq/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns WARNING  py.warnings                        /home/hashinisraq/venv/lib/python3.12/site-packages/cocotb/regression.py:1190: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_core.test_random_lockstep (1/1)
+                                                            Random programs + random config + random pins + random host traffic on all
+ 41325.00ns INFO     cocotb.pe_core                     seed 0: 4000 cycles ok
+ 82655.00ns INFO     cocotb.pe_core                     seed 1: 4000 cycles ok
+123985.00ns INFO     cocotb.pe_core                     seed 2: 4000 cycles ok
+165315.00ns INFO     cocotb.pe_core                     seed 3: 4000 cycles ok
+206645.00ns INFO     cocotb.pe_core                     seed 4: 4000 cycles ok
+247975.00ns INFO     cocotb.pe_core                     seed 5: 4000 cycles ok
+289305.00ns INFO     cocotb.pe_core                     seed 6: 4000 cycles ok
+330635.00ns INFO     cocotb.pe_core                     seed 7: 4000 cycles ok
+371965.00ns INFO     cocotb.pe_core                     seed 8: 4000 cycles ok
+413295.00ns INFO     cocotb.pe_core                     seed 9: 4000 cycles ok
+454625.00ns INFO     cocotb.pe_core                     seed 10: 4000 cycles ok
+495955.00ns INFO     cocotb.pe_core                     seed 11: 4000 cycles ok
+537285.00ns INFO     cocotb.pe_core                     seed 12: 4000 cycles ok
+578615.00ns INFO     cocotb.pe_core                     seed 13: 4000 cycles ok
+619945.00ns INFO     cocotb.pe_core                     seed 14: 4000 cycles ok
+661275.00ns INFO     cocotb.pe_core                     seed 15: 4000 cycles ok
+702605.00ns INFO     cocotb.pe_core                     seed 16: 4000 cycles ok
+743935.00ns INFO     cocotb.pe_core                     seed 17: 4000 cycles ok
+785265.00ns INFO     cocotb.pe_core                     seed 18: 4000 cycles ok
+826595.00ns INFO     cocotb.pe_core                     seed 19: 4000 cycles ok
+867925.00ns INFO     cocotb.pe_core                     seed 20: 4000 cycles ok
+909255.00ns INFO     cocotb.pe_core                     seed 21: 4000 cycles ok
+950585.00ns INFO     cocotb.pe_core                     seed 22: 4000 cycles ok
+991915.00ns INFO     cocotb.pe_core                     seed 23: 4000 cycles ok
+1033245.00ns INFO     cocotb.pe_core                     seed 24: 4000 cycles ok
+1074575.00ns INFO     cocotb.pe_core                     seed 25: 4000 cycles ok
+1115905.00ns INFO     cocotb.pe_core                     seed 26: 4000 cycles ok
+1157235.00ns INFO     cocotb.pe_core                     seed 27: 4000 cycles ok
+1198565.00ns INFO     cocotb.pe_core                     seed 28: 4000 cycles ok
+1239895.00ns INFO     cocotb.pe_core                     seed 29: 4000 cycles ok
+1281225.00ns INFO     cocotb.pe_core                     seed 30: 4000 cycles ok
+1322555.00ns INFO     cocotb.pe_core                     seed 31: 4000 cycles ok
+1363885.00ns INFO     cocotb.pe_core                     seed 32: 4000 cycles ok
+1405215.00ns INFO     cocotb.pe_core                     seed 33: 4000 cycles ok
+1446545.00ns INFO     cocotb.pe_core                     seed 34: 4000 cycles ok
+1487875.00ns INFO     cocotb.pe_core                     seed 35: 4000 cycles ok
+1529205.00ns INFO     cocotb.pe_core                     seed 36: 4000 cycles ok
+1570535.00ns INFO     cocotb.pe_core                     seed 37: 4000 cycles ok
+1611865.00ns INFO     cocotb.pe_core                     seed 38: 4000 cycles ok
+1653195.00ns INFO     cocotb.pe_core                     seed 39: 4000 cycles ok
+1694525.00ns INFO     cocotb.pe_core                     seed 40: 4000 cycles ok
+1735855.00ns INFO     cocotb.pe_core                     seed 41: 4000 cycles ok
+1777185.00ns INFO     cocotb.pe_core                     seed 42: 4000 cycles ok
+1818515.00ns INFO     cocotb.pe_core                     seed 43: 4000 cycles ok
+1859845.00ns INFO     cocotb.pe_core                     seed 44: 4000 cycles ok
+1901175.00ns INFO     cocotb.pe_core                     seed 45: 4000 cycles ok
+1942505.00ns INFO     cocotb.pe_core                     seed 46: 4000 cycles ok
+1983835.00ns INFO     cocotb.pe_core                     seed 47: 4000 cycles ok
+2025165.00ns INFO     cocotb.pe_core                     seed 48: 4000 cycles ok
+2066495.00ns INFO     cocotb.pe_core                     seed 49: 4000 cycles ok
+2107825.00ns INFO     cocotb.pe_core                     seed 50: 4000 cycles ok
+2149155.00ns INFO     cocotb.pe_core                     seed 51: 4000 cycles ok
+2190485.00ns INFO     cocotb.pe_core                     seed 52: 4000 cycles ok
+2231815.00ns INFO     cocotb.pe_core                     seed 53: 4000 cycles ok
+2273145.00ns INFO     cocotb.pe_core                     seed 54: 4000 cycles ok
+2314475.00ns INFO     cocotb.pe_core                     seed 55: 4000 cycles ok
+2355805.00ns INFO     cocotb.pe_core                     seed 56: 4000 cycles ok
+2397135.00ns INFO     cocotb.pe_core                     seed 57: 4000 cycles ok
+2438465.00ns INFO     cocotb.pe_core                     seed 58: 4000 cycles ok
+2479795.00ns INFO     cocotb.pe_core                     seed 59: 4000 cycles ok
+2521125.00ns INFO     cocotb.pe_core                     seed 60: 4000 cycles ok
+2562455.00ns INFO     cocotb.pe_core                     seed 61: 4000 cycles ok
+2603785.00ns INFO     cocotb.pe_core                     seed 62: 4000 cycles ok
+2645115.00ns INFO     cocotb.pe_core                     seed 63: 4000 cycles ok
+2686445.00ns INFO     cocotb.pe_core                     seed 64: 4000 cycles ok
+2727775.00ns INFO     cocotb.pe_core                     seed 65: 4000 cycles ok
+2769105.00ns INFO     cocotb.pe_core                     seed 66: 4000 cycles ok
+2810435.00ns INFO     cocotb.pe_core                     seed 67: 4000 cycles ok
+2851765.00ns INFO     cocotb.pe_core                     seed 68: 4000 cycles ok
+2893095.00ns INFO     cocotb.pe_core                     seed 69: 4000 cycles ok
+2934425.00ns INFO     cocotb.pe_core                     seed 70: 4000 cycles ok
+2975755.00ns INFO     cocotb.pe_core                     seed 71: 4000 cycles ok
+3017085.00ns INFO     cocotb.pe_core                     seed 72: 4000 cycles ok
+3058415.00ns INFO     cocotb.pe_core                     seed 73: 4000 cycles ok
+3099745.00ns INFO     cocotb.pe_core                     seed 74: 4000 cycles ok
+3141075.00ns INFO     cocotb.pe_core                     seed 75: 4000 cycles ok
+3182405.00ns INFO     cocotb.pe_core                     seed 76: 4000 cycles ok
+3223735.00ns INFO     cocotb.pe_core                     seed 77: 4000 cycles ok
+3265065.00ns INFO     cocotb.pe_core                     seed 78: 4000 cycles ok
+3306395.00ns INFO     cocotb.pe_core                     seed 79: 4000 cycles ok
+3347725.00ns INFO     cocotb.pe_core                     seed 80: 4000 cycles ok
+3389055.00ns INFO     cocotb.pe_core                     seed 81: 4000 cycles ok
+3430385.00ns INFO     cocotb.pe_core                     seed 82: 4000 cycles ok
+3471715.00ns INFO     cocotb.pe_core                     seed 83: 4000 cycles ok
+3513045.00ns INFO     cocotb.pe_core                     seed 84: 4000 cycles ok
+3554375.00ns INFO     cocotb.pe_core                     seed 85: 4000 cycles ok
+3595705.00ns INFO     cocotb.pe_core                     seed 86: 4000 cycles ok
+3637035.00ns INFO     cocotb.pe_core                     seed 87: 4000 cycles ok
+3678365.00ns INFO     cocotb.pe_core                     seed 88: 4000 cycles ok
+3719695.00ns INFO     cocotb.pe_core                     seed 89: 4000 cycles ok
+3761025.00ns INFO     cocotb.pe_core                     seed 90: 4000 cycles ok
+3802355.00ns INFO     cocotb.pe_core                     seed 91: 4000 cycles ok
+3843685.00ns INFO     cocotb.pe_core                     seed 92: 4000 cycles ok
+3885015.00ns INFO     cocotb.pe_core                     seed 93: 4000 cycles ok
+3926345.00ns INFO     cocotb.pe_core                     seed 94: 4000 cycles ok
+3967675.00ns INFO     cocotb.pe_core                     seed 95: 4000 cycles ok
+4009005.00ns INFO     cocotb.pe_core                     seed 96: 4000 cycles ok
+4050335.00ns INFO     cocotb.pe_core                     seed 97: 4000 cycles ok
+4091665.00ns INFO     cocotb.pe_core                     seed 98: 4000 cycles ok
+4132995.00ns INFO     cocotb.pe_core                     seed 99: 4000 cycles ok
+4132995.00ns INFO     cocotb.pe_core                     random lockstep: 100 seeds, 413000 cycles total, 0 mismatches
+4132995.00ns INFO     cocotb.regression                  test_core.test_random_lockstep passed
+4132995.00ns INFO     cocotb.regression                  ****************************************************************************************
+                                                        ** TEST                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ****************************************************************************************
+                                                        ** test_core.test_random_lockstep   PASS     4132995.00         118.55      34862.84  **
+                                                        ****************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0              4132995.00         118.55      34862.74  **
+                                                        ****************************************************************************************
+1 testcases, 0 failed

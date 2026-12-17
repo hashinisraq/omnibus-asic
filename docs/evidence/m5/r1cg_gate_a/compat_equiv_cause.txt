@@ -1,0 +1,6 @@
+# WSL, Dec 17 2026, detached worktree of 3b7b715, Yosys 0.33:
+#   cd verif/formal && OUT=build bash compat/equiv_compat.sh 4 > ~/r1cg_compat_equiv.log
+#   grep -m3 -E "No SAT model|dlatch|ERROR" ~/r1cg_compat_equiv.log
+Warning: No SAT model available for async FF cell $flatten\u_core.\g_eng[2].u_eng.\u_imem.\g_row[9].u_icg.$auto$proc_dlatch.cc:427:proc_dlatch$10420_gate ($dlatch).  Consider running `async2sync` or `clk2fflogic` first.
+Warning: No SAT model available for async FF cell $flatten\u_core.\g_eng[2].u_eng.\u_imem.\g_row[8].u_icg.$auto$proc_dlatch.cc:427:proc_dlatch$10420_gate ($dlatch).  Consider running `async2sync` or `clk2fflogic` first.
+Warning: No SAT model available for async FF cell $flatten\u_core.\g_eng[2].u_eng.\u_imem.\g_row[7].u_icg.$auto$proc_dlatch.cc:427:proc_dlatch$10420_gate ($dlatch).  Consider running `async2sync` or `clk2fflogic` first.

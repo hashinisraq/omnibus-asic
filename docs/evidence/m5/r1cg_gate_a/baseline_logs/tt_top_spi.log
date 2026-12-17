@@ -1,0 +1,67 @@
+rm -f results.xml
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -I/home/hashinisraq/r1cg_gate_a/test/../src -f sim_build/rtl/cmds.f  /home/hashinisraq/r1cg_gate_a/test/../src/project.v /home/hashinisraq/r1cg_gate_a/test/../src/pe_host_spi.v /home/hashinisraq/r1cg_gate_a/test/../src/pe_core.v /home/hashinisraq/r1cg_gate_a/test/../src/pe_engine.v /home/hashinisraq/r1cg_gate_a/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test COCOTB_TESTCASE=  COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog       \
+	 /usr/bin/vvp -m /home/hashinisraq/venv/lib/python3.12/site-packages/cocotb/libs/libcocotbvpi_icarus.so   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/home/hashinisraq/venv/lib/python3.12/site-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /home/hashinisraq/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1797513334
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /home/hashinisraq/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test.test_host_readback (1/10)
+                                                            EXEC an instruction over SPI, then read the register back over SPI.
+133136.00ns INFO     cocotb.regression                  test.test_host_readback passed
+133136.00ns INFO     cocotb.regression                  running test.test_uart_tx_via_spi (2/10)
+                                                            Load the UART TX program over SPI and decode the TX pin (uo[0]).
+417708.35ns INFO     cocotb.regression                  test.test_uart_tx_via_spi passed
+417708.35ns INFO     cocotb.regression                  running test.test_spi_controller_loopback_via_spi (3/10)
+                                                            Engine 1 runs the SPI controller program; MOSI (uo[2]) is looped to MISO (ui[3]).
+716747.67ns INFO     cocotb.regression                  test.test_spi_controller_loopback_via_spi passed
+716747.67ns INFO     cocotb.regression                  running test.test_concurrent_three_engines_via_spi (4/10)
+                                                            All three engines at once, loaded over SPI: engine 0 UART TX on uo[0],
+2064341.29ns INFO     cocotb.regression                  test.test_concurrent_three_engines_via_spi passed
+2064341.29ns INFO     cocotb.regression                  running test.test_global_regs_via_spi (5/10)
+                                                            Global register block over the real SPI port: FLAGS W1S/W1C, ERR (BAD_CMD for EXEC
+2414248.29ns INFO     cocotb.tb                          global registers over SPI ok
+2414248.29ns INFO     cocotb.regression                  test.test_global_regs_via_spi passed
+2414248.29ns INFO     cocotb.regression                  running test.test_pin_ownership_via_spi (6/10)
+                                                            Pin ownership over the real SPI port and the real pads: ALLOW masking, raw ownership
+2799489.33ns INFO     cocotb.tb                          pin ownership over SPI ok
+2799489.33ns INFO     cocotb.regression                  test.test_pin_ownership_via_spi passed
+2799489.33ns INFO     cocotb.regression                  running test.test_irq_via_spi (7/10)
+                                                            Interrupts over the real SPI port and the real pin-11 pad (docs/isa.md 9.5): SYS irq
+3105128.77ns INFO     cocotb.tb                          IRQ over SPI ok
+3105128.77ns INFO     cocotb.regression                  test.test_irq_via_spi passed
+3105128.77ns INFO     cocotb.regression                  running test.test_ts_via_spi (8/10)
+                                                            Timestamp over the SPI host port (docs/isa.md 9.6). Every frame has the same length
+3450569.02ns INFO     cocotb.tb                          timestamp over SPI ok (L = 398 clocks per frame)
+3450569.02ns INFO     cocotb.regression                  test.test_ts_via_spi passed
+3450569.02ns INFO     cocotb.regression                  running test.test_irq_pin11_handover_via_spi (9/10)
+                                                            Mandatory pin-11 handover (docs/isa.md 9.5, physical handover note; M3 SDF exit
+4347753.63ns INFO     cocotb.tb                          IRQ pin-11 handover (safe sequence) ok
+4347753.63ns INFO     cocotb.regression                  test.test_irq_pin11_handover_via_spi passed
+4347753.63ns INFO     cocotb.regression                  running test.test_irq_pin11_diag_via_spi (10/10)
+                                                            Diagnostic pin-11 handovers: (a) a toggling engine driver at entry and exit, (b) a single
+5767548.69ns INFO     cocotb.tb                          IRQ pin-11 diagnostic handovers ok
+5767548.69ns INFO     cocotb.regression                  test.test_irq_pin11_diag_via_spi passed
+5767548.69ns INFO     cocotb.regression                  ****************************************************************************************************
+                                                        ** TEST                                        STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ****************************************************************************************************
+                                                        ** test.test_host_readback                      PASS      133136.00           0.28     470631.62  **
+                                                        ** test.test_uart_tx_via_spi                    PASS      284572.36           0.63     452500.42  **
+                                                        ** test.test_spi_controller_loopback_via_spi    PASS      299039.31           0.71     421447.12  **
+                                                        ** test.test_concurrent_three_engines_via_spi   PASS     1347593.62           3.93     343332.11  **
+                                                        ** test.test_global_regs_via_spi                PASS      349907.00           0.73     482015.24  **
+                                                        ** test.test_pin_ownership_via_spi              PASS      385241.04           0.81     478531.00  **
+                                                        ** test.test_irq_via_spi                        PASS      305639.45           0.64     479135.83  **
+                                                        ** test.test_ts_via_spi                         PASS      345440.24           0.60     572019.79  **
+                                                        ** test.test_irq_pin11_handover_via_spi         PASS      897184.61           2.05     437301.58  **
+                                                        ** test.test_irq_pin11_diag_via_spi             PASS     1419795.06           3.33     426721.54  **
+                                                        ****************************************************************************************************
+                                                        ** TESTS=10 PASS=10 FAIL=0 SKIP=0                        5767548.69          13.70     420972.01  **
+                                                        ****************************************************************************************************
+FST info: dumpfile tb.fst opened for output.
