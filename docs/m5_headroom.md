@@ -743,6 +743,85 @@ corners); worst hold skew at fast -0.659 vs -0.847 ns. Global-route congestion u
 Status: the independent routed STA confirms the flow at every gate listed by the review.
 R1c-g remains an experiment; adoption into M5 is a separate decision (adoption plan, 5.2.1).
 
+### 5.2.10 Decision: R1c-g selected as the physical implementation candidate
+
+Approved at review (Dec 17, 2026): **R1c-g is the selected physical implementation
+candidate.** R2 is the fallback. R1c is kept as the comparison baseline. M3 and M4 approved
+evidence is unchanged. No further RTL or timing-constraint changes are authorized as part of
+this acceptance.
+
+**1. RTL architecture (R1c)**
+- Branch `grt-r1c`, commit `b97dffd` (from `grt-r1b` `22953b4`, from `exp-m4-d55` `7b674ee`,
+  the M4 RTL `193b8f8` with density 55). `c324446` holds only the r1b -> r1c renames.
+- Instruction memory per engine: 32 rows x 16 `sg13cmos5l_dlhq_1` latches (1,536 in the
+  chip), one `sg13cmos5l_lgcp_1` integrated clock gate per row (96), write data held by 16
+  `sg13cmos5l_dllrq_1` latches transparent while clk is low (shared by the three engines).
+  The row opens in the first half of the cycle after the write; reads are combinational on
+  `pc`. Observable behavior identical to the M4 flip-flop memory (5.2.4, 5.2.6).
+- Verification on these sources (5.2.6, 5.2.7): phase-accurate pe_imem proof, engine
+  equivalence to `7b674ee` (N = 3 and 4), compatibility proof with the substitution,
+  baseline regression 17 of 18 (the 18th is the compat script's latch limitation), formal
+  and gate-level negative controls, mutation, pre-route OpenSTA.
+
+**2. Flow configuration (R1c-g)**
+- Branch `grt-r1c-g`, commit `3b7b715` = `b97dffd` + one line in `src/config.json`:
+  `"RUN_POST_GRT_RESIZER_TIMING": 1`. Unchanged: RTL, SDC (from the TinyTapeout flow,
+  clk 33.333 ns, uncertainty 0.25 ns), `PL_RESIZER_HOLD_SLACK_MARGIN` 0.1,
+  `GRT_RESIZER_HOLD_SLACK_MARGIN` 0.05, `PL_TARGET_DENSITY_PCT` 55, tool versions
+  (LibreLane 3.1.0rc1, tt-gds-action 715292c, tt-support-tools 86656d9, IHP-Open-PDK
+  e73adb4).
+- CI run 49976671319: gds success (job 154047690063, 2 h 08 min), precheck success, gl_test
+  success; DRC, LVS, antenna pass.
+
+**3. Independent routed STA and final corner margins** (OpenSTA `4cce1fa`, final netlist +
+nom SPEF + run SDC, propagated clocks; reproduces the flow exactly), slack in ns:
+
+| Check | slow | typ | fast |
+|---|---|---|---|
+| Overall setup (worst: a row-latch D) | +11.03 | +12.95 | +14.10 |
+| Overall hold | +0.580 | +0.269 | **+0.068** (`u_core.presc_q[2]` -> next stage) |
+| FF -> wd_l hold (16 endpoints) | +0.580 | +0.269 | +0.099 |
+| wd_l -> row hold (1,536 endpoints) | +1.098 | +0.524 | +0.236 |
+| Clock-gating setup (96) | +24.5 | +27.7 | +29.6 |
+| Clock-gating hold (96) | +1.248 | +0.680 | +0.366 |
+| Former R1c violators, worst of 8 | +0.840 | +0.348 | +0.072 (`e_oe_own[15]`) |
+| Latch D setup / borrowing | >= 11.03 / 0 | >= 12.95 / 0 | >= 14.10 / 0 |
+
+check_setup: no unconstrained, unclocked, loop or generated-clock findings. Clock topology:
+96 gates, 96 gated nets x 16 row latches, 1,735 flip-flop / write-data latch sinks, 1 delay
+buffer, 772 clock buffers (identical to R1c).
+
+**4. Electrical warnings and hold margin**
+
+| | d55 (M4 selected) | R1c | R1c-g |
+|---|---|---|---|
+| Max-slew warnings slow / typ / fast | 717 / 126 / 15 | 229 / 24 / 2 | 232 / 14 / 0 |
+| Max-cap warnings slow / typ / fast | 259 / 259 / 262 | 76 / 79 / 80 | 63 / 64 / 70 |
+| Max-fanout warnings (each corner) | 42 | 57 | 61 |
+| Worst hold, fast | +0.001 | -0.139 | +0.068 |
+| Worst hold skew, fast | -0.725 | -0.847 | -0.659 |
+| Routed wirelength | 3,171,498 | 2,498,112 | 2,474,987 |
+| GRT Metal3 / overflow | 89.73 % / 18,841 | 74.08 % / 127 | 74.08 % / 127 |
+| Clock buffers | 534 | 772 | 772 |
+
+The minimum hold margin of R1c-g, +68 ps at the fast corner after the 0.25 ns clock
+uncertainty, is **positive but relatively narrow**. The warnings above are flow warnings,
+not checker failures; their per-net severity remains open, as for M4. The post-GRT change
+added 15 hold buffers; routed wirelength fell slightly and GRT congestion is unchanged.
+
+**References**
+
+| Item | Value |
+|---|---|
+| M4 RTL / d55 source | `193b8f8` / `7b674ee`; run 49138494915 |
+| R1 (latch rows, plain-logic enable) | `79b2ecf`; run 49733316791 |
+| R1b (clock gates, flip-flop write data) | `22953b4`; run 49792422377 (cancelled at 6 h) |
+| R1c (write-data latch) | `b97dffd`; run 49952302990 (8 hold violations, fast) |
+| **R1c-g (selected)** | **`3b7b715`; run 49976671319 (all jobs green)** |
+| R2 (fallback, 24-word imem) | `015a3ee`; run 49325779602 |
+| Evidence | `docs/evidence/m5/r1c/`, `r1c_sta/`, `r1c_run/`, `r1cg_run/` |
+
+
 ### 5.3 Capability and verification implications (for any later decision)
 
 - **R1**: same 32-word architecture, ISA, assembler and host interface. To prove before
