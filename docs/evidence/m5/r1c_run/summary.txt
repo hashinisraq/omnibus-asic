@@ -1,0 +1,15 @@
+# R1c gds run 49952302990 (grt-r1c b97dffd), job 153966963652: 2 h 13 min, failed at Checker.HoldViolations
+# (nom_fast_1p32V_m40C, 8 reg-to-reg). precheck, gl_test skipped. DRC / LVS / antenna pass.
+# Post-route STA re-run with OpenSTA 4cce1fa on the final netlist + nom SPEF + the run's SDC (propagated clocks);
+# calibration against the flow (worst setup / hold): slow 10.24 / 0.33, typ 13.24 / 0.02, fast 14.29 / -0.14 (identical).
+## CTS: 98 clock roots (clk for 96 clock gates, clk_regs 1,735 = 1,719 FF + 16 dllrq, 96 gated nets x 16 row latches);
+## 3,367 sinks = 96 + 1,735 + 1,536; 764 buffers inserted at CTS, 1 delay buffer; final clock buffers 772.
+## ResizerTimingPostCTS: no setup violations; hold: 1,453 endpoints, 1,458 hold buffers, 52 s.
+## Same-edge hold checks, fast corner, with hold buffers on the path (rowpaths/wdlpaths analysis):
+##   FF -> wd_l (rising): 16/16 paths carry a hold buffer (up to 0.319 ns); worst slack +0.093; without the hold-buffer delay -0.140
+##   wd_l -> row (falling): 896/1,536 paths carry a hold buffer (up to 0.430 ns); worst slack +0.183 (worst path has none, only
+##   fanout buffers); without the hold-buffer delay, worst -0.101
+## The 8 failing paths (fast): u_core.sync1[11]/[6]/[9] -> next stage, h_data[0], h_eng[0] (2), u_core.e_oe_own[15],
+##   eng1 cfg[4][9]: all flip-flop -> flip-flop, no latch or clock gate on them. Worst -0.139: launch clock 0.746 ns, capture
+##   0.102 ns later at 1.102 ns (0.356 ns skew), hold buffer 0.234 ns already inserted. In d55 (49138494915) the sync1 paths
+##   had +0.15 to +0.21 ns at the same corner.

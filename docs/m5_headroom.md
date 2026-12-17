@@ -621,6 +621,63 @@ falling-edge check depends on post-CTS skew (tolerance about 0.25 ns at fast); 3
 hold checks are negative at fast pre-route. After CTS each of these must be positive with
 the flow's own hold repair, at every corner, before R1c is accepted as a candidate.
 
+### 5.2.8 R1c physical run 49952302990 (measured)
+
+The run completed in 2 h 13 min (no stall: `ResizerTimingPostCTS` found no setup violations,
+repaired hold on 1,453 endpoints with 1,458 buffers in 52 s) and **failed the hold checker
+at the fast corner with 8 flip-flop -> flip-flop violations**; precheck and gl_test were
+skipped. DRC, LVS and antenna pass. Evidence: `docs/evidence/m5/r1c_run/` (flow metrics,
+violator lists, CTS report; post-route OpenSTA reports per corner from the run's netlist,
+SPEF and SDC, which reproduce the flow's worst slacks exactly).
+
+Acceptance gates, in the review order:
+
+1. Clock topology: all 96 `lgcp_1` kept and recognized (`clk` for macros: 96 sinks);
+   `clk_regs` 1,735 sinks (1,719 flip-flops + 16 write-data latches); 96 gated nets of 16
+   row latches each; 3,367 sinks in total; 1 delay buffer (R1: 63); clock buffers 772 (d55
+   534, R1 857). No clock tree on enable logic; check_setup finds no unclocked, unconstrained
+   or generated-clock issues.
+2. Same-edge hold checks (after 0.25 ns uncertainty; every endpoint positive at every corner):
+
+| Corner | FF -> wd_l (rising), 16 endpoints | wd_l -> row (falling), 1,536 endpoints |
+|---|---|---|
+| slow | +0.571 | +1.070 |
+| typ | +0.262 | +0.482 |
+| fast | **+0.093** | **+0.183** |
+
+   Fast-corner worst paths: rising, host flip-flop clock 0.744 ns, write-data latch GATE_N
+   0.854 ns (0.110 ns later), a 0.233 ns hold buffer on the data; falling, write-data latch
+   opens at 17.405 ns, the row's gated clock (through the clock gate) closes it at 17.622 ns
+   (0.217 ns later, within the pre-route tolerance of about 0.25 ns), data through two fanout
+   buffers (0.507 ns), no hold buffer on this path. Hold repair put buffers on all 16
+   rising-edge paths (up to 0.319 ns) and on 896 of the 1,536 falling-edge paths (up to 0.430
+   ns); without that delay the worst slacks would be about -0.140 and -0.101 ns. Both checks
+   therefore end positive with usable margin, by the flow's own repair, as predicted in 5.2.7.
+3. Clock-gating checks (96): setup at least 24.1 ns, hold at least +0.459 ns at fast (+0.785
+   typ, +1.363 slow). The three pre-route fast-corner -30 ps checks are resolved.
+4. Latch setup and borrowing: row latch D setup at least 11.49 ns, write-data latch D at
+   least 15.0 ns; every borrow amount 0.000.
+5. Overall: setup clean at all corners (worst +10.24 ns slow). Hold clean at slow and typ;
+   **fast corner 8 violations**, worst -0.139 ns, total -0.602 ns: `u_core.sync1[11]`, `[6]`,
+   `[9]` into their next stage, `h_data[0]`, `h_eng[0]` (two paths), `u_core.e_oe_own[15]`
+   and engine 1 `cfg[4][9]`. None of them passes through a latch or clock gate. Worst path:
+   0.356 ns of clock skew between neighbouring flip-flops, with a 0.234 ns hold buffer
+   already inserted. The same sync1 paths had +0.15 to +0.21 ns in d55, so the change is
+   most likely the different clock tree (worst hold skew at fast -0.847 ns vs d55 -0.725).
+   This flow configuration repairs hold only after CTS; the post-GRT resizer step is skipped,
+   so nothing repairs hold after routing.
+
+Status: not a candidate (the run failed its hold checker, precheck and gl_test did not
+run). The latch-specific gates pass; the remaining failure is ordinary flip-flop hold at the
+fast corner. Options for review (none implemented, none weaken a constraint):
+1. Raise the resizer's hold target margin (`PL_RESIZER_HOLD_SLACK_MARGIN`, now 0.1 ns) so
+   hold repair before routing leaves room for the post-route skew change: a configuration
+   change from the pinned flow, stricter rather than looser.
+2. Enable hold repair after global routing (`RUN_POST_GRT_RESIZER_TIMING`, the
+   `OpenROAD.ResizerTimingPostGRT` step, which this flow configuration skips; its hold target
+   is `GRT_RESIZER_HOLD_SLACK_MARGIN`): also a configuration change.
+3. Stop and use R2.
+
 ### 5.3 Capability and verification implications (for any later decision)
 
 - **R1**: same 32-word architecture, ISA, assembler and host interface. To prove before

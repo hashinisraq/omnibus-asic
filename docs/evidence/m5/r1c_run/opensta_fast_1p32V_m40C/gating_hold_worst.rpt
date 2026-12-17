@@ -1,0 +1,48 @@
+Startpoint: _62507_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_core.g_eng[1].u_eng.u_imem.g_row[21].u_icg.u_cg
+          (rising clock gating-check end-point clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.112    0.112 ^ clk (in)
+   0.098    0.210 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.125    0.335 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.055    0.390 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.120    0.511 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.163    0.674 ^ clkbuf_5_7_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.069    0.743 ^ clkbuf_leaf_197_clk_regs/X (sg13cmos5l_buf_8)
+   0.003    0.746 ^ _62507_/CLK (sg13cmos5l_dfrbpq_1)
+   0.111    0.857 v _62507_/Q (sg13cmos5l_dfrbpq_1)
+   0.064    0.921 v _55277_/X (sg13cmos5l_buf_1)
+   0.042    0.963 ^ _48453_/Y (sg13cmos5l_nand2_1)
+   0.025    0.988 v _40709_/Y (sg13cmos5l_nor2_1)
+   0.070    1.058 v _40720_/X (sg13cmos5l_buf_4)
+   0.030    1.088 ^ _52918_/Y (sg13cmos5l_nand2_1)
+   0.042    1.130 ^ _52919_/X (sg13cmos5l_buf_1)
+   0.046    1.176 ^ _52921_/X (sg13cmos5l_buf_1)
+   0.047    1.223 v _52957_/Y (sg13cmos5l_nor2_1)
+   0.001    1.224 v u_core.g_eng[1].u_eng.u_imem.g_row[21].u_icg.u_cg/GATE (sg13cmos5l_lgcp_1)
+            1.224   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.160    0.160 ^ clk (in)
+   0.117    0.276 ^ clkbuf_0_clk/X (sg13cmos5l_buf_16)
+   0.109    0.385 ^ clkbuf_2_3__f_clk/X (sg13cmos5l_buf_16)
+   0.123    0.508 ^ clkbuf_leaf_12_clk/X (sg13cmos5l_buf_8)
+   0.016    0.524 ^ u_core.g_eng[1].u_eng.u_imem.g_row[21].u_icg.u_cg/CLK (sg13cmos5l_lgcp_1)
+   0.250    0.774   clock uncertainty
+   0.000    0.774   clock reconvergence pessimism
+  -0.008    0.766   library hold time
+            0.766   data required time
+-----------------------------------------------------------
+            0.766   data required time
+           -1.224   data arrival time
+-----------------------------------------------------------
+            0.459   slack (MET)
+
+
