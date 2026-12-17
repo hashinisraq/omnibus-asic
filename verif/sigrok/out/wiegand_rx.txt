@@ -1,0 +1,4 @@
+sigrok-cli -I vcd -i /home/claude/omnibus-asic/verif/sigrok/out/wiegand_rx.vcd -P wiegand:d0=ui3:d1=ui4:bitwidth_ms=2 -A wiegand=state
+wiegand-1: 26 bits 10001001010111110111011111
+wiegand-1: 26 bits 01111111100000000000000010
+wiegand-1: 26 bits 00000000000000000000000001

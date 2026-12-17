@@ -1324,6 +1324,7 @@ def i2s_decode(bclk, ws, sd):
             prev_ws = w
             if cnt == -1:
                 cnt = 0
+                prev_c = c                  # (fix: a BCLK high for 2+ clocks counted twice)
                 continue
         prev_c = c
     return out
@@ -1497,3 +1498,287 @@ def rc5_decode(durations):
     bits = bits[:14]
     assert bits[:2] == [1, 1]
     return sum(bits[3 + k] << (4 - k) for k in range(5)), sum(bits[8 + k] << (5 - k) for k in range(6)), bits[2]
+
+
+# =========================================================== Batch C (reference models)
+# Each model below is written from the protocol's public definition, independently of the
+# engine programs, and is used as the check for programs/<name>.asm.
+
+def runs_of(levels):
+    """[(level, length)] of consecutive equal samples."""
+    out = []
+    for v in levels:
+        if out and out[-1][0] == v:
+            out[-1][1] += 1
+        else:
+            out.append([v, 1])
+    return [tuple(r) for r in out]
+
+
+# ---- Biphase-mark code (S/PDIF, AES3 channel code)
+def bmc_wave(bits, half, idle=40, level=0):
+    """Per-clock levels: a transition at every cell start, a second one mid-cell for a 1."""
+    w = [level] * idle
+    for b in bits:
+        level ^= 1
+        w += [level] * half
+        if b:
+            level ^= 1
+        w += [level] * half
+    return w + [level] * (idle)
+
+
+def bmc_decode(levels, half, nbits):
+    """nbits bits from the transition intervals: one interval of ~2 halves = 0, two of
+    ~1 half = 1. The leading idle run is not a cell; the trailing run (the last cell's end
+    merged with the idle line) is cut to one cell, or ends a 1."""
+    runs = [n for _, n in runs_of(levels)][1:]
+    runs[-1] = min(runs[-1], 2 * half)
+    bits, i = [], 0
+    while i < len(runs) and len(bits) < nbits:
+        if abs(runs[i] - 2 * half) <= half // 2:
+            bits.append(0)
+            i += 1
+        else:
+            assert abs(runs[i] - half) <= half // 2, "BMC: bad interval %d" % runs[i]
+            assert i + 1 < len(runs), "BMC: lone half"
+            last = i + 1 == len(runs) - 1               # merged with the idle line
+            assert (runs[i + 1] >= half - half // 2 if last
+                    else abs(runs[i + 1] - half) <= half // 2), "BMC: lone half"
+            bits.append(1)
+            i += 2
+    return bits
+
+
+def words_to_bits(words, n=16):
+    return [(w >> k) & 1 for w in words for k in range(n)]
+
+
+# ---- I2S (Philips), stimulus for a receiver
+def i2s_wave(samples, half, lead=3):
+    """Per-clock (bclk, ws, sd) for 16-bit words in time order, starting with a left word.
+    Data and WS change on the BCLK falling edge; WS changes one BCLK before the MSB.
+    lead: BCLK periods with WS high before the first word."""
+    bits, ws = [], []
+    for k, v in enumerate(samples):
+        bits += [(v >> (15 - i)) & 1 for i in range(16)]
+        ws += [k % 2] * 16
+    nxt = ws[1:] + [len(samples) % 2]               # WS leads the data by one BCLK
+    per = [(1, 0)] * lead + [(1, 0)] + list(zip(nxt, bits))   # (ws, sd) per BCLK period
+    per[lead] = (ws[0], 0)                           # the period before the MSB: WS falls
+    out = []
+    for w, d in per:
+        out += [(0, w, d)] * half + [(1, w, d)] * half
+    return out + [(0, per[-1][0], 0)] * (4 * half)
+
+
+# ---- UART 9-bit (multidrop)
+def uart9_wave(words, period, idle=64, gap=None):
+    """Per-clock levels for 9-bit frames (start, 9 data bits LSB first, stop)."""
+    gap = period * 2 if gap is None else gap
+    w = [1] * idle
+    for v in words:
+        for bit in [0] + [(v >> k) & 1 for k in range(9)] + [1]:
+            w += [bit] * period
+        w += [1] * gap
+    return w + [1] * (period * 4)
+
+
+def multidrop_filter(words, own):
+    """What a node with address own must receive: markers 0x100 | own and its data bytes."""
+    out, sel = [], False
+    for v in words:
+        if v & 0x100:
+            sel = (v & 0xFF) == own
+            if sel:
+                out.append(v)
+        elif sel:
+            out.append(v)
+    return out
+
+
+# ---- PS/2 host-to-device (device side model)
+class PS2Device:
+    """PS/2 device receiving a host command: detects the request (CLK held low by the host,
+    then DATA low = start bit), generates 11 clocks (half = `half` clocks), samples DATA on
+    the first 10 rising edges (8 data LSB first, odd parity, stop) and ACKs by pulling DATA
+    low during the 11th clock if the frame is good. Open drain: drive_clk / drive_data are 0 (pull low) or
+    1 (released)."""
+
+    def __init__(self, half, inhibit_min):
+        self.half, self.inhibit_min = half, inhibit_min
+        self.drive_clk = self.drive_data = 1
+        self.state, self.cnt, self.low_cnt, self.bits, self.received = "idle", 0, 0, [], []
+        self.errors = 0
+
+    def step(self, clk, data):
+        """clk / data: bus levels this clock (wired AND of host and device)."""
+        if self.state == "idle":
+            self.low_cnt = self.low_cnt + 1 if clk == 0 else 0
+            if clk == 0 and data == 0 and self.low_cnt >= self.inhibit_min:
+                self.state = "armed"
+        elif self.state == "armed":
+            if clk == 1 and data == 0:                 # host released CLK: request to send
+                self.state, self.cnt, self.bits = "clock", 0, []
+        elif self.state == "clock":                     # 11 clocks, low first
+            ph, k = divmod(self.cnt, self.half)
+            n_clock, low = divmod(ph, 2)
+            low = low == 0
+            self.drive_clk = 0 if low else 1
+            if not low and k == 0 and n_clock < 10:     # rising edge: sample
+                self.bits.append(data)
+            if n_clock == 10:                           # 11th clock: ACK
+                if k == 0 and low:
+                    ok = (len(self.bits) == 10 and self.bits[9] == 1 and
+                          sum(self.bits[0:9]) % 2 == 1)
+                    self.drive_data = 0 if ok else 1
+                    self.errors += 0 if ok else 1
+                    if ok:
+                        self.received.append(sum(self.bits[i] << i for i in range(8)))
+            self.cnt += 1
+            if self.cnt >= 22 * self.half:
+                self.drive_clk = self.drive_data = 1
+                self.state, self.low_cnt = "idle", 0
+        return self.drive_clk, self.drive_data
+
+
+# ---- SPI 3-wire (half duplex) target
+class SPI3WireTarget:
+    """Register-file target on one SDIO line, mode 0, MSB first. First byte: [7] 1 = read,
+    [6:0] register address; then data bytes (auto-increment). On a read the target drives
+    SDIO from the falling SCK edge after the command byte, MSB first. CS high resets it."""
+
+    def __init__(self, regs=None):
+        self.regs = dict(regs or {})
+        self.prev_sck, self.prev_cs = 0, 1
+        self.drive, self.value = False, 1
+        self._reset()
+
+    def _reset(self):
+        self.nbits, self.cmd, self.cur, self.addr, self.rd, self.out_bits = 0, None, 0, 0, False, []
+        self.drive = False
+
+    def step(self, cs, sck, sdio):
+        if cs:
+            if not self.prev_cs:
+                self._reset()
+        elif self.prev_cs:
+            self._reset()
+        else:
+            if sck and not self.prev_sck and not (self.rd and self.cmd is not None):
+                self.cur = ((self.cur << 1) | sdio) & 0xFF
+                self.nbits += 1
+                if self.nbits % 8 == 0:
+                    if self.cmd is None:
+                        self.cmd, self.rd, self.addr = self.cur, bool(self.cur & 0x80), self.cur & 0x7F
+                    else:
+                        self.regs[self.addr] = self.cur
+                        self.addr = (self.addr + 1) & 0x7F
+            if not sck and self.prev_sck and self.rd and self.cmd is not None:
+                if not self.out_bits:
+                    v = self.regs.get(self.addr, 0)
+                    self.addr = (self.addr + 1) & 0x7F
+                    self.out_bits = [(v >> (7 - i)) & 1 for i in range(8)]
+                self.drive, self.value = True, self.out_bits.pop(0)
+        self.prev_sck, self.prev_cs = sck, cs
+        return self.drive, self.value
+
+
+def spi3_write(addr, data, end=True):
+    """Segments (header, data words) for a write transaction: command byte + data bytes."""
+    bits = [0] + [(addr >> (6 - i)) & 1 for i in range(7)]
+    for b in data:
+        bits += [(b >> (7 - i)) & 1 for i in range(8)]
+    words = [0x8000 | ((len(bits) - 1) << 10) | (0x200 if end else 0)]
+    for i in range(0, len(bits), 16):
+        chunk = bits[i:i + 16]
+        words.append(sum(b << (15 - k) for k, b in enumerate(chunk)))
+    return words
+
+
+def spi3_read(addr, n):
+    """Words for a read transaction: command byte (write segment), then n read segments of 8
+    bits; CS rises after the last one."""
+    words = [0x8000 | (7 << 10), (0x80 | addr) << 8]
+    for i in range(n):
+        words.append((7 << 10) | (0x200 if i == n - 1 else 0))
+    return words
+
+
+# ---- DMX512-A, stimulus for a receiver
+def dmx_wave(packets, bit, brk=23, mab=3, idle=20, mbb=12, mtbf=0):
+    """Per-clock levels: for each packet BREAK (brk bits low), MARK AFTER BREAK (mab bits
+    high), then the slots 8N2 LSB first with mtbf clocks of mark between slots (0 is legal);
+    mbb bits of mark before the next BREAK."""
+    w = [1] * (idle * bit)
+    for slots in packets:
+        w += [0] * (brk * bit) + [1] * (mab * bit)
+        for v in slots:
+            for b in [0] + [(v >> k) & 1 for k in range(8)] + [1, 1]:
+                w += [b] * bit
+            w += [1] * mtbf
+        w += [1] * (mbb * bit)
+    return w
+
+
+# ---- 74HC595 / 74HC165 shift-register chains
+class HC595Chain:
+    """n x 74HC595: DS shifted in on SRCLK rising (into stage 0 = QA of chip 0), outputs
+    (one byte per chip) copied on RCLK rising. QH of chip k feeds DS of chip k+1."""
+
+    def __init__(self, n=1):
+        self.sr, self.out, self.prev_sck, self.prev_rclk = [0] * (8 * n), [0] * n, 0, 0
+
+    def step(self, sck, ds, rclk):
+        if sck and not self.prev_sck:
+            self.sr = [ds] + self.sr[:-1]
+        if rclk and not self.prev_rclk:
+            n = len(self.out)
+            self.out = [sum(self.sr[8 * c + i] << i for i in range(8)) for c in range(n)]
+        self.prev_sck, self.prev_rclk = sck, rclk
+
+
+class HC165Chain:
+    """n x 74HC165: PL low loads D0..D7 of every chip (D7 at the serial end of each chip);
+    with PL high, CLK rising shifts toward QH. QH of chip k feeds SER of chip k-1, the chain
+    output is QH of chip 0 (chip 0 nearest the controller). SER of the last chip = 0."""
+
+    def __init__(self, inputs):
+        self.inputs, self.sr, self.prev_sck = list(inputs), [0] * (8 * len(inputs)), 0
+
+    @property
+    def qh(self):
+        return self.sr[0]
+
+    def step(self, sck, pl):
+        if not pl:
+            self.sr = [(self.inputs[c] >> (7 - i)) & 1 for c in range(len(self.inputs))
+                       for i in range(8)]
+        elif sck and not self.prev_sck:
+            self.sr = self.sr[1:] + [0]
+        self.prev_sck = sck
+
+
+# ---- Wiegand, stimulus for a receiver
+def wiegand_wave(frames, pulse, period, gap, idle=20):
+    """Per-clock (d0, d1) levels: each bit a low pulse on D0 (0) or D1 (1), one bit every
+    `period` clocks, `gap` clocks between frames."""
+    w = [(1, 1)] * idle
+    for bits in frames:
+        for b in bits:
+            w += [(1, 0) if b else (0, 1)] * pulse + [(1, 1)] * (period - pulse)
+        w += [(1, 1)] * gap
+    return w
+
+
+def wiegand_split(words, tick_gap):
+    """Frames from receiver words ([15] bit, [14:0] timestamp): a new frame starts after a
+    timestamp step of more than tick_gap counts."""
+    frames, last = [], None
+    for w in words:
+        ts = w & 0x7FFF
+        if last is None or ((ts - last) & 0x7FFF) > tick_gap:
+            frames.append([])
+        frames[-1].append(w >> 15)
+        last = ts
+    return frames

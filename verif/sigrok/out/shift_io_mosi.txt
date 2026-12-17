@@ -1,0 +1,4 @@
+sigrok-cli -I vcd -i /home/claude/omnibus-asic/verif/sigrok/out/shift_io_mosi.vcd -P spi:clk=uo0:mosi=uo1:miso=ui3 -A spi=mosi-data
+spi-1: C3
+spi-1: 5A
+spi-1: 81
