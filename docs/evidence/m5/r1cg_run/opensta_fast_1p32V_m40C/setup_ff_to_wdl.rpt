@@ -1,0 +1,864 @@
+Startpoint: _62490_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61868_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.176    0.702 ^ clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.077    0.779 ^ clkbuf_leaf_213_clk_regs/X (sg13cmos5l_buf_8)
+   0.002    0.782 ^ _62490_/CLK (sg13cmos5l_dfrbpq_1)
+   0.193    0.975 ^ _62490_/Q (sg13cmos5l_dfrbpq_1)
+   0.345    1.320 ^ hold2688/X (sg13cmos5l_dlygate4sd3_1)
+   0.002    1.322 ^ _61868_/D (sg13cmos5l_dllrq_1)
+            1.322   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.145   17.270 v clkbuf_5_5_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.092   17.362 v clkbuf_leaf_211_clk_regs/X (sg13cmos5l_buf_8)
+   0.003   17.365 v _61868_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.115   clock uncertainty
+   0.062   17.177   clock reconvergence pessimism
+   0.000   17.177   time borrowed from endpoint
+           17.177   data required time
+-----------------------------------------------------------
+           17.177   data required time
+           -1.322   data arrival time
+-----------------------------------------------------------
+           15.855   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.060
+---------------------------------------------
+CRPR difference                         0.001
+max time borrow                        16.614
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62482_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61860_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.176    0.702 ^ clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.079    0.781 ^ clkbuf_leaf_202_clk_regs/X (sg13cmos5l_buf_8)
+   0.002    0.783 ^ _62482_/CLK (sg13cmos5l_dfrbpq_1)
+   0.166    0.949 ^ _62482_/Q (sg13cmos5l_dfrbpq_1)
+   0.312    1.261 ^ hold2674/X (sg13cmos5l_dlygate4sd3_1)
+   0.001    1.262 ^ _61860_/D (sg13cmos5l_dllrq_1)
+            1.262   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.145   17.270 v clkbuf_5_5_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.075   17.345 v clkbuf_leaf_205_clk_regs/X (sg13cmos5l_buf_8)
+   0.004   17.350 v _61860_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.100   clock uncertainty
+   0.062   17.161   clock reconvergence pessimism
+   0.000   17.161   time borrowed from endpoint
+           17.161   data required time
+-----------------------------------------------------------
+           17.161   data required time
+           -1.262   data arrival time
+-----------------------------------------------------------
+           15.899   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.057
+---------------------------------------------
+CRPR difference                         0.001
+max time borrow                        16.617
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62480_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61858_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.176    0.702 ^ clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.079    0.781 ^ clkbuf_leaf_202_clk_regs/X (sg13cmos5l_buf_8)
+   0.002    0.783 ^ _62480_/CLK (sg13cmos5l_dfrbpq_1)
+   0.153    0.936 ^ _62480_/Q (sg13cmos5l_dfrbpq_1)
+   0.308    1.244 ^ hold2678/X (sg13cmos5l_dlygate4sd3_1)
+   0.002    1.246 ^ _61858_/D (sg13cmos5l_dllrq_1)
+            1.246   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.145   17.270 v clkbuf_5_5_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.092   17.362 v clkbuf_leaf_211_clk_regs/X (sg13cmos5l_buf_8)
+   0.003   17.366 v _61858_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.116   clock uncertainty
+   0.062   17.177   clock reconvergence pessimism
+   0.000   17.177   time borrowed from endpoint
+           17.177   data required time
+-----------------------------------------------------------
+           17.177   data required time
+           -1.246   data arrival time
+-----------------------------------------------------------
+           15.931   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.058
+---------------------------------------------
+CRPR difference                         0.001
+max time borrow                        16.617
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62493_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61871_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.176    0.702 ^ clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.079    0.781 ^ clkbuf_leaf_202_clk_regs/X (sg13cmos5l_buf_8)
+   0.002    0.783 ^ _62493_/CLK (sg13cmos5l_dfrbpq_1)
+   0.138    0.921 ^ _62493_/Q (sg13cmos5l_dfrbpq_1)
+   0.279    1.200 ^ hold2664/X (sg13cmos5l_dlygate4sd3_1)
+   0.001    1.201 ^ _61871_/D (sg13cmos5l_dllrq_1)
+            1.201   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.145   17.270 v clkbuf_5_5_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.069   17.339 v clkbuf_leaf_204_clk_regs/X (sg13cmos5l_buf_8)
+   0.001   17.340 v _61871_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.090   clock uncertainty
+   0.062   17.152   clock reconvergence pessimism
+   0.000   17.152   time borrowed from endpoint
+           17.152   data required time
+-----------------------------------------------------------
+           17.152   data required time
+           -1.201   data arrival time
+-----------------------------------------------------------
+           15.950   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.056
+---------------------------------------------
+CRPR difference                         0.001
+max time borrow                        16.619
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62478_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61856_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.176    0.702 ^ clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.079    0.781 ^ clkbuf_leaf_202_clk_regs/X (sg13cmos5l_buf_8)
+   0.001    0.783 ^ _62478_/CLK (sg13cmos5l_dfrbpq_1)
+   0.128    0.910 v _62478_/Q (sg13cmos5l_dfrbpq_1)
+   0.274    1.184 v hold2662/X (sg13cmos5l_dlygate4sd3_1)
+   0.000    1.185 v _61856_/D (sg13cmos5l_dllrq_1)
+            1.185   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.145   17.270 v clkbuf_5_5_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.075   17.345 v clkbuf_leaf_205_clk_regs/X (sg13cmos5l_buf_8)
+   0.005   17.350 v _61856_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.100   clock uncertainty
+   0.062   17.162   clock reconvergence pessimism
+   0.000   17.162   time borrowed from endpoint
+           17.162   data required time
+-----------------------------------------------------------
+           17.162   data required time
+           -1.185   data arrival time
+-----------------------------------------------------------
+           15.977   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.066
+---------------------------------------------
+CRPR difference                         0.001
+max time borrow                        16.609
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62487_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61865_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.176    0.702 ^ clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.077    0.779 ^ clkbuf_leaf_213_clk_regs/X (sg13cmos5l_buf_8)
+   0.002    0.782 ^ _62487_/CLK (sg13cmos5l_dfrbpq_1)
+   0.124    0.906 v _62487_/Q (sg13cmos5l_dfrbpq_1)
+   0.265    1.171 v hold2658/X (sg13cmos5l_dlygate4sd3_1)
+   0.000    1.171 v _61865_/D (sg13cmos5l_dllrq_1)
+            1.171   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.140   17.265 v clkbuf_5_6_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.076   17.341 v clkbuf_leaf_214_clk_regs/X (sg13cmos5l_buf_8)
+   0.002   17.343 v _61865_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.093   clock uncertainty
+   0.062   17.154   clock reconvergence pessimism
+   0.000   17.154   time borrowed from endpoint
+           17.154   data required time
+-----------------------------------------------------------
+           17.154   data required time
+           -1.171   data arrival time
+-----------------------------------------------------------
+           15.983   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.065
+---------------------------------------------
+CRPR difference                         0.001
+max time borrow                        16.610
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62488_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61866_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.166    0.692 ^ clkbuf_5_6_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.088    0.780 ^ clkbuf_leaf_214_clk_regs/X (sg13cmos5l_buf_8)
+   0.001    0.782 ^ _62488_/CLK (sg13cmos5l_dfrbpq_1)
+   0.124    0.906 v _62488_/Q (sg13cmos5l_dfrbpq_1)
+   0.264    1.170 v hold2659/X (sg13cmos5l_dlygate4sd3_1)
+   0.000    1.170 v _61866_/D (sg13cmos5l_dllrq_1)
+            1.170   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.149   17.274 v clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.067   17.340 v clkbuf_leaf_213_clk_regs/X (sg13cmos5l_buf_8)
+   0.002   17.342 v _61866_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.092   clock uncertainty
+   0.062   17.154   clock reconvergence pessimism
+   0.000   17.154   time borrowed from endpoint
+           17.154   data required time
+-----------------------------------------------------------
+           17.154   data required time
+           -1.170   data arrival time
+-----------------------------------------------------------
+           15.984   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.065
+---------------------------------------------
+CRPR difference                         0.001
+max time borrow                        16.610
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62489_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61867_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.176    0.702 ^ clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.077    0.779 ^ clkbuf_leaf_213_clk_regs/X (sg13cmos5l_buf_8)
+   0.003    0.782 ^ _62489_/CLK (sg13cmos5l_dfrbpq_1)
+   0.120    0.903 v _62489_/Q (sg13cmos5l_dfrbpq_1)
+   0.262    1.165 v hold2655/X (sg13cmos5l_dlygate4sd3_1)
+   0.000    1.165 v _61867_/D (sg13cmos5l_dllrq_1)
+            1.165   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.140   17.265 v clkbuf_5_6_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.076   17.341 v clkbuf_leaf_214_clk_regs/X (sg13cmos5l_buf_8)
+   0.001   17.342 v _61867_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.092   clock uncertainty
+   0.062   17.154   clock reconvergence pessimism
+   0.000   17.154   time borrowed from endpoint
+           17.154   data required time
+-----------------------------------------------------------
+           17.154   data required time
+           -1.165   data arrival time
+-----------------------------------------------------------
+           15.989   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.065
+---------------------------------------------
+CRPR difference                         0.001
+max time borrow                        16.610
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62492_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61870_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.171    0.698 ^ clkbuf_5_5_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.097    0.795 ^ clkbuf_leaf_206_clk_regs/X (sg13cmos5l_buf_8)
+   0.003    0.798 ^ _62492_/CLK (sg13cmos5l_dfrbpq_1)
+   0.128    0.926 v _62492_/Q (sg13cmos5l_dfrbpq_1)
+   0.266    1.192 v hold2673/X (sg13cmos5l_dlygate4sd3_1)
+   0.000    1.192 v _61870_/D (sg13cmos5l_dllrq_1)
+            1.192   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.145   17.270 v clkbuf_5_5_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.084   17.354 v clkbuf_leaf_206_clk_regs/X (sg13cmos5l_buf_8)
+   0.003   17.357 v _61870_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.107   clock uncertainty
+   0.099   17.206   clock reconvergence pessimism
+   0.000   17.206   time borrowed from endpoint
+           17.206   data required time
+-----------------------------------------------------------
+           17.206   data required time
+           -1.192   data arrival time
+-----------------------------------------------------------
+           16.014   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.065
+---------------------------------------------
+CRPR difference                         0.002
+max time borrow                        16.610
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62483_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61861_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.176    0.702 ^ clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.077    0.780 ^ clkbuf_leaf_203_clk_regs/X (sg13cmos5l_buf_8)
+   0.003    0.783 ^ _62483_/CLK (sg13cmos5l_dfrbpq_1)
+   0.125    0.908 v _62483_/Q (sg13cmos5l_dfrbpq_1)
+   0.267    1.174 v hold2672/X (sg13cmos5l_dlygate4sd3_1)
+   0.000    1.175 v _61861_/D (sg13cmos5l_dllrq_1)
+            1.175   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.149   17.274 v clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.067   17.341 v clkbuf_leaf_203_clk_regs/X (sg13cmos5l_buf_8)
+   0.002   17.343 v _61861_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.093   clock uncertainty
+   0.097   17.190   clock reconvergence pessimism
+   0.000   17.190   time borrowed from endpoint
+           17.190   data required time
+-----------------------------------------------------------
+           17.190   data required time
+           -1.175   data arrival time
+-----------------------------------------------------------
+           16.015   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.065
+---------------------------------------------
+CRPR difference                         0.002
+max time borrow                        16.610
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62481_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61859_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.171    0.698 ^ clkbuf_5_5_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.079    0.777 ^ clkbuf_leaf_204_clk_regs/X (sg13cmos5l_buf_8)
+   0.002    0.779 ^ _62481_/CLK (sg13cmos5l_dfrbpq_1)
+   0.124    0.902 v _62481_/Q (sg13cmos5l_dfrbpq_1)
+   0.264    1.167 v hold2669/X (sg13cmos5l_dlygate4sd3_1)
+   0.000    1.167 v _61859_/D (sg13cmos5l_dllrq_1)
+            1.167   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.145   17.270 v clkbuf_5_5_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.069   17.339 v clkbuf_leaf_204_clk_regs/X (sg13cmos5l_buf_8)
+   0.001   17.340 v _61859_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.090   clock uncertainty
+   0.097   17.187   clock reconvergence pessimism
+   0.000   17.187   time borrowed from endpoint
+           17.187   data required time
+-----------------------------------------------------------
+           17.187   data required time
+           -1.167   data arrival time
+-----------------------------------------------------------
+           16.019   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.065
+---------------------------------------------
+CRPR difference                         0.002
+max time borrow                        16.610
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62479_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61857_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.176    0.702 ^ clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.077    0.780 ^ clkbuf_leaf_203_clk_regs/X (sg13cmos5l_buf_8)
+   0.001    0.781 ^ _62479_/CLK (sg13cmos5l_dfrbpq_1)
+   0.117    0.899 v _62479_/Q (sg13cmos5l_dfrbpq_1)
+   0.271    1.169 v hold2675/X (sg13cmos5l_dlygate4sd3_1)
+   0.000    1.169 v _61857_/D (sg13cmos5l_dllrq_1)
+            1.169   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.149   17.274 v clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.067   17.341 v clkbuf_leaf_203_clk_regs/X (sg13cmos5l_buf_8)
+   0.001   17.342 v _61857_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.092   clock uncertainty
+   0.097   17.189   clock reconvergence pessimism
+   0.000   17.189   time borrowed from endpoint
+           17.189   data required time
+-----------------------------------------------------------
+           17.189   data required time
+           -1.169   data arrival time
+-----------------------------------------------------------
+           16.020   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.066
+---------------------------------------------
+CRPR difference                         0.002
+max time borrow                        16.609
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62485_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61863_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.171    0.698 ^ clkbuf_5_5_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.079    0.777 ^ clkbuf_leaf_204_clk_regs/X (sg13cmos5l_buf_8)
+   0.002    0.779 ^ _62485_/CLK (sg13cmos5l_dfrbpq_1)
+   0.122    0.901 v _62485_/Q (sg13cmos5l_dfrbpq_1)
+   0.264    1.165 v hold2668/X (sg13cmos5l_dlygate4sd3_1)
+   0.000    1.165 v _61863_/D (sg13cmos5l_dllrq_1)
+            1.165   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.145   17.270 v clkbuf_5_5_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.069   17.339 v clkbuf_leaf_204_clk_regs/X (sg13cmos5l_buf_8)
+   0.001   17.340 v _61863_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.090   clock uncertainty
+   0.097   17.186   clock reconvergence pessimism
+   0.000   17.186   time borrowed from endpoint
+           17.186   data required time
+-----------------------------------------------------------
+           17.186   data required time
+           -1.165   data arrival time
+-----------------------------------------------------------
+           16.022   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.065
+---------------------------------------------
+CRPR difference                         0.002
+max time borrow                        16.610
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62486_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61864_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.176    0.702 ^ clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.077    0.779 ^ clkbuf_leaf_213_clk_regs/X (sg13cmos5l_buf_8)
+   0.002    0.782 ^ _62486_/CLK (sg13cmos5l_dfrbpq_1)
+   0.118    0.899 v _62486_/Q (sg13cmos5l_dfrbpq_1)
+   0.267    1.167 v hold2667/X (sg13cmos5l_dlygate4sd3_1)
+   0.000    1.167 v _61864_/D (sg13cmos5l_dllrq_1)
+            1.167   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.149   17.274 v clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.067   17.340 v clkbuf_leaf_213_clk_regs/X (sg13cmos5l_buf_8)
+   0.002   17.342 v _61864_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.092   clock uncertainty
+   0.097   17.189   clock reconvergence pessimism
+   0.000   17.189   time borrowed from endpoint
+           17.189   data required time
+-----------------------------------------------------------
+           17.189   data required time
+           -1.167   data arrival time
+-----------------------------------------------------------
+           16.022   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.065
+---------------------------------------------
+CRPR difference                         0.002
+max time borrow                        16.610
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62491_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61869_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.176    0.702 ^ clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.077    0.779 ^ clkbuf_leaf_213_clk_regs/X (sg13cmos5l_buf_8)
+   0.002    0.782 ^ _62491_/CLK (sg13cmos5l_dfrbpq_1)
+   0.121    0.903 v _62491_/Q (sg13cmos5l_dfrbpq_1)
+   0.261    1.164 v hold2670/X (sg13cmos5l_dlygate4sd3_1)
+   0.000    1.164 v _61869_/D (sg13cmos5l_dllrq_1)
+            1.164   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.149   17.274 v clkbuf_5_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.067   17.340 v clkbuf_leaf_213_clk_regs/X (sg13cmos5l_buf_8)
+   0.002   17.342 v _61869_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.092   clock uncertainty
+   0.097   17.189   clock reconvergence pessimism
+   0.000   17.189   time borrowed from endpoint
+           17.189   data required time
+-----------------------------------------------------------
+           17.189   data required time
+           -1.164   data arrival time
+-----------------------------------------------------------
+           16.025   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.065
+---------------------------------------------
+CRPR difference                         0.002
+max time borrow                        16.611
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _62484_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _61862_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.127    0.127 ^ clk (in)
+   0.108    0.235 ^ delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.134    0.368 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.056    0.424 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.102    0.527 ^ clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.171    0.698 ^ clkbuf_5_5_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.079    0.777 ^ clkbuf_leaf_204_clk_regs/X (sg13cmos5l_buf_8)
+   0.002    0.779 ^ _62484_/CLK (sg13cmos5l_dfrbpq_1)
+   0.119    0.898 v _62484_/Q (sg13cmos5l_dfrbpq_1)
+   0.263    1.161 v hold2671/X (sg13cmos5l_dlygate4sd3_1)
+   0.000    1.161 v _61862_/D (sg13cmos5l_dllrq_1)
+            1.161   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock source latency
+   0.102   16.769 v clk (in)
+   0.096   16.864 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+   0.118   16.983 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052   17.035 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.090   17.125 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.145   17.270 v clkbuf_5_5_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.069   17.339 v clkbuf_leaf_204_clk_regs/X (sg13cmos5l_buf_8)
+   0.001   17.340 v _61862_/GATE_N (sg13cmos5l_dllrq_1)
+  -0.250   17.090   clock uncertainty
+   0.097   17.186   clock reconvergence pessimism
+   0.000   17.186   time borrowed from endpoint
+           17.186   data required time
+-----------------------------------------------------------
+           17.186   data required time
+           -1.161   data arrival time
+-----------------------------------------------------------
+           16.025   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk nominal pulse width                16.667
+clock latency difference                0.007
+library setup time                     -0.065
+---------------------------------------------
+CRPR difference                         0.002
+max time borrow                        16.610
+actual time borrow                      0.000
+---------------------------------------------
+
+

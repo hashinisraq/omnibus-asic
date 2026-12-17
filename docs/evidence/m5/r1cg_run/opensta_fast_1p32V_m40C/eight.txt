@@ -1,0 +1,15 @@
+u_core.sync1[11] (_63139_) -> _63119_/D : hold slack 0.160
+u_core.sync1[6] (_63134_) -> _63114_/D : hold slack 0.175
+u_core.sync1[9] (_63137_) -> _63117_/D : hold slack 0.193
+h_data[0] (_62478_) -> _61856_/D : hold slack 0.110
+h_data[0] (_62478_) -> _63159_/D : hold slack 0.277
+h_data[0] (_62478_) -> _63083_/D : hold slack 0.528
+h_eng[0] (_62499_) -> _62690_/D : hold slack 0.278
+h_eng[0] (_62499_) -> _62697_/D : hold slack 0.288
+h_eng[0] (_62499_) -> _62519_/D : hold slack 0.436
+u_core.e_oe_own[15] (_62888_) -> _63093_/D : hold slack 0.072
+u_core.e_oe_own[15] (_62888_) -> _62888_/D : hold slack 0.256
+u_core.e_oe_own[15] (_62888_) -> _62387_/D : hold slack 0.882
+u_core.g_eng[1].u_eng.cfg[4][9] (_64031_) -> _62704_/D : hold slack 0.327
+u_core.g_eng[1].u_eng.cfg[4][9] (_64031_) -> _62708_/D : hold slack 0.338
+u_core.g_eng[1].u_eng.cfg[4][9] (_64031_) -> _62713_/D : hold slack 0.414

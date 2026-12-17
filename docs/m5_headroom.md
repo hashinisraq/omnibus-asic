@@ -678,6 +678,71 @@ fast corner. Options for review (none implemented, none weaken a constraint):
    is `GRT_RESIZER_HOLD_SLACK_MARGIN`): also a configuration change.
 3. Stop and use R2.
 
+### 5.2.9 R1c-g: R1c with the post-global-routing resizer (run 49976671319, measured)
+
+Decided at review: option 2 of 5.2.8 as an isolated experiment. Branch `grt-r1c-g`
+(`3b7b715` from `b97dffd`): the only change is `"RUN_POST_GRT_RESIZER_TIMING": 1` in
+`src/config.json`; RTL, SDC, hold margins (0.1 / 0.05 ns) and density unchanged. The flow is
+identical to R1c up to global routing (same CTS report, same GRT 74.08 % / 127).
+
+Flow result: gds success (2 h 08 min), setup and hold checkers clean at all corners, DRC,
+LVS, antenna pass, **precheck pass, gl_test pass**. Evidence: `docs/evidence/m5/r1cg_run/`.
+
+Post-GRT resizer (`resizer_post_grt.log`): setup, no violations; hold, 26 endpoints (WNS
+-0.101, TNS -0.447 ns) repaired with 15 hold buffers, no resizing or cloning, WNS +0.051 ns
+against its 0.05 ns margin, 5 s. Effect: +15 instances, GRT wirelength +137 (3,299,551 to
+3,299,688), utilization 41.50 % to 41.52 %.
+
+**Independent routed STA** (OpenSTA `4cce1fa`, final netlist + nom SPEF + the run's SDC,
+propagated clocks; reproduces the flow: worst setup / hold slow 11.03 / 0.58, typ 12.95 /
+0.27, fast 14.10 / 0.07 ns):
+
+The eight R1c violators (same instance names; worst path from each startpoint to the R1c
+endpoint), hold slack in ns:
+
+| Startpoint -> endpoint | R1c fast | R1c-g slow | typ | fast |
+|---|---|---|---|---|
+| `u_core.sync1[11]` (_63139_) -> _63119_ | -0.139 | +0.993 | +0.454 | +0.160 |
+| `u_core.sync1[6]` (_63134_) -> _63114_ | -0.131 | +1.030 | +0.477 | +0.175 |
+| `u_core.sync1[9]` (_63137_) -> _63117_ | -0.096 | +1.090 | +0.509 | +0.193 |
+| `h_data[0]` (_62478_) -> _63159_ | -0.076 | +1.321 | +0.631 | +0.277 |
+| `h_eng[0]` (_62499_) -> _62690_ | -0.072 | +1.273 | +0.628 | +0.278 |
+| `h_eng[0]` (_62499_) -> _62697_ | -0.063 | +1.297 | +0.643 | +0.288 |
+| `u_core.e_oe_own[15]` (_62888_) -> _63093_ | -0.022 | +0.840 | +0.348 | +0.072 |
+| `g_eng[1].cfg[4][9]` (_64031_) -> _62704_ | -0.003 | +1.475 | +0.741 | +0.327 |
+
+Worst of them at fast, `sync1[11]`: launch clock 0.661 ns, capture 0.953 ns (0.292 ns
+skew), data through the R1c hold buffer (0.239 ns) plus a post-GRT hold buffer `hold4118`
+(0.231 ns).
+
+R1c same-edge classes (all 16 / 1,536 endpoints positive at every corner):
+
+| Corner | FF -> wd_l (rising) | wd_l -> row (falling) |
+|---|---|---|
+| slow | +0.580 | +1.098 |
+| typ | +0.269 | +0.524 |
+| fast | +0.099 (`h_data[11]` -> wd_l[11]; FF clock 0.683, wd_l GATE_N 0.782) | +0.236 (wd_l opens 17.340, row g_row[2] of engine 0 closes 17.535: 0.195 ns later) |
+
+- Clock-gating checks (96): setup at least 24.5 / 27.7 / 29.6 ns, hold at least +1.248 /
+  +0.680 / +0.366 ns (slow / typ / fast); worst hold: an enable flip-flop into engine 1 row 21.
+- Latch setup: row D at least 11.03 ns, write-data latch D at least 15.05 ns (slow); every
+  borrow 0.000.
+- Overall worst setup: a row-latch D endpoint, +11.03 / +12.95 / +14.10 ns. Overall worst
+  hold: slow and typ the FF -> wd_l class above (+0.580 / +0.269); fast `u_core.presc_q[2]`
+  into the next prescaler stage, +0.068 ns (positive, beyond the 0.25 ns uncertainty).
+- `check_setup` (unconstrained, unclocked, loops, generated clocks): no findings at any corner.
+  Clock topology identical to R1c (96 gates; 96 x 16 gated sinks; 1,735 flip-flop/latch
+  sinks; 1 delay buffer; 772 clock buffers).
+
+Post-GRT impact versus R1c (final metrics): timing-repair buffers 2,392 vs 2,377; routed
+wirelength 2,474,987 vs 2,498,112; DRT 40 vs 47 min; max-slew warnings slow / typ / fast
+232 / 14 / 0 vs 229 / 24 / 2; max-cap 63 / 64 / 70 vs 76 / 79 / 80; max-fanout 61 vs 57 (all
+corners); worst hold skew at fast -0.659 vs -0.847 ns. Global-route congestion unchanged
+(the repair runs after GRT): Metal3 74.08 %, overflow 127.
+
+Status: the independent routed STA confirms the flow at every gate listed by the review.
+R1c-g remains an experiment; adoption into M5 is a separate decision (adoption plan, 5.2.1).
+
 ### 5.3 Capability and verification implications (for any later decision)
 
 - **R1**: same 32-word architecture, ISA, assembler and host interface. To prove before
