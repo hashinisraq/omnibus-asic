@@ -694,6 +694,24 @@ pipelined frame loop in `examples/05_logic_analyzer.py` one RX read costs 2 SPI 
 (64 SCK cycles plus gaps), so CLKDIV >= 2 x frame time / 16. If the FIFO fills, `in` stalls:
 the samples stay correct but the timeline gets a gap; there is no overflow flag.
 
+### 10.14 Batch C programs
+
+| Program | Instr. | Notes |
+|---|---|---|
+| `bmc_tx.asm` / `bmc_rx.asm` | 6 + 9 | biphase-mark code (S/PDIF, AES3 channel code), 16-tick cell; TX toggles with `mov pins, ~pins` (read back through the input synchronizer); RX waits for each cell boundary and samples 10 ticks later (cell 14 to 18 ticks) |
+| `i2s_rx.asm` | 6 | follows BCLK / WS; syncs on the first WS fall, skips the previous word's LSB, then samples SD on every rising edge (BCLK high and low >= 3 ticks) |
+| `uart9_tx.asm` | 4 | 9 data bits, bit 8 = address flag |
+| `uart9_rx.asm` | 29 | address match in the engine: two receive loops (addressed / not addressed) keep the state in the PC; the 9th bit is read with `jmp pin` while it is still on the line; own address in Y |
+| `ps2_tx.asm` | 25 | open drain: CLK low 100 us, start bit, follows the device clock; odd parity from the CRC unit in 1-bit mode (`mov pindirs, crc`); RX word = the ACK bit |
+| `spi_3wire.asm` | 22 | segments as `bidir_shift.asm` plus CS on side-set; SDIO released at the end of every write segment while SCK is high, so a read can follow without contention (CLKDIV >= 2) |
+| `dmx512_rx.asm` | 12 | a low stop bit is the BREAK: marker 0xFFFF, wait for MAB |
+| `shift_io.asm` | 16 | one shared clock for both chains: PL pulse at the start of a group, RCLK pulse at its end |
+| `wiegand_rx.asm` | 15 | D0 via `jmp pin`, D1 via `mov osr, pins` + `out`; each bit pushed with `in ts, 15`, so the host splits frames by time |
+
+Limits: `uart9_rx.asm` does not check the stop bit; `bmc_rx.asm` takes the first transition
+after enable as a cell boundary (start from an idle line); `i2s_rx.asm` syncs once and does not
+re-check WS; the S/PDIF preambles (B / M / W) and its subframe structure are not generated.
+
 ### 10.13 Protocol coverage summary
 
 See the protocol table in README.md (kept as the single up-to-date list). Every protocol is

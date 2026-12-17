@@ -95,6 +95,14 @@ API, the ready-made drivers and how to add a protocol that does not exist yet.
 | RC-5 infrared | [ir_tx.asm](programs/ir_tx.asm) + [pulse_capture.asm](programs/pulse_capture.asm) | 9 + 13 | **no new program** (the NEC programs, other host data); sigrok `ir_rc5` |
 | CRC-8/16 streaming | [crc_stream.asm](programs/crc_stream.asm) | 4 | CRC-8/SMBUS check value |
 | Logic analyzer (1-16 channels, edge trigger) | [logic_analyzer.asm](programs/logic_analyzer.asm) | 3 | captures a UART frame from another engine with no wire (uo is fed back), decoded on the host |
+| Biphase-mark code TX + RX (S/PDIF / AES3 channel code) | [bmc_tx.asm](programs/bmc_tx.asm), [bmc_rx.asm](programs/bmc_rx.asm) | 6 + 9 | interval decoder and reference waveform; RX tolerates a cell of -12 % to +12 %; TX to RX loopback |
+| I2S receiver (target, 16-bit stereo) | [i2s_rx.asm](programs/i2s_rx.asm) | 6 | reference I2S waveform (also decoded by sigrok `i2s`) and loopback from `i2s_tx.asm` |
+| UART 9-bit multidrop TX + RX, **address match in the engine** | [uart9_tx.asm](programs/uart9_tx.asm), [uart9_rx.asm](programs/uart9_rx.asm) | 4 + 29 | sigrok `uart` with 9 data bits; RX passes only its own address and data to the host (multidrop filter model) |
+| PS/2 host-to-device (commands to keyboard / mouse) | [ps2_tx.asm](programs/ps2_tx.asm) | 25 | PS/2 device model: request to send, device clock, odd parity (from the CRC unit), ACK; wrong parity is not acknowledged |
+| SPI 3-wire, half duplex, with CS | [spi_3wire.asm](programs/spi_3wire.asm) | 22 | register-file target on one SDIO line: writes, reads with turnaround, never both sides driving; sigrok `spi` |
+| DMX512-A receiver | [dmx512_rx.asm](programs/dmx512_rx.asm) | 12 | BREAK / MAB / slots, with and without mark between slots; loopback from `dmx512_tx.asm` |
+| GPIO expander: 74HC595 + 74HC165 chains | [shift_io.asm](programs/shift_io.asm) | 16 | 595 / 165 chain models (2 chips each): latch only at group end, inputs loaded per group; sigrok `spi` |
+| Wiegand receiver (timestamped bits) | [wiegand_rx.asm](programs/wiegand_rx.asm) | 15 | frames split by the shared timestamp; parity checked; sigrok `wiegand`; loopback from `wiegand_tx.asm` |
 
 Flexibility highlights:
 
@@ -161,8 +169,8 @@ Full write-up: [docs/verification.md](docs/verification.md).
 
 | Layer | Result |
 |---|---|
-| Golden model (`model/sim.py`) vs independent reference devices (`model/protocols.py`) | 46 protocol and feature tests, 13 global-register tests, 15 pin-ownership tests, 11 IRQ tests, 11 timestamp tests, golden program manifest (44 programs, 540 words) |
-| RTL lockstep: pins, flags, ERR, PIN_CONFLICT, raw pin ownership of every engine, IRQ state, timestamp state, host reads and every engine register compared **every clock** | 33 directed tests (three replay all 15 pin-ownership, 11 IRQ and 11 timestamp scenarios), 0 mismatches |
+| Golden model (`model/sim.py`) vs independent reference devices (`model/protocols.py`) | 46 protocol and feature tests plus 17 Batch C protocol tests (`model/test_batch_c.py`), 13 global-register tests, 15 pin-ownership tests, 11 IRQ tests, 11 timestamp tests, golden program manifest (54 programs, 684 words) |
+| RTL lockstep: pins, flags, ERR, PIN_CONFLICT, raw pin ownership of every engine, IRQ state, timestamp state, host reads and every engine register compared **every clock** | 34 directed tests (three replay all 15 pin-ownership, 11 IRQ and 11 timestamp scenarios), 0 mismatches |
 | Constrained random lockstep (random programs, configs, pins, host traffic, line coder) | 100 seeds x 4,000 cycles, plus 8 seeds x 3,000 cycles with global-register traffic, invalid commands and SPI aborts, plus 8 seeds x 3,000 cycles with random ALLOW, releases and conflict / error clears; 0 mismatches |
 | Full chip over the SPI host port, RTL and **gate level** | 10 tests incl. 3 protocols on 3 engines at once, the global registers, pin ownership, IRQ, the timestamp, the pin-11 handover (safe sequence) and diagnostic handovers |
 | Gate level **with post-route SDF delays** at the fast, typical and slow corners, glitch monitor on all outputs | pin-handover tests pass at all 3 corners, 0 glitches |
@@ -209,7 +217,7 @@ python3 verif/mutation/mutate.py -j 2    # long
 python3 verif/sigrok/run_sigrok.py       # needs sigrok-cli
 
 # regression baseline: golden manifest of all assembled programs, then the whole local suite
-python3 -I verif/golden/check_golden.py  # 44 programs, 540 words, see verif/baseline/BASELINE.md
+python3 -I verif/golden/check_golden.py  # 54 programs, 684 words, see verif/baseline/BASELINE.md
 bash verif/baseline/run_baseline.sh      # RUN_COVERAGE=1 RUN_SIGROK=1 for the slow parts
 
 # assemble a program
