@@ -832,6 +832,27 @@ six findings open. The +68 ps fast hold margin and the PDK exclusion-list risk a
 the PIN_EN + POL hazard is not fixed. M3 and M4 evidence unchanged; M4 stays on d55; R2 is
 the fallback. Full report: `docs/m5_r1cg_adoption_report.md`.
 
+### 5.2.12 R1c-g: per-net severity of the slew / cap / fanout warnings
+
+Same method as M4 5b.3 (`verif/physical/drv_severity.py`, `verif/physical/drv_through.tcl`,
+OpenSTA `4cce1fa` reproducing the run's worst slacks), run 49976671319. Counts equal the
+flow's: slew 232 / 14 / 0, cap 63 / 64 / 70, fanout 61 (slow / typ / fast).
+
+| | slow | typ | fast |
+|---|---|---|---|
+| Slew: nets, worst value / limit | 46, x1.91 | 5, x1.25 | 0 |
+| Capacitance: nets, worst value / limit | 63, x1.73 | 64, x1.73 | 70, x1.74 |
+| Fanout: nets, worst value / limit | 61, x2.38 (19 / 8) | same | same |
+| Clock nets among them | 0 | 0 | 0 |
+| Worst setup slack through them | +11.026 | +12.949 | +14.103 |
+| Worst hold slack through them | +1.068 | +0.526 | +0.238 |
+
+Mainly host data fan-out, debug read-out, reset fan-out and tool-made buffer nets. The
+design's minimum hold (+0.068 ns, fast) is not on these nets. Checker warnings with positive
+timing on every affected path; this quantifies residual risk 5 of the adoption report and
+does not change it. Evidence: `evidence/m5/r1cg_run/drv_severity.txt`,
+`evidence/m5/r1cg_run/drv_through_slack.txt`.
+
 ### 5.3 Capability and verification implications (for any later decision)
 
 - **R1**: same 32-word architecture, ISA, assembler and host interface. To prove before

@@ -390,8 +390,12 @@ paths (and the lint / json-header files that name them), Magic `timestamp` lines
 and `metrics.json` / `metrics.csv`, whose first difference is `global_route__fastroute__initial_rsmt_s`
 (a run time in seconds). Full key-by-key `metrics.json` comparison (`evidence/m4/repro_d55_metrics_keys.txt`): 10 keys
 differ, all run times (nine `global_route__fastroute__*_s` stage times and
-`dpl__legalize__runtime`); every design metric is identical. Not classified: the binary
-gate-level test waveform `tb.fst` (its `results.xml` is identical except test durations).
+`dpl__legalize__runtime`); every design metric is identical. The gate-level test waveform `tb.fst`
+(`verif/physical/compare_fst.py`, `evidence/m4/repro_d55_tbfst.txt`): same size, 8 differing
+bytes, all inside the simulator run date in the FST header ("Sun Dec 13 21:57:28 2026" against
+"Mon Dec 14 06:21:26 2026"); equal byte for byte with that date blanked: **TIMESTAMP-ONLY**.
+Its `results.xml` differs only in timestamps, host name, wall times and the cocotb random
+seed, which the gate-level tests do not use.
 
 **Routed metrics against M3** (`docs/routed/m4_d55_vs_m3.md`; M3 at density 60, d55 at 55):
 instances 43,227 to 43,594; cell area 592,775 to 598,803 µm²; utilization 49.06 to 49.56 %;
@@ -402,7 +406,37 @@ Max-cap pins 80 to 262 (all corners), max-slew pins at slow 219 to 717, typ 24 t
 to 15; max-fanout 60 to 42. The new cap / slew nets are mainly the host decode fan-out
 (`h_addr`, `h_cmd`, `h_data` to configuration, instruction-memory and debug registers), which
 is consistent with the longer, detoured routing. They are checker warnings (precheck PASS),
-not sign-off errors; the severity per net (worst slew and cap against limit) is OPEN.
+not sign-off errors; their severity per net is in 5b.3.
+
+### 5b.3 Per-net severity of the slew / cap / fanout warnings (d55)
+
+`verif/physical/drv_severity.py` maps each violating pin of the flow's `checks.rpt` (run
+49138494915) to its net and driver with the final netlist; its counts equal the flow's
+(slew 717 / 126 / 15, cap 259 / 259 / 262, fanout 42 at slow / typ / fast).
+`verif/physical/drv_through.tcl` (OpenSTA `4cce1fa`, final netlist + nom SPEF + run SDC,
+propagated clock; it reproduces the flow's worst slacks +6.739 / +16.527 / +21.033 setup and
++0.540 / +0.200 / +0.001 hold) gives the worst slack of every path through those nets.
+Evidence: `evidence/m4/drv_severity_d55.txt`, `evidence/m4/drv_through_slack_d55.txt`.
+
+| | slow | typ | fast |
+|---|---|---|---|
+| Slew: nets, worst value / limit | 152, x2.66 (10 nets above x2) | 40, x1.74 | 8, x1.18 |
+| Capacitance: nets, worst value / limit | 259, x2.11 | 259, x2.11 | 262, x2.13 |
+| Fanout: nets, worst value / limit | 42, x1.75 (14 / 8) | same | same |
+| Clock nets among them | 0 | 0 | 0 |
+| Worst setup slack through them | +6.739 | +16.527 | +21.033 |
+| Worst hold slack through them | +1.305 | +0.624 | +0.265 |
+
+Distribution: the nets are mainly the host data, address and engine-select fan-out
+(`h_data`, `h_addr`, `h_eng`), reset fan-out, the timestamp bus to the engines and the debug
+read-out, plus tool-made buffer nets on them (consistent with 5b). No clock net is affected.
+The worst setup path of the design runs through such a net (+6.739 ns at slow); every hold
+path through them has at least +265 ps; the design's minimum hold (+0.001 ns, fast) is on a
+path that does not touch them. Where a slew exceeds the library table range the delay is
+extrapolated; the setup margin on those paths is at least 6.7 ns. Classification: checker
+warnings with positive timing on every affected path; not sign-off errors. For comparison,
+the M5 implementation R1c-g has 46 / 5 / 0 slew nets and 63 / 64 / 70 cap nets
+(`evidence/m5/r1cg_run/drv_severity.txt`).
 
 ### 5c. Routing-headroom risk for M5
 
@@ -472,10 +506,11 @@ After selection:
 
 - **WSL:** done, PASS at `193b8f8` (section 3); `verif/mutation/results_m4_wsl.json` has the
   same 11 mutant ids and statuses as the sandbox `results_m4.json`.
-- **M4 GDS:** the default-configuration runs timed out in detailed routing (section 5a); a
-  configuration decision is needed. Then: routed comparison against M3 run 49013951548
-  (area, flip-flops, utilization, wire length, setup / hold at 3 corners, slew / cap /
-  fanout, DRC, LVS, antenna, power), and an M4 SDF rerun of the full suite.
+- **M4 GDS:** d55 selected (run 49138494915, section 5b); routed comparison against M3, SDF
+  full suite, pin-11 consensus and reproducibility done (5b, 5b.1, 5b.2).
+- **Slew / cap / fanout severity per net:** done (5b.3): no clock net, positive setup and
+  hold on every affected path.
+- **`tb.fst` reproducibility:** done, TIMESTAMP-ONLY (5b.2).
 - **Frozen §4 latency-bound wording and T_TS_FRAC:** OPEN until recovered or formally
   clarified (section 1); the derived bound is used meanwhile.
 - **Carried forward:** silicon T_IO / t_dcd / t_su, F_H_STABLE wording, Experiment 3 (M5).
