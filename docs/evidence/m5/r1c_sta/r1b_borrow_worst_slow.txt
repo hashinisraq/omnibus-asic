@@ -1,0 +1,6 @@
+Startpoint: _38689_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _37665_ (positive level-sensitive latch clocked by clk)
+   1.584    1.334   time borrowed from endpoint
+            0.000   slack (MET)
+max time borrow                        16.237
+actual time borrow                      1.584

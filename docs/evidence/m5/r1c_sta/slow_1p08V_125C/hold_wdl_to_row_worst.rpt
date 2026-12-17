@@ -1,0 +1,28 @@
+Startpoint: _38805_ (negative level-sensitive latch clocked by clk)
+Endpoint: _37781_ (positive level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: min
+
+     Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------
+            0.150   16.667   16.667   clock clk (fall edge)
+                     0.000   16.667   clock network delay (ideal)
+            0.150    0.000   16.667 v _38805_/GATE_N (sg13cmos5l_dllrq_1)
+   0.186    0.934    0.952   17.619 v _38805_/Q (sg13cmos5l_dllrq_1)
+            0.934    0.000   17.619 v _37781_/D (sg13cmos5l_dlhq_1)
+                             17.619   data arrival time
+
+            0.150   16.667   16.667   clock clk (fall edge)
+                     0.000   16.667   clock network delay (ideal)
+                     0.250   16.916   clock uncertainty
+                     0.000   16.916   clock reconvergence pessimism
+                             16.916 v _37781_/GATE (sg13cmos5l_dlhq_1)
+                    -0.226   16.690   library hold time
+                             16.690   data required time
+---------------------------------------------------------------------------
+                             16.690   data required time
+                            -17.619   data arrival time
+---------------------------------------------------------------------------
+                              0.929   slack (MET)
+
+

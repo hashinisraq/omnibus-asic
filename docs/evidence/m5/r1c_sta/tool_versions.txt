@@ -1,0 +1,1 @@
+OpenSTA 4cce1fa 2026-12-16 (github.com/parallaxsw/OpenSTA), CUDD from github.com/The-OpenROAD-Project/cudd; netlists: Yosys 0.71 flat synthesis (typ liberty, same script as 5.2.4) of grt-r1c b97dffd sources (R1c), grt-r1b 78bb03f (R1b), 7b674ee (R0)

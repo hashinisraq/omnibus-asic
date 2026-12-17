@@ -1,0 +1,37 @@
+Startpoint: _38805_ (negative level-sensitive latch clocked by clk)
+Endpoint: _37781_ (positive level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+   0.000   16.667 v _38805_/GATE_N (sg13cmos5l_dllrq_1)
+   1.428   18.094 ^ _38805_/Q (sg13cmos5l_dllrq_1)
+   0.000   18.094 ^ _37781_/D (sg13cmos5l_dlhq_1)
+           18.094   data arrival time
+
+  33.333   33.333   clock clk (rise edge)
+   0.000   33.333   clock network delay (ideal)
+  -0.250   33.083   clock uncertainty
+   0.000   33.083   clock reconvergence pessimism
+           33.083 ^ _37781_/GATE (sg13cmos5l_dlhq_1)
+   0.000   33.083   time borrowed from endpoint
+           33.083   data required time
+-----------------------------------------------------------
+           33.083   data required time
+          -18.094   data arrival time
+-----------------------------------------------------------
+           14.989   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.430
+---------------------------------------------
+max time borrow                        16.237
+actual time borrow                      0.000
+---------------------------------------------
+
+

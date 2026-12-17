@@ -1,0 +1,592 @@
+Startpoint: _36225_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38811_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36225_/CLK (sg13cmos5l_dfrbpq_1)
+   0.825    0.825 ^ _36225_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.825 ^ _38811_/D (sg13cmos5l_dllrq_1)
+            0.825   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38811_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.825   data arrival time
+-----------------------------------------------------------
+           15.591   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.263
+---------------------------------------------
+max time borrow                        16.404
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36220_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38806_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36220_/CLK (sg13cmos5l_dfrbpq_1)
+   0.824    0.824 ^ _36220_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.824 ^ _38806_/D (sg13cmos5l_dllrq_1)
+            0.824   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38806_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.824   data arrival time
+-----------------------------------------------------------
+           15.592   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.263
+---------------------------------------------
+max time borrow                        16.404
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36224_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38810_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36224_/CLK (sg13cmos5l_dfrbpq_1)
+   0.823    0.823 ^ _36224_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.823 ^ _38810_/D (sg13cmos5l_dllrq_1)
+            0.823   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38810_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.823   data arrival time
+-----------------------------------------------------------
+           15.594   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.263
+---------------------------------------------
+max time borrow                        16.404
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36219_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38805_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36219_/CLK (sg13cmos5l_dfrbpq_1)
+   0.810    0.810 ^ _36219_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.810 ^ _38805_/D (sg13cmos5l_dllrq_1)
+            0.810   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38805_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.810   data arrival time
+-----------------------------------------------------------
+           15.606   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.260
+---------------------------------------------
+max time borrow                        16.407
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36223_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38809_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36223_/CLK (sg13cmos5l_dfrbpq_1)
+   0.806    0.806 ^ _36223_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.806 ^ _38809_/D (sg13cmos5l_dllrq_1)
+            0.806   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38809_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.806   data arrival time
+-----------------------------------------------------------
+           15.610   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.259
+---------------------------------------------
+max time borrow                        16.407
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36222_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38808_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36222_/CLK (sg13cmos5l_dfrbpq_1)
+   0.780    0.780 ^ _36222_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.780 ^ _38808_/D (sg13cmos5l_dllrq_1)
+            0.780   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38808_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.780   data arrival time
+-----------------------------------------------------------
+           15.636   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.254
+---------------------------------------------
+max time borrow                        16.413
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36221_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38807_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36221_/CLK (sg13cmos5l_dfrbpq_1)
+   0.779    0.779 ^ _36221_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.779 ^ _38807_/D (sg13cmos5l_dllrq_1)
+            0.779   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38807_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.779   data arrival time
+-----------------------------------------------------------
+           15.638   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.254
+---------------------------------------------
+max time borrow                        16.413
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36226_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38812_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36226_/CLK (sg13cmos5l_dfrbpq_1)
+   0.764    0.764 ^ _36226_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.764 ^ _38812_/D (sg13cmos5l_dllrq_1)
+            0.764   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38812_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.764   data arrival time
+-----------------------------------------------------------
+           15.653   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.251
+---------------------------------------------
+max time borrow                        16.416
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36228_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38814_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36228_/CLK (sg13cmos5l_dfrbpq_1)
+   0.731    0.731 ^ _36228_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.731 ^ _38814_/D (sg13cmos5l_dllrq_1)
+            0.731   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38814_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.731   data arrival time
+-----------------------------------------------------------
+           15.686   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.244
+---------------------------------------------
+max time borrow                        16.423
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36227_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38813_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36227_/CLK (sg13cmos5l_dfrbpq_1)
+   0.714    0.714 ^ _36227_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.714 ^ _38813_/D (sg13cmos5l_dllrq_1)
+            0.714   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38813_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.714   data arrival time
+-----------------------------------------------------------
+           15.702   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.241
+---------------------------------------------
+max time borrow                        16.426
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36229_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38815_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36229_/CLK (sg13cmos5l_dfrbpq_1)
+   0.649    0.649 ^ _36229_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.649 ^ _38815_/D (sg13cmos5l_dllrq_1)
+            0.649   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38815_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.649   data arrival time
+-----------------------------------------------------------
+           15.768   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.217
+---------------------------------------------
+max time borrow                        16.450
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36232_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38818_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36232_/CLK (sg13cmos5l_dfrbpq_1)
+   0.624    0.624 ^ _36232_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.624 ^ _38818_/D (sg13cmos5l_dllrq_1)
+            0.624   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38818_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.624   data arrival time
+-----------------------------------------------------------
+           15.793   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.206
+---------------------------------------------
+max time borrow                        16.460
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36231_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38817_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36231_/CLK (sg13cmos5l_dfrbpq_1)
+   0.607    0.607 ^ _36231_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.607 ^ _38817_/D (sg13cmos5l_dllrq_1)
+            0.607   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38817_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.607   data arrival time
+-----------------------------------------------------------
+           15.809   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.199
+---------------------------------------------
+max time borrow                        16.467
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36233_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38819_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36233_/CLK (sg13cmos5l_dfrbpq_1)
+   0.607    0.607 ^ _36233_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.607 ^ _38819_/D (sg13cmos5l_dllrq_1)
+            0.607   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38819_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.607   data arrival time
+-----------------------------------------------------------
+           15.809   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.199
+---------------------------------------------
+max time borrow                        16.467
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36230_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38816_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36230_/CLK (sg13cmos5l_dfrbpq_1)
+   0.561    0.561 ^ _36230_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.561 ^ _38816_/D (sg13cmos5l_dllrq_1)
+            0.561   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38816_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.561   data arrival time
+-----------------------------------------------------------
+           15.855   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.179
+---------------------------------------------
+max time borrow                        16.487
+actual time borrow                      0.000
+---------------------------------------------
+
+
+Startpoint: _36234_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _38820_ (negative level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36234_/CLK (sg13cmos5l_dfrbpq_1)
+   0.548    0.548 ^ _36234_/Q (sg13cmos5l_dfrbpq_1)
+   0.000    0.548 ^ _38820_/D (sg13cmos5l_dllrq_1)
+            0.548   data arrival time
+
+  16.667   16.667   clock clk (fall edge)
+   0.000   16.667   clock network delay (ideal)
+  -0.250   16.417   clock uncertainty
+   0.000   16.417   clock reconvergence pessimism
+           16.417 v _38820_/GATE_N (sg13cmos5l_dllrq_1)
+   0.000   16.417   time borrowed from endpoint
+           16.417   data required time
+-----------------------------------------------------------
+           16.417   data required time
+           -0.548   data arrival time
+-----------------------------------------------------------
+           15.868   slack (MET)
+
+Time Borrowing Information
+---------------------------------------------
+clk pulse width                        16.667
+library setup time                     -0.174
+---------------------------------------------
+max time borrow                        16.493
+actual time borrow                      0.000
+---------------------------------------------
+
+

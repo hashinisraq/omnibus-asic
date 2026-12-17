@@ -1,0 +1,11 @@
+row GATE latency 0.0 ns: worst wd_l -> row hold slack 0.257 ns
+row GATE latency 0.1 ns: worst wd_l -> row hold slack 0.157 ns
+row GATE latency 0.2 ns: worst wd_l -> row hold slack 0.057 ns
+row GATE latency 0.3 ns: worst wd_l -> row hold slack -0.043 ns
+row GATE latency 0.4 ns: worst wd_l -> row hold slack -0.143 ns
+row GATE latency 0.5 ns: worst wd_l -> row hold slack -0.243 ns
+row GATE latency 0.6 ns: worst wd_l -> row hold slack -0.343 ns
+row GATE latency 0.8 ns: worst wd_l -> row hold slack -0.543 ns
+row GATE latency 1.0 ns: worst wd_l -> row hold slack -0.743 ns
+row GATE latency 1.5 ns: worst wd_l -> row hold slack -1.243 ns
+row GATE latency 2.0 ns: worst wd_l -> row hold slack -1.743 ns

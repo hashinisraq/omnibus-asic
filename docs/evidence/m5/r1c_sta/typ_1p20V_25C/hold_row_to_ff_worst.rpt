@@ -1,0 +1,31 @@
+Startpoint: _39293_ (positive level-sensitive latch clocked by clk)
+Endpoint: _36478_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _39293_/GATE (sg13cmos5l_dlhq_1)
+   0.203    0.203 v _39293_/Q (sg13cmos5l_dlhq_1)
+   0.092    0.295 v _20805_/X (sg13cmos5l_a21o_1)
+   0.055    0.351 ^ _20806_/Y (sg13cmos5l_a22oi_1)
+   0.030    0.381 v _20807_/Y (sg13cmos5l_nor2_1)
+   0.000    0.381 v _36478_/D (sg13cmos5l_dfrbpq_1)
+            0.381   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.250    0.250   clock uncertainty
+   0.000    0.250   clock reconvergence pessimism
+            0.250 ^ _36478_/CLK (sg13cmos5l_dfrbpq_1)
+  -0.007    0.243   library hold time
+            0.243   data required time
+-----------------------------------------------------------
+            0.243   data required time
+           -0.381   data arrival time
+-----------------------------------------------------------
+            0.137   slack (MET)
+
+

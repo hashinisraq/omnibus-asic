@@ -554,6 +554,73 @@ unconstrained endpoint. OpenSTA is not installed in the sandbox; building it was
 the session's automatic safety check and is waiting for the user's approval. Without it the
 timing part of gates 1 and 2 rests on the table and hand estimate above.
 
+### 5.2.7 R1c pre-route STA (OpenSTA, measured)
+
+Approved at review: an isolated OpenSTA build and pre-route analysis; RTL, constraints and
+branches unchanged. Tool: OpenSTA `4cce1fa` built in the sandbox. Netlist: the flat Yosys
+synthesis of the `b97dffd` sources (5.2.6, typ liberty; no placement, no wires, no buffering,
+no CTS). Constraints: the flow's resolved `base.sdc` from the R1 run (one clock `clk`, 33.333
+ns, uncertainty 0.25 ns, clock transition 0.15 ns, I/O delays 6.667 ns) with
+`set_propagated_clock` removed, i.e. ideal clocks as the flow uses before CTS. The flow
+defines no generated clock; the gated clocks are `clk` through the library clock gates.
+Evidence: `docs/evidence/m5/r1c_sta/` (reports per corner), scripts
+`verif/physical/r1c_sta.tcl`, `latch_d_borrow.tcl`.
+
+**The two same-edge hold checks (worst path of each, every corner)**
+
+| Corner | Check | Startpoint (launch) | Endpoint (capture) | Launch clock arrival | Data arrival | Capture clock arrival + uncertainty | Library hold | Required | Slack |
+|---|---|---|---|---|---|---|---|---|---|
+| slow | FF -> wd_l hold (rising) | _36234_ (rising edge-triggered flip-flop) | _38820_ (negative level-sensitive latch) | 0.000 (rise), ideal latency 0 | 0.468 | 0.250 (edge 0.000 + 0.250) | -0.145 | 0.105 | 0.363 |
+| slow | wd_l -> row hold (falling) | _38805_ (negative level-sensitive latch) | _37781_ (positive level-sensitive latch) | 16.667 (fall), ideal latency 0 | 17.619 | 16.917 (edge 16.667 + 0.250) | -0.226 | 16.690 | 0.929 |
+| typ | FF -> wd_l hold (rising) | _36234_ (rising edge-triggered flip-flop) | _38820_ (negative level-sensitive latch) | 0.000 (rise), ideal latency 0 | 0.291 | 0.250 (edge 0.000 + 0.250) | -0.102 | 0.148 | 0.144 |
+| typ | wd_l -> row hold (falling) | _38805_ (negative level-sensitive latch) | _37781_ (positive level-sensitive latch) | 16.667 (fall), ideal latency 0 | 17.289 | 16.917 (edge 16.667 + 0.250) | -0.122 | 16.794 | 0.494 |
+| fast | FF -> wd_l hold (rising) | _36234_ (rising edge-triggered flip-flop) | _38820_ (negative level-sensitive latch) | 0.000 (rise), ideal latency 0 | 0.221 | 0.250 (edge 0.000 + 0.250) | -0.042 | 0.208 | 0.013 |
+| fast | wd_l -> row hold (falling) | _38805_ (negative level-sensitive latch) | _37781_ (positive level-sensitive latch) | 16.667 (fall), ideal latency 0 | 17.109 | 16.917 (edge 16.667 + 0.250) | -0.065 | 16.851 | 0.257 |
+
+The rising-edge check is `u_spi.h_data[15]` (host data flip-flop) into the write-data latch
+`wd_l[15]`; the falling-edge check is `wd_l[0]` into the row latch `g_row[12].q[0]` of engine
+2. All 16 and all 1,536 endpoints of the two checks: positive at every corner (worst above).
+
+**Constraint completeness and borrowing**
+- `check_setup` (unconstrained endpoints, unclocked, no clock, multiple clocks, loops,
+  generated clocks): no findings at any corner.
+- No borrowing in R1c: every latch D endpoint has positive setup slack with respect to its
+  opening edge (row D at least 14.99 ns, write-data latch D at least 15.59 ns, slow corner);
+  every reported borrow amount is 0.000.
+- The same script on the R1b netlist (`r1b_row_d_setup_end_slow.rpt`): **all 1,536 row-latch
+  D endpoints at exactly 0.000 slack with time borrowing (1.584 ns on the worst)**, which
+  confirms the R1b root cause of 5.2.5 by measurement.
+- Clock-gating checks (96): setup at least 26.6 ns; hold positive at slow and typ (at least
+  0.25 / 0.07 ns), **3 of 96 negative at fast (-0.030, -0.026, -0.026 ns, row 19 of each
+  engine)**: the enable decode flip-flop to the gate's GATE at the same rising edge, before
+  any hold repair.
+- Whole design, pre-route: fast-corner hold worst -0.068 ns on ordinary flip-flop pairs; slow
+  setup worst -0.106 ns on a flip-flop path through an unbuffered decode net. The approved
+  R0 netlist analysed the same way shows the same hold paths (-0.068 ns) and a worse slow
+  setup (-0.49 ns): pre-route artefacts that the flow's resizer repairs, not latch paths.
+
+**Comparison with the +0.05 ns estimate (falling-edge race, fast)**
+- Measured with ideal clocks: +0.257 ns after the 0.25 ns uncertainty. The data delay is
+  larger than estimated (write-data latch GATE_N -> Q 0.442 ns, because the unbuffered net
+  drives 96 latch inputs, 0.211 pF; the estimate assumed 0.15 ns into a small load), and the
+  ideal clocks contain no clock-gate or subtree delay (the estimate included about 0.29 ns
+  of it).
+- Sensitivity (`skew_sweep.txt`): the check stays positive while the row gate's clock
+  arrives up to about 0.25 ns later than the write-data latch's (+0.057 at 0.2 ns, -0.043 at
+  0.3 ns, fast). The clock gate alone adds 0.12 ns and R1b's CTS built 2-level gated
+  subtrees, so after CTS this check is expected near zero or slightly negative at fast
+  before hold repair. That is the same finding as the estimate, now quantified: the check
+  is real and constrained, its margin depends on CTS, and a hold fix (delay on the 16
+  write-data nets) has about 15.7 ns of setup slack available without creating borrowing
+  (row D setup slack at fast 15.75 ns).
+
+Pre-route result against the review criteria: both same-edge hold checks positive at all
+three corners; no unconstrained paths; no borrowing. Flags carried into the run's acceptance
+gate: the rising-edge check has 0.013 ns beyond the 0.25 ns uncertainty at fast; the
+falling-edge check depends on post-CTS skew (tolerance about 0.25 ns at fast); 3 clock-gating
+hold checks are negative at fast pre-route. After CTS each of these must be positive with
+the flow's own hold repair, at every corner, before R1c is accepted as a candidate.
+
 ### 5.3 Capability and verification implications (for any later decision)
 
 - **R1**: same 32-word architecture, ISA, assembler and host interface. To prove before
