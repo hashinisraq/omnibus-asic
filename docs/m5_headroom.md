@@ -822,6 +822,16 @@ added 15 hold buffers; routed wirelength fell slightly and GRT congestion is unc
 | Evidence | `docs/evidence/m5/r1c/`, `r1c_sta/`, `r1c_run/`, `r1cg_run/` |
 
 
+### 5.2.11 Adoption: R1c-g approved as the M5 physical implementation
+
+Approved at review (Dec 17, 2026): R1c-g (`3b7b715`, CI run 49976671319) is the M5 physical
+implementation. Gate A (WSL, exact source) QUALIFIED PASS: regression 17 of 18, formal 13 of
+14, `compat_equiv` limited by the tool (`$dlatch`), compensating proof with pe_imem
+substituted PASS. Gate B (routed SDF, three corners) PASS. Gate C (RTL review) complete,
+six findings open. The +68 ps fast hold margin and the PDK exclusion-list risk are retained;
+the PIN_EN + POL hazard is not fixed. M3 and M4 evidence unchanged; M4 stays on d55; R2 is
+the fallback. Full report: `docs/m5_r1cg_adoption_report.md`.
+
 ### 5.3 Capability and verification implications (for any later decision)
 
 - **R1**: same 32-word architecture, ISA, assembler and host interface. To prove before

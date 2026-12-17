@@ -1,16 +1,18 @@
-# M5 R1c-g adoption report (for review)
+# M5 R1c-g adoption report
 
-Status: **submitted for review. M5 is not adopted until this report is approved.**
-M3 and M4 approved evidence is unchanged. M4 stays on d55. R2 remains the fallback; R1c is
-the comparison baseline. No RTL, SDC, configuration or candidate-branch change was made for
-gates A, B or C.
+Status: **approved at review (Dec 17, 2026). M5 R1c-g (`3b7b715`, CI run 49976671319) is the
+M5 physical implementation.** The six RTL review findings stay open; the +68 ps fast hold
+margin and the PDK exclusion-list risk are retained; the PIN_EN + POL hazard is not fixed.
+M3 and M4 approved evidence is unchanged. M4 stays on d55. R2 remains the fallback for any
+future issue that requires a new physical implementation; R1c is the comparison baseline.
+No RTL, SDC, configuration or candidate-branch change was made for gates A, B or C.
 
 ## 1. Gate status
 
 | Gate | Scope | Status | Evidence |
 |---|---|---|---|
 | Selection | routed flow, independent STA, electrical comparison | PASS (approved Dec 17, 2026) | `m5_headroom.md` 5.2.9, 5.2.10; `evidence/m5/r1cg_run/` |
-| A | WSL regression, formal suite, R1c proofs, mutation on exact `3b7b715` | **PASS** | `evidence/m5/r1cg_gate_a/` |
+| A | WSL regression, formal suite, R1c proofs, mutation on exact `3b7b715` | **QUALIFIED PASS**: regression 17 of 18, formal 13 of 14; `compat_equiv` not run to completion (Yosys cannot model `$dlatch`, cause confirmed); compensating proof `compat_r1cref.sh` PASS with pe_imem substituted by the M4 flip-flop memory (section 4.1) | `evidence/m5/r1cg_gate_a/` |
 | B | routed SDF gate-level simulation, fast/typ/slow, full chip and pin-11 handover | **PASS** (accepted, d55 rerun limitation recorded) | `evidence/m5/r1cg_sdf/` |
 | C | RTL review of pe_imem and pe_icg | **COMPLETE** (accepted as a review; 6 findings open, section 6) | `m5_r1cg_rtl_review.md` |
 
@@ -78,12 +80,14 @@ Tools: Yosys 0.33 (2584903a060), Z3 5.5.0, Icarus Verilog 12.0, Verilator 5.020,
 | Compatibility, memory substituted | `verif/formal/r1c/compat_r1cref.sh` | 0 | 197 s | PASS, 7,749 of 7,749 cells, 5 of 5 outputs |
 | Mutation | `verif/mutation/mutate.py --changed 727f313 -j 4` | 0 | 3,241 s | 16 mutants, 16 killed, 0 survived, 0 invalid (pe_engine.v 6, pe_core.v 10) |
 
-### 4.1 The expected `compat_equiv` failure
+### 4.1 The expected `compat_equiv` failure (why Gate A is a qualified pass)
 
 `compat_equiv` compares the current core with the Step 1 core using Yosys SAT-based
 `equiv_*` steps, which have no model for `$dlatch` cells; with latch rows in pe_imem it
-cannot run. The same proof with pe_imem replaced by the M4 flip-flop memory
-(`compat_r1cref.sh`, sound by the pe_imem proof and the engine equivalence) passes.
+cannot run. This is a real tool limitation: the full-chip compatibility proof has not been
+run on the latch netlist itself. The same proof with pe_imem replaced by the M4 flip-flop memory
+(`compat_r1cref.sh`) passes. Its scope is the design with pe_imem substituted; it is linked
+to the latch memory by the pe_imem phase-accurate proof and the engine equivalence.
 Confirmed on WSL at `3b7b715` (Yosys 0.33): the script reports `No SAT model available for
 async FF cell ... ($dlatch)` on the pe_imem latches (first three: the gate latches of
 engine 2 rows 9, 8, 7); `evidence/m5/r1cg_gate_a/compat_equiv_cause.txt`. This matches the
@@ -160,8 +164,9 @@ Review `m5_r1cg_rtl_review.md`: no functional defect found. All six findings sta
    flow warnings, not checker failures; per-net severity open as for M4.
 6. Instruction memory not reset; power-up contents unknown (unchanged from M4; documented).
 
-## 8. Requested decision
+## 8. Decision
 
-Adopt R1c-g (`3b7b715`, run 49976671319) as the M5 physical implementation, on gates A, B
-and C above with the six findings and residual risks open. Any follow-up source change
-(findings 1 to 3) is a separate reviewed change with its own regression and routed run.
+Approved at review (Dec 17, 2026): R1c-g (`3b7b715`, run 49976671319) is the M5 physical
+implementation, on gates A, B and C above, with the six findings and the residual risks
+open. Gate A is recorded as QUALIFIED PASS. No further verification rerun is required. Any follow-up source change (findings 1 to 3) is a separate
+reviewed change with its own regression and routed run.
