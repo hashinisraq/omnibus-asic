@@ -1,6 +1,6 @@
 # Tiny Tapeout project information
 project:
-  title:        "Programmable Protocol Emulator"
+  title:        "Omnibus: Programmable Protocol Emulator"
   author:       "Hashin Israq"
   discord:      "hashinisraq"
   description:  "Programmable pin engines that run UART/SPI/I2C and other protocols in firmware"

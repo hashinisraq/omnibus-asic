@@ -82,7 +82,7 @@ Routed STA (OpenROAD post-PnR, 3 corners, `CLOCK_PERIOD` 33.333 ns):
 `GDS_logs` artifact (`runs/wokwi/55-openroad-stapostpnr/`, `runs/wokwi/final/metrics.json`),
 which could not be downloaded from the session that made this record. To complete it:
 
-    gh run download 47978502356 -R hashinisraq/tt-protocol-emulator -n GDS_logs -D gds_logs
+    gh run download 47978502356 -R hashinisraq/omnibus-asic -n GDS_logs -D gds_logs
 
 The README numbers (44.3 %, 38,655 cells, 3,105 flip-flops, 2.8 m, slacks +20.5/+16.2/+6.4 ns)
 do not match this run and are from an earlier run; they stay unverified until the artifact

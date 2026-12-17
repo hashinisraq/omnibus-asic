@@ -1,6 +1,6 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Programmable Protocol Emulator ASIC
+# Omnibus: Programmable Protocol Emulator ASIC
 
 An open-source, general-purpose **protocol emulator** for the
 [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/),
@@ -33,7 +33,7 @@ python3 examples/04_new_protocol.py     # a new protocol (PWM) written in 7 inst
 python3 examples/05_logic_analyzer.py   # the chip captures its own UART output and decodes it
 ```
 
-Or in a browser: **[▶ open the playground](https://raw.githack.com/hashinisraq/tt-protocol-emulator/main/playground/dist/playground.html)**
+Or in a browser: **[▶ open the playground](https://raw.githack.com/hashinisraq/omnibus-asic/main/playground/dist/playground.html)**
 (no install; or open `playground/dist/playground.html` locally, it is one file and works offline).
 Write a program, press Run, see the pins. It runs a JavaScript port of the golden model that is
 checked clock by clock against the Python model (`playground/crosscheck.py`).

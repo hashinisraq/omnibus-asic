@@ -1,4 +1,4 @@
-# Programmable Protocol Emulator: write-up
+# Omnibus (programmable protocol emulator): write-up
 
 Entry for the Jane Street protocol emulator ASIC competition. Tiny Tapeout, IHP SG13CMOS5L,
 8x4 tiles. Author: Hashin Israq. Repository: this one. License: Apache-2.0.
