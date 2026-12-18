@@ -1,0 +1,140 @@
+models: timing checks removed, delayed nets tied in 16 cells
+nom_fast_1p32V_m40C sdf: 77736 interconnect delays into cell pins, 75552 folded into IOPATHs, 2184 into pins without an IOPATH (max 0.757 ns), 24 into output ports (max 0.266 ns)
+nom_typ_1p20V_25C sdf: 77736 interconnect delays into cell pins, 75552 folded into IOPATHs, 2184 into pins without an IOPATH (max 0.768 ns), 24 into output ports (max 0.266 ns)
+nom_slow_1p08V_125C sdf: 77736 interconnect delays into cell pins, 75552 folded into IOPATHs, 2184 into pins without an IOPATH (max 0.763 ns), 24 into output ports (max 0.272 ns)
+selftest exit 0
+nom_typ_1p20V_25C exit 0
+nom_slow_1p08V_125C exit 0
+nom_fast_1p32V_m40C exit 0
+== nom_fast_1p32V_m40C
+** test.test_host_readback                      PASS      133136.00        1024.54        129.95  **
+** test.test_uart_tx_via_spi                    PASS      284572.36          27.73      10263.96  **
+** test.test_spi_controller_loopback_via_spi    PASS      299039.31          28.45      10511.46  **
+** test.test_concurrent_three_engines_via_spi   PASS     1347593.62         163.39       8247.85  **
+** test.test_global_regs_via_spi                PASS      349907.00          35.06       9981.54  **
+** test.test_pin_ownership_via_spi              PASS      385241.04          37.31      10326.65  **
+** test.test_irq_via_spi                        PASS      305639.45          30.23      10110.37  **
+** test.test_ts_via_spi                         PASS      345440.24          30.60      11289.87  **
+** test.test_irq_pin11_handover_via_spi         PASS      897184.61         108.25       8287.82  **
+** test.test_irq_pin11_diag_via_spi             PASS     1419795.06         144.32       9838.15  **
+** test_gl_sdf.test_zz_glitch_report            PASS           1.00           0.00        874.73  **
+** TESTS=11 PASS=11 FAIL=0 SKIP=0                        5767549.69        1629.87       3538.67  **
+== nom_typ_1p20V_25C
+** test.test_host_readback                      PASS      133136.00        1023.82        130.04  **
+** test.test_uart_tx_via_spi                    PASS      284572.36          24.12      11798.40  **
+** test.test_spi_controller_loopback_via_spi    PASS      299039.31          26.26      11389.43  **
+** test.test_concurrent_three_engines_via_spi   PASS     1347593.62         144.64       9317.20  **
+** test.test_global_regs_via_spi                PASS      349907.00          30.20      11586.82  **
+** test.test_pin_ownership_via_spi              PASS      385241.04          32.69      11785.63  **
+** test.test_irq_via_spi                        PASS      305639.45          27.55      11094.83  **
+** test.test_ts_via_spi                         PASS      345440.24          28.97      11922.73  **
+** test.test_irq_pin11_handover_via_spi         PASS      897184.61          93.89       9555.80  **
+** test.test_irq_pin11_diag_via_spi             PASS     1419795.06         150.78       9416.38  **
+** test_gl_sdf.test_zz_glitch_report            PASS           1.00           0.01        185.65  **
+** TESTS=11 PASS=11 FAIL=0 SKIP=0                        5767549.69        1582.92       3643.61  **
+== nom_slow_1p08V_125C
+** test.test_host_readback                      PASS      133136.00        1017.52        130.84  **
+** test.test_uart_tx_via_spi                    PASS      284572.36          23.89      11913.95  **
+** test.test_spi_controller_loopback_via_spi    PASS      299039.31          25.52      11718.94  **
+** test.test_concurrent_three_engines_via_spi   PASS     1347593.62         161.25       8357.39  **
+** test.test_global_regs_via_spi                PASS      349907.00          35.11       9967.05  **
+** test.test_pin_ownership_via_spi              PASS      385241.04          37.50      10274.24  **
+** test.test_irq_via_spi                        PASS      305639.45          30.73       9945.49  **
+** test.test_ts_via_spi                         PASS      345440.24          30.62      11282.50  **
+** test.test_irq_pin11_handover_via_spi         PASS      897184.61         107.73       8328.27  **
+** test.test_irq_pin11_diag_via_spi             PASS     1419795.06         150.73       9419.27  **
+** test_gl_sdf.test_zz_glitch_report            PASS           1.00           0.00       2339.49  **
+** TESTS=11 PASS=11 FAIL=0 SKIP=0                        5767549.69        1620.59       3558.92  **
+glitch monitor (no SDF): 12 output transitions, 1 pulses narrower than one clock, narrowest pulse 1.000 ns, smallest clk-to-output delay 0.000 ns; first on uo_out[0] at 50001.000 ns, width 1.000 ns
+glitch monitor (nom_typ_1p20V_25C): 1392 output transitions, 0 pulses narrower than one clock, narrowest pulse 98.902 ns, smallest clk-to-output delay 1.620 ns
+glitch monitor (nom_slow_1p08V_125C): 1392 output transitions, 0 pulses narrower than one clock, narrowest pulse 98.232 ns, smallest clk-to-output delay 2.490 ns
+glitch monitor (nom_fast_1p32V_m40C): 1392 output transitions, 0 pulses narrower than one clock, narrowest pulse 99.232 ns, smallest clk-to-output delay 1.130 ns
+== full nom_fast_1p32V_m40C
+** test.test_host_readback                      PASS      133136.00        1024.54        129.95  **
+** test.test_uart_tx_via_spi                    PASS      284572.36          27.73      10263.96  **
+** test.test_spi_controller_loopback_via_spi    PASS      299039.31          28.45      10511.46  **
+** test.test_concurrent_three_engines_via_spi   PASS     1347593.62         163.39       8247.85  **
+** test.test_global_regs_via_spi                PASS      349907.00          35.06       9981.54  **
+** test.test_pin_ownership_via_spi              PASS      385241.04          37.31      10326.65  **
+** test.test_irq_via_spi                        PASS      305639.45          30.23      10110.37  **
+** test.test_ts_via_spi                         PASS      345440.24          30.60      11289.87  **
+** test.test_irq_pin11_handover_via_spi         PASS      897184.61         108.25       8287.82  **
+** test.test_irq_pin11_diag_via_spi             PASS     1419795.06         144.32       9838.15  **
+** test_gl_sdf.test_zz_glitch_report            PASS           1.00           0.00        874.73  **
+** TESTS=11 PASS=11 FAIL=0 SKIP=0                        5767549.69        1629.87       3538.67  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+== full nom_typ_1p20V_25C
+** test.test_host_readback                      PASS      133136.00        1023.82        130.04  **
+** test.test_uart_tx_via_spi                    PASS      284572.36          24.12      11798.40  **
+** test.test_spi_controller_loopback_via_spi    PASS      299039.31          26.26      11389.43  **
+** test.test_concurrent_three_engines_via_spi   PASS     1347593.62         144.64       9317.20  **
+** test.test_global_regs_via_spi                PASS      349907.00          30.20      11586.82  **
+** test.test_pin_ownership_via_spi              PASS      385241.04          32.69      11785.63  **
+** test.test_irq_via_spi                        PASS      305639.45          27.55      11094.83  **
+** test.test_ts_via_spi                         PASS      345440.24          28.97      11922.73  **
+** test.test_irq_pin11_handover_via_spi         PASS      897184.61          93.89       9555.80  **
+** test.test_irq_pin11_diag_via_spi             PASS     1419795.06         150.78       9416.38  **
+** test_gl_sdf.test_zz_glitch_report            PASS           1.00           0.01        185.65  **
+** TESTS=11 PASS=11 FAIL=0 SKIP=0                        5767549.69        1582.92       3643.61  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+== full nom_slow_1p08V_125C
+** test.test_host_readback                      PASS      133136.00        1017.52        130.84  **
+** test.test_uart_tx_via_spi                    PASS      284572.36          23.89      11913.95  **
+** test.test_spi_controller_loopback_via_spi    PASS      299039.31          25.52      11718.94  **
+** test.test_concurrent_three_engines_via_spi   PASS     1347593.62         161.25       8357.39  **
+** test.test_global_regs_via_spi                PASS      349907.00          35.11       9967.05  **
+** test.test_pin_ownership_via_spi              PASS      385241.04          37.50      10274.24  **
+** test.test_irq_via_spi                        PASS      305639.45          30.73       9945.49  **
+** test.test_ts_via_spi                         PASS      345440.24          30.62      11282.50  **
+** test.test_irq_pin11_handover_via_spi         PASS      897184.61         107.73       8328.27  **
+** test.test_irq_pin11_diag_via_spi             PASS     1419795.06         150.73       9419.27  **
+** test_gl_sdf.test_zz_glitch_report            PASS           1.00           0.00       2339.49  **
+** TESTS=11 PASS=11 FAIL=0 SKIP=0                        5767549.69        1620.59       3558.92  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+== mandatory nom_fast_1p32V_m40C
+** test.test_irq_pin11_handover_via_spi   PASS      897151.28         589.35       1522.26  **
+** test_gl_sdf.test_zz_glitch_report      PASS           1.00           0.00        868.43  **
+** TESTS=2 PASS=2 FAIL=0 SKIP=0                     897152.28         589.36       1522.26  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+== mandatory nom_typ_1p20V_25C
+** test.test_irq_pin11_handover_via_spi   PASS      897151.28         643.50       1394.18  **
+** test_gl_sdf.test_zz_glitch_report      PASS           1.00           0.00       1291.64  **
+** TESTS=2 PASS=2 FAIL=0 SKIP=0                     897152.28         643.50       1394.17  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+== mandatory nom_slow_1p08V_125C
+** test.test_irq_pin11_handover_via_spi   PASS      897151.28         584.65       1534.50  **
+** test_gl_sdf.test_zz_glitch_report      PASS           1.00           0.00       1462.50  **
+** TESTS=2 PASS=2 FAIL=0 SKIP=0                     897152.28         584.66       1534.50  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+== diagnostic nom_fast_1p32V_m40C
+** test.test_irq_via_spi               PASS      305606.11         477.59        639.90  **
+** test.test_irq_pin11_diag_via_spi    PASS     1419795.06         166.53       8525.72  **
+** test_gl_sdf.test_zz_glitch_report   PASS           1.00           0.00        511.93  **
+** TESTS=3 PASS=3 FAIL=0 SKIP=0                 1725402.18         644.12       2678.69  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+== diagnostic nom_typ_1p20V_25C
+** test.test_irq_via_spi               PASS      305606.11         448.74        681.03  **
+** test.test_irq_pin11_diag_via_spi    PASS     1419795.06         160.19       8862.97  **
+** test_gl_sdf.test_zz_glitch_report   PASS           1.00           0.01        187.85  **
+** TESTS=3 PASS=3 FAIL=0 SKIP=0                 1725402.18         608.94       2833.43  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+== diagnostic nom_slow_1p08V_125C
+** test.test_irq_via_spi               PASS      305606.11         450.65        678.14  **
+** test.test_irq_pin11_diag_via_spi    PASS     1419795.06         159.09       8924.70  **
+** test_gl_sdf.test_zz_glitch_report   PASS           1.00           0.00       2298.32  **
+** TESTS=3 PASS=3 FAIL=0 SKIP=0                 1725402.18         609.74       2829.73  **
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)
+selftest exit 0
+nom_typ_1p20V_25C exit 0
+nom_slow_1p08V_125C exit 0
+nom_fast_1p32V_m40C exit 0
+rtl full exit 0
+rtl mandatory exit 0
+rtl diagnostic exit 0
+mandatory nom_slow_1p08V_125C exit 0
+mandatory nom_fast_1p32V_m40C exit 0
+mandatory nom_typ_1p20V_25C exit 0
+diagnostic nom_typ_1p20V_25C exit 0
+diagnostic nom_slow_1p08V_125C exit 0
+diagnostic nom_fast_1p32V_m40C exit 0
+RESULT: PASS (all tests pass; mandatory handover: 0 glitches at every corner)

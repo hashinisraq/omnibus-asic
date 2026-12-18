@@ -31,6 +31,8 @@ Timing rules modelled here (RTL must follow):
       - ERR is sticky, write-one-to-clear; an error event in the same cycle as the clear wins;
       - a noblock PUSH drop is not reported when the engine is restarted in that cycle;
       - PIN_CONFLICT is sticky, W1C; a conflict present before the edge wins over the clear.
+  * Timestamp (docs/isa.md section 9.6): engines read the pre-edge TS during step(); after
+    all engines, TS / presc tick; a host TS_DIV write is applied after step() and wins.
 """
 from collections import deque
 
@@ -52,6 +54,9 @@ ERR_TXF_OVF, ERR_SPI_ABORT, ERR_RXF_UDF, ERR_BAD_CMD, ERR_PUSH_DROP = 0, 3, 4, 7
 ERR_CONFLICT_ANY, ERR_PIN_DENIED = 11, 12
 ERR_W1C_MASK = 0x77FF                                     # bits 14:12, 10:0 (11 is read-only)
 ERR_ENGINES = 3
+IRQ_ENGINES = 3                                           # engines in IRQ / IRQ_CFG.MASK
+IRQ_CFG_MASK = 0x3F                                       # [2:0] MASK [3] ERR_EN [4] PIN_EN [5] POL
+IRQ_PIN = 11
 
 # Config fields: name -> (register, lsb, width)   (spec section 7)
 CFG_FIELDS = {
@@ -101,10 +106,15 @@ class Engine:
         self.crc, self.crc_on = 0, False
         self.crc_pend = None                  # bits fed by the previous clock's instruction
         self.crc_read = 0                     # CRC value instructions see this clock
-        self.irq = False
+        self.irq_ev = False                   # IRQ event of this clock (committed by the chip)
         self.lc_reset(0)
         self.txf.clear()
         self.rxf.clear()
+
+    @property
+    def irq(self):
+        """Sticky IRQ bit, kept in the chip (spec section 9.5)."""
+        return self.chip.irq[self.idx]
 
     def f(self, name):
         r, lsb, w = CFG_FIELDS[name]
@@ -320,7 +330,7 @@ class Engine:
             if will_push and len(self.rxf) >= FIFO_DEPTH:
                 return True, None
             v = [self.read_pins(self.f("in_base"), n), self.x, self.y, 0,
-                 self.isr, self.osr, self.crc_value(self.crc_read), 0][src]
+                 self.isr, self.osr, self.crc_value(self.crc_read), chip.ts][src]
             self.shift_in(v, n)
             if will_push:
                 self.rxf.append(self.isr)
@@ -426,7 +436,7 @@ class Engine:
         elif sub == 4:
             self.crc_on = False
         elif sub == 5:
-            self.irq = True
+            self.irq_ev = True
         elif sub == 6:
             self.lc_reset(args & 1)
         return False, None
@@ -461,7 +471,7 @@ class Engine:
 
     def lc_error(self):
         """RX line error: IRQ, drop the partial ISR, continue at WRAP_BOTTOM."""
-        self.irq = True
+        self.irq_ev = True
         self.isr, self.isr_cnt = 0, 0
         return False, self.f("wrap_bottom")
 
@@ -517,13 +527,23 @@ class Chip:
         self.err_pending = 0         # error events of the current cycle, applied at the edge
         self.host_flag_op = None     # (addr, data) of a host FLAGS write in the current cycle
         self.in_cycle = False
+        self.irq = [False] * n_engines   # sticky IRQ per engine (spec 9.5)
+        self.irq_cfg = 0             # IRQ_CFG (registered)
+        self.irq_out = 0             # IRQ_OUT register
+        self.irq_out_pending = 0     # IRQ_OUT next value, from pre-edge state
+        self.ts = 0                  # timestamp TS (spec 9.6), 16 bits
+        self.presc = 0               # timestamp prescaler, 8 bits
+        self.ts_div = 0              # TS_DIV (global register 1), 8 bits
 
     # ---------- pins ----------
     def pin_in(self, i):
         return self.sync2[i % NPINS]
 
     def allowed(self, e, p):
-        """Effective-ownership mask bit: pins 5..19 per the engine's ALLOW register."""
+        """Effective-ownership mask bit: pins 5..19 per the engine's ALLOW register; with IRQ
+        routing on (IRQ_CFG.PIN_EN) pin 11 is allowed for no engine (spec 9.5)."""
+        if p == IRQ_PIN and self.irq_cfg >> 4 & 1:
+            return False
         return p >= PIN_LO and bool((self.eng[e].regs[11] >> (p - PIN_LO)) & 1)
 
     def drive(self, e, base, count, value, dirs=False):
@@ -550,6 +570,8 @@ class Chip:
                 if self.eff_own(e, p, oe=True):
                     oe[p] = self.oe_val[e][p]
                     break
+        if self.irq_cfg >> 4 & 1:                             # IRQ routing to pin 11
+            val[IRQ_PIN] = self.irq_out ^ (self.irq_cfg >> 5 & 1)
         return val, oe
 
     def conflicts(self):
@@ -594,6 +616,17 @@ class Chip:
         self.err_pending = 0
         self.pin_conflict |= self.conf_pending
         self.conf_pending = 0
+        for e in self.eng:                     # IRQ events: set wins over a same-cycle W1C
+            if e.irq_ev:
+                self.irq[e.idx] = True
+                e.irq_ev = False
+        self.irq_out = self.irq_out_pending
+
+    def irq_out_next(self):
+        """IRQ_OUT next value from the current (pre-edge) irq, IRQ_CFG and ERR."""
+        mask = self.irq_cfg & 7
+        v = any(self.irq[i] and mask >> i & 1 for i in range(min(self.n, IRQ_ENGINES)))
+        return int(v or bool(self.irq_cfg >> 3 & 1 and self.err_any()))
 
     def err_value(self):
         """ERR as read by the host: bit 11 CONFLICT_ANY mirrors |PIN_CONFLICT."""
@@ -616,6 +649,7 @@ class Chip:
 
     # ---------- clock ----------
     def step(self, ui_in=0, uio_in=0, commit=True):
+        self.irq_out_pending = self.irq_out_next()    # pre-edge irq, IRQ_CFG, ERR
         val, _ = self.resolved()
         self.conf_pending = self.conflicts()          # pre-edge ownership and ALLOW
         raw = [0] * NPINS
@@ -632,7 +666,12 @@ class Chip:
             self.flags_d &= 0xFF
             self.host_flag_op = None
         for e in self.eng:
-            e.clock()
+            e.clock()                                 # engines read the pre-edge TS
+        if self.presc == self.ts_div:                 # timestamp tick (spec 9.6); a host
+            self.ts = (self.ts + 1) & MASK16          # TS_DIV write after step() wins
+            self.presc = 0
+        else:
+            self.presc += 1
         self.flags_q = self.flags_d
         self.sync2, self.sync1 = self.sync1, raw
         self.ncycle += 1
@@ -699,18 +738,21 @@ class Chip:
                 return 0
             return e.rxf.popleft()
         elif cmd == RD_STATUS:
-            # [3:0] TX FIFO full, [7:4] RX FIFO not empty, [11:8] IRQ, per engine; [12] ERR_ANY
+            # [3:0] TX FIFO full, [7:4] RX FIFO not empty, [11:8] IRQ, per engine; [12] ERR_ANY;
+            # [13] IRQ_OUT (before polarity)
             s = 0
             for i, en in enumerate(self.eng):
                 s |= (len(en.txf) >= FIFO_DEPTH) << i
                 s |= bool(en.rxf) << (4 + i)
-                s |= en.irq << (8 + i)
+                s |= self.irq[i] << (8 + i)
             s |= self.err_any() << 12
+            s |= self.irq_out << 13
             return s
         elif cmd == CTRL:
             for i, en in enumerate(self.eng):
                 if (data >> (4 + i)) & 1:
-                    en.restart()
+                    en.restart()                       # cancels this clock's IRQ event too
+                    self.irq[i] = False
                     if i < ERR_ENGINES:                # restart overrides the engine's drop
                         self.err_pending &= ~(1 << (ERR_PUSH_DROP + i))
                 if i < ERR_ENGINES and (data >> (8 + i)) & 1:
@@ -737,8 +779,10 @@ class Chip:
             if a >= 10:
                 bad()
                 return 0
-            return {G_FLAGS_SET: self.flags_q, G_FLAGS_CLR: self.flags_q, G_ERR: self.err_value(),
+            return {G_TS: self.ts, G_TS_DIV: self.ts_div, G_FLAGS_SET: self.flags_q, G_FLAGS_CLR: self.flags_q, G_ERR: self.err_value(),
                     G_PIN_CONFLICT: self.pin_conflict,
+                    G_IRQ: sum(int(self.irq[i]) << i for i in range(min(self.n, IRQ_ENGINES))),
+                    G_IRQ_CFG: self.irq_cfg,
                     G_TX_LEVEL: self.levels("tx"), G_RX_LEVEL: self.levels("rx")}.get(a, 0)
         elif cmd == WR_GLB:
             a = addr & 15
@@ -752,7 +796,14 @@ class Chip:
                 self.err &= ~(data & ERR_W1C_MASK)     # events of this cycle are added after
             elif a == G_PIN_CONFLICT:
                 self.pin_conflict &= ~(data & 0x7FFF)  # pre-edge conflicts are added after
-            # TS_DIV, IRQ, IRQ_CFG: not implemented yet, writes ignored
+            elif a == G_IRQ:
+                for i in range(min(self.n, IRQ_ENGINES)):  # events of this cycle are added after
+                    if data >> i & 1:
+                        self.irq[i] = False
+            elif a == G_IRQ_CFG:
+                self.irq_cfg = data & IRQ_CFG_MASK     # used from the next cycle on
+            elif a == G_TS_DIV:                        # wins over this cycle's tick (after step)
+                self.ts_div, self.ts, self.presc = data & 0xFF, 0, 0
         return 0
 
     # ---------- convenience (built on host commands only) ----------

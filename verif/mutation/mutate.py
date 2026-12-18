@@ -8,8 +8,10 @@ suites notice it.
     python3 verif/mutation/mutate.py --report          # summary table
     python3 verif/mutation/mutate.py --changed baseline-step0 -j 2
         every site on lines of pe_engine.v / pe_core.v added or changed since the given git
-        ref (results in results_changed.json; stage 1 adds the global-register and
-        pin-ownership tests)
+        ref (results in results_changed.json; stage 1 adds the global-register,
+        pin-ownership and IRQ tests)
+    python3 verif/mutation/mutate.py --changed fea17b3 --results results_m3.json -j 2
+        the same for the Step 3c (IRQ) lines, kept apart from the M2 results
 
 Each mutant changes one operator or constant on one line of src/pe_engine.v, pe_core.v or
 pe_host_spi.v. Engine and core mutants run the lockstep suite (verif/, RTL compared with the
@@ -50,7 +52,8 @@ FAST_TESTS = ["test_random_lockstep", "test_flags_and_debug", "test_i2c_controll
 CHANGED_TESTS = ["test_global_regs_reset_flags_levels", "test_global_flag_priority",
                  "test_global_bad_cmd", "test_global_err_w1c_and_push_drop",
                  "test_random_global", "test_pin_scenarios", "test_random_pins",
-                 "test_exec_step_enabled_bad_cmd"]
+                 "test_exec_step_enabled_bad_cmd", "test_irq_scenarios",
+                 "test_ts_scenarios"]
 
 
 def changed_lines(fname):
@@ -197,11 +200,15 @@ def main():
     ap.add_argument("-j", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--changed", metavar="GIT_REF")
+    ap.add_argument("--results", metavar="FILE", help="results file name in verif/mutation "
+                    "(default results.json, or results_changed.json with --changed)")
     a = ap.parse_args()
     global CHANGED_REF, RESULTS
     if a.changed:
         CHANGED_REF = a.changed
         RESULTS = os.path.join(HERE, "results_changed.json")
+    if a.results:
+        RESULTS = os.path.join(HERE, a.results)
     muts = plan()
     if a.limit:
         muts = muts[:a.limit]

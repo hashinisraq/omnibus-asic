@@ -217,6 +217,72 @@ Step 3a paths (slow corner):
 | pins `uo_out` / `uio_out` / `uio_oe` | +32.579 / +32.611 / +32.596 ns | +32.425 / +32.418 / +32.379 ns | now start at `ALLOW` (AND gate before the priority mux) |
 | SPI `rd_latch` | +29.499 ns | +29.366 ns | RD_DBG 7 / 8 and RD_GLB PIN_CONFLICT legs on the read mux |
 
+### Step 3c: interrupts (pre-layout)
+
+Step 3c commit `de93492` (branch `m3-irq`) vs Step 3a (`fea17b3`, same RTL as `fb590ad`),
+same flow and liberty; the Step 3a side was re-run and reproduces the Step 3a area exactly.
+
+| Item (typ map) | Step 3a | Step 3c | Delta |
+|---|---|---|---|
+| Cells | 25,721 | 25,449 | -272 (ABC mapping variance; the added logic is small) |
+| Area | 377,957.93 µm² | 378,359.52 µm² | +401.59 µm² (+0.11 %) |
+| Flip-flops | 3,231 | 3,238 | +7 (IRQ_CFG 6, IRQ_OUT 1; the 3 sticky IRQ bits moved from the engines to the core) |
+| Sequential area | 158,282.81 µm² | 158,625.73 µm² | +342.92 µm² |
+
+The spec estimated ~7 flip-flops and 40-60 cells; measured +7 flip-flops, +401.59 µm².
+Projected post-route utilisation (projection, not measured): Step 3a routed + 402 / 1,208,173
+≈ +0.03 percentage points.
+
+Gate-level STA (`sta.py`, liberty-parser 0.0.29), worst slack over all endpoints (3,255 Step 3a,
+3,262 Step 3c), all positive:
+
+| Corner | Step 3a | Step 3c | Change |
+|---|---|---|---|
+| slow 1.08 V 125 °C | +11.543 ns | +11.704 ns | +0.161 ns |
+| typ 1.20 V 25 °C | +19.353 ns | +19.474 ns | +0.121 ns |
+| fast 1.32 V -40 °C | +24.163 ns | +24.203 ns | +0.040 ns |
+
+The worst path is still engine PC -> decode -> execute -> CRC register, with no Step 3c logic
+on it (the change is mapping variance). Step 3c paths (slow corner):
+
+| Endpoint | Step 3a | Step 3c | Path |
+|---|---|---|---|
+| sticky IRQ (`irq_q[0..2]`, named `h_status[8..10]` by Yosys) | +23.380 / +22.811 / +22.977 ns (engine `irq`) | +23.551 / +23.066 / +23.008 ns | engine PC -> decode -> `irq_set` -> core |
+| `IRQ_OUT` (`h_status[13]`) | - | +31.638 ns | ERR / irq / IRQ_CFG -> OR -> register |
+| `IRQ_CFG` (new) | - | +31.119 ns | host WR_GLB decode -> `irq_cfg_q` |
+| `uo_out[6]` (pin 11) | +32.450 ns | +32.196 ns | now starts at `IRQ_CFG.PIN_EN` (routing mux) |
+| `ERR` PIN_DENIED | +20.738 ns | +21.297 ns | engine PC -> drive mask AND NOT (ALLOW AND NOT lock) |
+| SPI `rd_latch` | +29.366 ns | +29.259 ns | RD_GLB IRQ / IRQ_CFG legs on the read mux |
+
+### Step 3c final RTL (pre-layout, `5273005`)
+
+The table above is the first Step 3c implementation (`de93492`). The final RTL adds the IRQ
+next-state restructuring (`55fe4ed`), the unmasked pin-11 engine value (`014b2f9`) and the
+consensus term with the kept OR module (`0a80e6b`). Same flow and liberty:
+
+| Item (typ map) | Step 3a | Step 3c final | Delta |
+|---|---|---|---|
+| Area | 377,957.93 µm² | 379,942.43 µm² | +1,984.50 µm² (+0.53 %) |
+| Flip-flops | 3,231 | 3,238 | +7 |
+| Worst slack slow / typ / fast | +11.543 / +19.353 / +24.163 ns | +11.909 / +19.519 / +24.271 ns | all positive |
+
+The area delta includes ABC mapping variance (up to 1.5k µm² for the same RTL, see the
+calibration above). `sta.py` does not time through the kept submodule `pe_or3_keep` (1 cell
+reported unresolved): the pin-11 output path is timed only by the routed STA. Routed
+numbers: docs/m3_report.md.
+
+### Step 3b timestamp (pre-layout, `ba0145f`)
+
+Same flow and liberty, compared with the M3 final RTL (`5273005`):
+
+| Item (typ map) | M3 final | Step 3b | Delta |
+|---|---|---|---|
+| Area | 379,942.43 µm² | 382,164.65 µm² | +2,222.22 µm² (+0.58 %) |
+| Flip-flops | 3,238 | 3,270 | +32 (TS 16, presc 8, TS_DIV 8) |
+| Worst slack slow / typ / fast | +11.909 / +19.519 / +24.271 ns | +11.541 / +19.352 / +24.163 ns | worst path unchanged (engine PC -> CRC) |
+
+Planned: +32 flip-flops, +2.3 to 2.9k µm². Routed numbers: docs/m4_report.md.
+
 ### Step 3a routed (CI run 48817588543, `da51205`, pinned toolchain)
 
 Reference: Step 1 run 48365034930, reproduced byte for byte by run 48802796329

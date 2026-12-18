@@ -28,6 +28,16 @@ module tb ();
   initial $sdf_annotate(`SDF_FILE, user_project);
 `endif
 
+`ifdef GL_DUMP
+  // debug only, never set by run_gl_sdf.sh: VCD of the whole design in two 300 ns windows
+  // starting at DUMP_T0 and DUMP_T1 (ns), to look at a reported pulse
+  initial begin
+    $dumpfile(`GL_DUMP); $dumpvars(0, tb); $dumpoff;
+    #(`DUMP_T0) $dumpon; #300 $dumpoff;
+    #(`DUMP_T1 - `DUMP_T0 - 300) $dumpon; #300 $dumpoff;
+  end
+`endif
+
   parameter real GLITCH_PS = 33334.0;
 `ifdef MON_SELFTEST
   // monitor self-test: a 1 ns pulse on uo_out[0] as seen by the monitor, 50 us after start
@@ -60,6 +70,10 @@ module tb ();
           if ($realtime * 1000.0 - last_t[i] < min_pulse) min_pulse = $realtime * 1000.0 - last_t[i];
           if ($realtime * 1000.0 - last_t[i] < GLITCH_PS) begin
             glitches = glitches + 1;
+            // one line per pulse, for the classification (classify_pulses.py): end time in ps,
+            // monitored bit (0..7 uo_out, 8..15 uio_out, 16..23 uio_oe), width in ps, level after
+            $display("PULSE t_ps=%0.1f bit=%0d width_ps=%0.1f level=%b", $realtime * 1000.0, i,
+                     $realtime * 1000.0 - last_t[i], mon[i]);
             if (first_bit < 0) begin
               first_bit = i; first_t = $realtime; first_w = $realtime * 1000.0 - last_t[i];
             end

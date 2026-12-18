@@ -9,14 +9,14 @@ reproduce it is given in each section and collected in §10.
 | Layer | Question it answers | Result |
 |---|---|---|
 | Golden model | Does a program do what the spec says, against an independent device model? | 46 protocol and feature tests |
-| RTL lockstep | Does the RTL do exactly what the model does, every clock? | 31 directed tests, 0 mismatches |
+| RTL lockstep | Does the RTL do exactly what the model does, every clock? | 33 directed tests, 0 mismatches |
 | Constrained random | ... also on random programs, configs, pins and host traffic? | 100 seeds x 4,000 cycles, plus global-register and pin-ownership random runs (8 seeds x 3,000 cycles each), 0 mismatches |
-| Full chip over SPI | Does it work through the real host port, also as a gate netlist? | 6 tests, RTL and gate level |
-| Host driver | Does the host library drive the chip correctly? | 8 tests on the model behind the SPI frame protocol |
+| Full chip over SPI | Does it work through the real host port, also as a gate netlist? | 10 tests, RTL and gate level |
+| Host driver | Does the host library drive the chip correctly? | 10 tests on the model behind the SPI frame protocol |
 | Third-party RTL | Does the I2C program talk to RTL nobody on the project wrote? | OpenCores `i2cSlave`, passes (local check) |
 | Formal proofs | Do key properties hold for every input, not only tested ones? | 3 block proofs plus the illegal-EXEC variants, unbounded (k-induction); unbounded equivalence with the approved Step 1 core (spec 6.1); structural host-bus check |
 | Code coverage | How much of the RTL do the tests reach? | line 99-100 %, branch 97-100 %, toggle 90-95 % (§6) |
-| Mutation testing | If a bug is inserted on purpose, does a test notice? | baseline: 180 of 194 valid mutants killed (92.8 %); the 14 survivors have no visible effect. Not yet re-run on Step 1 / 3a logic |
+| Mutation testing | If a bug is inserted on purpose, does a test notice? | baseline: 180 of 194 valid mutants killed (92.8 %); the 14 survivors have no visible effect. Step 3c IRQ lines: 41 of 41 killed (100 %) |
 | Independent decoding | Does an outside decoder agree with the waveforms? | sigrok: 23 of 25 cases, 2 decoder limits |
 | Physical sign-off | Does the layout meet timing and the shuttle rules? | Step 1: gds, precheck, DRC, LVS, antenna pass, gate-level 5/5 (README, ppa_plan.md) |
 
@@ -44,6 +44,24 @@ and each engine's PC, X, Y, OSR, ISR, shift counters, delay, FIFO levels and CRC
   `model/test_pin_ownership.py` (where the spec is asserted on the model) op for op against
   the RTL; `test_random_pins` adds random ALLOW writes, releases, PIN_CONFLICT / ERR W1C and
   raw ownership reads on top of random programs.
+- Timestamp (Step 3b): the lockstep also compares TS, the prescaler and TS_DIV every clock.
+  `test_ts_scenarios` replays the 11 spec tests of `model/test_ts.py` op for op against the
+  RTL (110,924 cycles): reset and rate at TS_DIV 0, 1, 29 and 255, the 0xFFFF wrap, a TS_DIV
+  write in a tick cycle (the write wins, next increment exactly TS_DIV + 1 clocks later),
+  WR_GLB TS = BAD_CMD, engine restart and CTRL leave TS alone, `in ts` through EXEC, `in ts`
+  in the TS_DIV write cycle (old TS), a stalled `in ts` sampling on completion, packing with
+  IN_SHR 0 and 1, CRC snoop of a TS word, three engines started by one CTRL capturing the
+  same value, and the derived capture bound (isa.md 9.6, no stall) at D = 1, 1+1/256, 1.5, 1+255/256, 2.5, 3 and 7+255/256.
+  The random tests issue `in ts` (8 % of random words), TS_DIV writes and TS / TS_DIV reads
+  (counted and required).
+- Interrupts (Step 3c): the lockstep also compares the core IRQ state (sticky bits, IRQ_CFG,
+  IRQ_OUT) every clock. `test_irq_scenarios` replays the 11 spec tests of `model/test_irq.py`
+  (per-engine W1C, set wins over W1C, restart cancels a same-cycle event, IRQ_OUT latency,
+  ERR aggregation of every ERR source, pin-11 routing in both polarities with exact cycles,
+  conflict suppression while routed, stuff and Manchester events acknowledged without restart)
+  op for op against the RTL; `test_random_pins` adds random IRQ_CFG writes and W1C, with
+  IRQ coverage bins (routed cycles, a denied pin-11 drive while routed, routing on and off,
+  W1C that clears).
 - `test_random_lockstep`: random 16-bit instruction words, random config registers, random
   pin levels and random host traffic (including commands to engines that do not exist).
   Odd seeds generate mostly line-coder instructions. 100 seeds x 4,000 cycles: 0 mismatches.
@@ -51,7 +69,8 @@ and each engine's PC, X, Y, OSR, ISR, shift counters, delay, FIFO levels and CRC
 ## 4. Full chip, gate level, host driver, third-party RTL
 
 - `test/test.py`: the whole chip through the SPI host port (readback, UART, SPI loopback,
-  three protocols on three engines at once). The Tiny Tapeout `gl_test` job runs the same
+  three protocols on three engines at once, IRQ and the pin-11 handover into and out of
+  routing with a live driver). The Tiny Tapeout `gl_test` job runs the same
   tests on the post-layout netlist.
 - `verif/gl_sdf/`: the same tests on the routed netlist with post-route SDF delays at the
   three sign-off corners (fast, typ, slow) and a glitch monitor on all 24 output bits (no
@@ -78,13 +97,13 @@ synthesis and simulation never see them.
 | Block | Properties | Result |
 |---|---|---|
 | `pe_host_spi` | A shadow decoder written from the frame spec runs on the same samples: a command is issued exactly when the 32nd bit of a frame arrives, carries exactly the 32 bits shifted in, once per frame; an aborted frame issues nothing; MISO bit k of a frame is bit 31-k of {previous read data, status}. Any SPI waveform, any timing. | proved |
-| `pe_engine` | FIFO counts never exceed 4; full / not-empty flags match the counts; the engine never pops an empty TX FIFO or overflows the RX FIFO; one arbitrary word tracked through each FIFO comes out in order and unchanged; shift counters stay within 0..16; line coder: with stuffing on and the config unchanged, at most STUFF_N data bits of a run pass before a stuff bit, and a stuff bit is pending exactly at STUFF_N. Pin ownership (Step 3a): ALLOW changes only on a WR_CFG to 11; release clears raw ownership and stored values on every pin and wins over a same-cycle drive; without release, raw ownership never shrinks and does not change when no instruction issues (so restart and ALLOW writes leave it alone); PIN_DENIED needs an issue cycle (an instruction presented on a tick, completing or stalling; an ALLOW change alone never sets it); every side-set outside ALLOW sets it, also when the instruction stalls, and every completed pin write outside ALLOW sets it, with restart and release left free (so neither suppresses it), and nothing else sets it; a denied drive leaves a disallowed pin raw-owned, and a pin 5..19 that becomes owned outside ALLOW was reported as denied. Any program, any config, any pins. | proved |
-| `pe_core` (3 engines) | A pin shows the value of the highest-numbered engine that effectively owns it (raw ownership AND ALLOW, re-derived from the spec), and is low / undriven when nobody does, values and output enables independently; PIN_CONFLICT next state (so a conflict created by a drive or by an ALLOW grant over existing raw ownership is latched exactly one clock later) (2+ effective value owners on pins 5..19 or 2+ effective OE owners on pins 12..19, a present conflict wins over W1C); release decode (CTRL[10:8], engines 0..2); ERR next state including PIN_DENIED, and a denied drive always reaches ERR also in a restart, release or ERR-clear cycle; ERR bit 11 not stored, read as OR of PIN_CONFLICT, and part of ERR_ANY; RD_DBG 7 / 8 return the raw (unmasked) ownership of the addressed engine; a shared flag takes the value of the highest engine writing it and is otherwise unchanged; the input synchronizer delays exactly two clocks; engine enables change only on CTRL frames. | proved |
+| `pe_engine` | FIFO counts never exceed 4; full / not-empty flags match the counts; the engine never pops an empty TX FIFO or overflows the RX FIFO; one arbitrary word tracked through each FIFO comes out in order and unchanged; shift counters stay within 0..16; line coder: with stuffing on and the config unchanged, at most STUFF_N data bits of a run pass before a stuff bit, and a stuff bit is pending exactly at STUFF_N. Pin ownership (Step 3a): ALLOW changes only on a WR_CFG to 11; release clears raw ownership and stored values on every pin and wins over a same-cycle drive; without release, raw ownership never shrinks and does not change when no instruction issues (so restart and ALLOW writes leave it alone); PIN_DENIED needs an issue cycle (an instruction presented on a tick, completing or stalling; an ALLOW change alone never sets it); every side-set outside ALLOW sets it, also when the instruction stalls, and every completed pin write outside ALLOW sets it, with restart and release left free (so neither suppresses it), and nothing else sets it; a denied drive leaves a disallowed pin raw-owned, and a pin 5..19 that becomes owned outside ALLOW was reported as denied. Any program, any config, any pins. Interrupts (Step 3c): an IRQ event needs an issued, completing (not stalled) instruction and no restart; a completing SYS irq always raises it; any other event comes from the line coder; with IRQ routing on, a drive of pin 11 sets PIN_DENIED even with ALLOW bit 6 = 1. Timestamp (Step 3b): a completing IN with source 7 shifts ts[n-1:0] into ISR exactly as the ISA defines (IN_SHR 0 / 1, autopush pushes the shifted word), F_IN_TS; the fractional divider equals a ghost of the §3 formula and gives tick_now, so engines started together tick together (F_PHASE). | proved |
+| `pe_core` (3 engines) | A pin shows the value of the highest-numbered engine that effectively owns it (raw ownership AND ALLOW, re-derived from the spec), and is low / undriven when nobody does, values and output enables independently; PIN_CONFLICT next state (so a conflict created by a drive or by an ALLOW grant over existing raw ownership is latched exactly one clock later) (2+ effective value owners on pins 5..19 or 2+ effective OE owners on pins 12..19, a present conflict wins over W1C); release decode (CTRL[10:8], engines 0..2); ERR next state including PIN_DENIED, and a denied drive always reaches ERR also in a restart, release or ERR-clear cycle; ERR bit 11 not stored, read as OR of PIN_CONFLICT, and part of ERR_ANY; RD_DBG 7 / 8 return the raw (unmasked) ownership of the addressed engine; a shared flag takes the value of the highest engine writing it and is otherwise unchanged; the input synchronizer delays exactly two clocks; engine enables change only on CTRL frames. Interrupts (Step 3c, re-derived from isa.md 9.5): next sticky IRQ (restart clears and cancels, set wins over W1C, W1C per engine), IRQ_CFG register (6 bits, restart keeps it), IRQ_OUT one cycle after its inputs, status bit 13 = IRQ_OUT, the pin-11 pad = IRQ_OUT ^ POL while routed and the stored value otherwise, no conflict on pin 11 while routed. Timestamp (Step 3b, from isa.md 9.6): next state of TS, prescaler and TS_DIV (a TS_DIV write clears and wins over a tick, no other input matters), a ghost tick-gap counter (every change is +1 and exactly TS_DIV + 1 clocks after the previous one, none missed), presc <= TS_DIV, RD_GLB 0 / 1. | proved |
 
 | `pe_host_spi` host bus (G3) | F_HV_PULSE (P3); F_H_STABLE (proposed form): the host-bus fields change only with `h_valid`; F_FRAME_ONE: at most one command per CS-low frame. F_HOST_ONE (one transaction per clock) holds by construction and is backed by the structural check below. | proved |
 | `pe_core` host exclusivity (G3) | F_HOST_EXCL: per engine, a CTRL strobe (restart, release) never coincides with WR_TXF, WR_CFG, WR_IMEM, RD_RXF, EXEC or STEP to that engine, and implies a CTRL command. | proved |
-| Reachability (G2) | Covers: a stalled side-set outside ALLOW sets PIN_DENIED; release with a same-cycle drive; a denied drive in a restart and in a release cycle (engine harness, unconstrained); an ALLOW grant creates a conflict over unchanged raw ownership; PIN_CONFLICT W1C against a present conflict; ERR W1C against a new PIN_DENIED (core harness, scripted host sequence, other inputs free). | all reached |
-| Compatibility (G3, spec 6.1) | Step 3a core == approved Step 1 core under the 6.1 host constraints, on `uo_out[6:0]`, `uio_out`, `uio_oe`, `status[11:0]` and the read data of common reads: Yosys sequential equivalence, every net matched by name, `equiv_induct -seq 4`, 7993 / 7993 proven (unbounded). Dropping one constraint makes it fail. Details and open clarifications: [g3_formal.md](g3_formal.md). | proved |
+| Reachability (G2) | Covers: a stalled side-set outside ALLOW sets PIN_DENIED; release with a same-cycle drive; a denied drive in a restart and in a release cycle (engine harness, unconstrained); an ALLOW grant creates a conflict over unchanged raw ownership; PIN_CONFLICT W1C against a present conflict; ERR W1C against a new PIN_DENIED (core harness, scripted host sequence, other inputs free). Step 3c (cover_irq): set wins over W1C, the entry handover of the pad, a pad toggle while routed, a denied pin-11 drive while routed, the exit handover restoring the stored value, ERR_EN alone raising IRQ_OUT. Step 3b (cover_ts, cover_engine): TS_DIV write in a tick cycle, a TS change at TS_DIV = 2, RD_GLB TS / TS_DIV, `in ts` with and without autopush and stalled. | all reached |
+| Compatibility (G3, spec 6.1) | Current core (Step 3a + 3c + 3b) == approved Step 1 core under the 6.1 host constraints, on `uo_out[6:0]`, `uio_out`, `uio_oe`, `status[11:0]` and the read data of common reads: Yosys sequential equivalence, every net matched by name, `equiv_induct -seq 4`, 7989 / 7989 proven (unbounded; Step 3b: with the engines' timestamp input tied to 0, because IN source 7 now returns TS and instruction memory is not reset; accepted scope, residual difference only for an engine enabled on power-up instruction memory that encodes IN source 7, see docs/m4_report.md; Step 3c: IRQ_CFG proven to stay 0, the engine-internal `n_irq` excluded from name matching because its meaning changed, the sticky bits in `status[11:8]` still compared). Dropping one constraint makes it fail. Details and open clarifications: [g3_formal.md](g3_formal.md). | proved |
 | Host bus structure (G3) | Not a proof, a netlist check (`verif/formal/structural/host_bus_check.py`): the core's 34 host-bus bits are driven only by `pe_host_spi` flip-flops, and the raw SPI pins reach only their synchronizer flops, in the elaborated RTL, a flattened synthesis and the routed netlist. | pass |
 
 Assumptions: reset at the start; EXEC / STEP only while the engine is disabled (host rule,
@@ -158,6 +177,21 @@ simulation. The formal proof covers every waveform and catches them. One of the 
 counter's reset value) does not change any pin, because every frame starts by clearing the
 counter; it is caught by an internal invariant of the proof, so counted strictly the kill
 rate is 179 of 193 (92.7 %).
+
+### Step 3c (IRQ) lines
+
+`mutate.py --changed fea17b3 --results results_m3.json`: every mutant site on a line of
+`pe_engine.v` / `pe_core.v` added or changed by Step 3c, no sampling (stage 1 adds
+`test_irq_scenarios` to the changed-line test set).
+
+| File | Mutants | Killed | Survived | Invalid |
+|---|---|---|---|---|
+| `pe_engine.v` | 10 | 10 | 0 | 0 |
+| `pe_core.v` | 31 | 31 | 0 | 0 |
+| **total** | 41 | 41 | 0 | 0 |
+
+Kill rate **100 %**, all in the first simulation pass (no 40-seed or formal stage needed).
+Log: [evidence/m3/mutation_m3_de93492.txt](evidence/m3/mutation_m3_de93492.txt).
 
 ## 8. Independent decoding (sigrok)
 

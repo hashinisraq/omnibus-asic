@@ -1,0 +1,3 @@
+worst slack max 11.53
+worst slack min 0.02
+tns max 0.00

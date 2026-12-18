@@ -1,0 +1,13 @@
+selftest exit 1
+nom_slow_1p08V_125C exit 0
+nom_typ_1p20V_25C exit 0
+nom_fast_1p32V_m40C exit 0
+rtl full exit 0
+rtl mandatory exit 0
+rtl diagnostic exit 0
+mandatory nom_fast_1p32V_m40C exit 0
+mandatory nom_slow_1p08V_125C exit 0
+mandatory nom_typ_1p20V_25C exit 0
+diagnostic nom_slow_1p08V_125C exit 0
+diagnostic nom_typ_1p20V_25C exit 0
+diagnostic nom_fast_1p32V_m40C exit 0

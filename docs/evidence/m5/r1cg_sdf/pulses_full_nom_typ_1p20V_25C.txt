@@ -1,0 +1,1 @@
+pulses: 0 total, 0 functional one-clock transitions, 0 glitches (tol 10000 ps, period 33334 ps)

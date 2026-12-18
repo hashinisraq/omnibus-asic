@@ -46,9 +46,14 @@ def test_reset_values_and_reserved():
     for a in range(10):
         assert rd(chip, a) == 0, a
     assert chip.err == 0
-    for a in (G_TS_DIV, G_PIN_CONFLICT, G_IRQ, G_IRQ_CFG):        # not implemented yet, or W1C
+    for a in (G_PIN_CONFLICT, G_IRQ):                             # W1C of nothing
         run(chip, (WR_GLB, 0, a, 0xFFFF))                         # write ignored, no error
         assert rd(chip, a) == 0
+    run(chip, (WR_GLB, 0, G_TS_DIV, 0xFFFF))                      # Step 3b: only [7:0] stored
+    assert rd(chip, G_TS_DIV) == 0xFF
+    run(chip, (WR_GLB, 0, G_TS_DIV, 0))
+    run(chip, (WR_GLB, 0, G_IRQ_CFG, 0xFFFF))                     # Step 3c: only [5:0] stored
+    assert rd(chip, G_IRQ_CFG) == 0x3F
     assert chip.err == 0
 
 

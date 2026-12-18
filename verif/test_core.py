@@ -137,6 +137,13 @@ class Lockstep:
         if int(d.pin_conflict.value) != self.model.pin_conflict:
             errs.append(f"PIN_CONFLICT rtl={int(d.pin_conflict.value):#06x} "
                         f"model={self.model.pin_conflict:#06x}")
+        m = self.model                           # interrupts: {IRQ_OUT, IRQ_CFG, irq}
+        mi = (m.irq_out << (N + 6)) | (m.irq_cfg << N) | sum(int(b) << i for i, b in enumerate(m.irq))
+        if int(d.irq_state.value) != mi:
+            errs.append(f"irq_state rtl={int(d.irq_state.value):#06x} model={mi:#06x}")
+        mt = (m.ts_div << 24) | (m.presc << 16) | m.ts      # timestamp: {TS_DIV, presc, TS}
+        if int(d.ts_state.value) != mt:
+            errs.append(f"ts_state rtl={int(d.ts_state.value):#010x} model={mt:#010x}")
         for i in range(N):                       # raw pin state of every engine (not masked)
             u = d.g_eng[i].u_eng
             m = self.model
@@ -1078,9 +1085,117 @@ async def test_phase3_protocols(dut):
     dut._log.info(f"phase 3 protocols ok, {ls.ncycles} cycles lockstep")
 
 
+
+@cocotb.test()
+async def test_batch_c_protocols(dut):
+    """Batch C: BMC TX/RX, I2S RX, UART 9-bit multidrop TX/RX, PS/2 host-to-device,
+    SPI 3-wire, DMX512 RX, 74HC595/165 expander, Wiegand RX: lockstep plus the reference
+    models of protocols.py (same scenarios as model/test_batch_c.py, shorter)."""
+    ls = Lockstep(dut)
+
+    async def setup(loads, mask):
+        await ls.reset()
+        for eng, name, cfg in loads:
+            await ls.load(eng, prog(name), **cfg)
+        await ls.ctrl(mask, mask)
+
+    words = [0xA5C3, 0x0001, 0xFFFF]
+    await setup([(0, "bmc_tx.asm", dict(out_base=5, out_count=1, in_base=5, out_shr=1,
+                                         autopull=1, pull_thresh=16)),
+                 (1, "bmc_rx.asm", dict(in_base=5, jmp_pin=5, in_shr=1, autopush=1,
+                                         push_thresh=16))], 3)
+    lv, rx = await ls_run(ls, 0, [(0, w) for w in words], 900, rx_eng=1)
+    assert P.bmc_decode(lv_bit(lv, 0), 8, 48) == P.words_to_bits(words)
+    assert rx == words, [hex(x) for x in rx]
+
+    smp = [0x1234, 0xABCD, 0x8001, 0x7FFE]
+    await setup([(0, "i2s_rx.asm", dict(in_base=0, in_shr=0, autopush=1, push_thresh=16))], 1)
+    wave = iter(P.i2s_wave(smp, 3))
+
+    def i2s(outs):
+        b, ws, sd = next(wave, (0, 0, 0))
+        return sd | (b << 1) | (ws << 2), 0
+    _, rx = await ls_run(ls, 0, [], (4 * 16 + 10) * 6, dev=i2s, rx_eng=0)
+    assert rx == smp, [hex(x) for x in rx]
+
+    traffic = [0x105, 0x11, 0x107, 0x33, 0x105, 0x44]
+    await setup([(0, "uart9_tx.asm", dict(out_base=5, out_count=1, side_base=5, out_shr=1)),
+                 (1, "uart9_rx.asm", dict(in_base=5, jmp_pin=5, in_shr=1))], 3)
+    await ls.cycle((WR_TXF, 1, 0, 0x105))
+    lv, rx = await ls_run(ls, 0, [(0, w) for w in traffic], 750, rx_eng=1)
+    assert [b for b, _ in P.uart_frames(lv_bit(lv, 0), 8, nbits=9)] == traffic
+    assert rx == P.multidrop_filter(traffic, 5) == [0x105, 0x11, 0x105, 0x44], rx
+
+    await setup([(0, "ps2_tx.asm", dict(clkdiv_int=2, set_base=12, set_count=2, out_base=12,
+                                         out_count=1, in_base=12, out_shr=1, in_shr=1,
+                                         crc_width=1, crc_poly=1))], 1)
+    dev, drv = P.PS2Device(half=6, inhibit_min=40), [1, 1]
+
+    def ps2(outs):
+        _, uio, oe = outs
+        hd = 0 if (oe & 1) and not (uio & 1) else 1
+        hc = 0 if (oe & 2) and not (uio & 2) else 1
+        drv[0], drv[1] = dev.step(hc & drv[0], hd & drv[1])
+        return 0, (hd & drv[1]) | ((hc & drv[0]) << 1)
+    _, rx = await ls_run(ls, 0, [(0, 0xED), (0, 0x02)], 900, dev=ps2, rx_eng=0)
+    assert dev.received == [0xED, 0x02] and dev.errors == 0 and rx == [0, 0], (dev.received, rx)
+
+    await setup([(0, "spi_3wire.asm", dict(clkdiv_int=2, side_base=6, out_base=12, out_count=1,
+                                            in_base=12, set_base=12, set_count=1, out_shr=0,
+                                            in_shr=0, autopull=1, pull_thresh=16))], 1)
+    tgt, st = P.SPI3WireTarget({0x10: 0xA5}), [False, 1]
+
+    def spi3(outs):
+        uo, uio, oe = outs
+        host = (uio & 1) if oe & 1 else None
+        line = host if host is not None else (st[1] if st[0] else 1)
+        assert not (host is not None and st[0]), "SDIO driven by both sides"
+        st[0], st[1] = tgt.step((uo >> 2) & 1, (uo >> 1) & 1, line)
+        return 0, host if host is not None else (st[1] if st[0] else 1)
+    feed = P.spi3_write(0x20, [0xDE, 0xAD]) + P.spi3_read(0x10, 1) + P.spi3_read(0x20, 2)
+    _, rx = await ls_run(ls, 0, [(0, w) for w in feed], 1300, dev=spi3, rx_eng=0)
+    assert (tgt.regs[0x20], tgt.regs[0x21]) == (0xDE, 0xAD) and rx == [0xA5, 0xDE, 0xAD], rx
+
+    pk = [[0, 10, 255], [0, 7]]
+    await setup([(0, "dmx512_rx.asm", dict(in_base=0, jmp_pin=0, in_shr=1))], 1)
+    dwave = P.dmx_wave(pk, 8, brk=12, idle=4, mbb=4)
+    it = iter(dwave)
+    _, rx = await ls_run(ls, 0, [], len(dwave) + 20, dev=lambda o: (next(it, 1), 0), rx_eng=0)
+    assert rx == [0xFFFF, 0, 10, 255, 0xFFFF, 0, 7], [hex(x) for x in rx]
+
+    await setup([(0, "shift_io.asm", dict(side_base=5, out_base=6, out_count=1, in_base=0,
+                                           set_base=7, set_count=2, out_shr=0, in_shr=0))], 1)
+    o595, i165 = P.HC595Chain(2), P.HC165Chain([0x3C, 0xA1])
+
+    def sio(outs):
+        uo = outs[0]
+        o595.step(uo & 1, (uo >> 1) & 1, (uo >> 3) & 1)
+        i165.step(uo & 1, (uo >> 2) & 1)
+        return i165.qh, 0
+    _, rx = await ls_run(ls, 0, [(0, 0xC3 << 8), (0, (0x5A << 8) | 1)], 160, dev=sio, rx_eng=0)
+    assert rx == [0x3C, 0xA1] and o595.out == [0x5A, 0xC3], (rx, o595.out)
+
+    wg = [P.wiegand26(0x12, 0xBEEF)]
+    await setup([(0, "wiegand_rx.asm", dict(clkdiv_int=1, in_base=0, jmp_pin=0, in_shr=0,
+                                             out_shr=1))], 1)
+    await ls.cycle((WR_GLB, 0, G_TS_DIV, 3))
+    wwave = P.wiegand_wave(wg, 6, 40, 100)
+    it2 = iter(wwave)
+
+    def wgd(outs):
+        d0, d1 = next(it2, (1, 1))
+        return d0 | (d1 << 1), 0
+    _, rx = await ls_run(ls, 0, [], len(wwave), dev=wgd, rx_eng=0)
+    frames = P.wiegand_split(rx, 15)
+    assert frames == wg and P.wiegand26_check(frames[0]) == (0x12, 0xBEEF), frames
+    dut._log.info(f"batch C protocols ok, {ls.ncycles} cycles lockstep")
+
 def rand_word(rng, lc_heavy):
-    """Random instruction; with lc_heavy, often a line-coded OUT/IN pins, 1 or lc reset."""
+    """Random instruction; with lc_heavy, often a line-coded OUT/IN pins, 1 or lc reset.
+    Step 3b: 8 % of words are `in ts, n` (random delay / side-set field and bit count)."""
     w = rng.getrandbits(16)
+    if rng.random() < 0.08:
+        return (2 << 13) | (w & 0x1F00) | (7 << 5) | (w & 0x1F)
     if lc_heavy:
         r = rng.random()
         sd = w & 0x1F00
@@ -1178,9 +1293,15 @@ async def test_global_regs_reset_flags_levels(dut):
     await ls.reset()
     for a in range(10):
         assert await g_rd(ls, a) == 0, a
-    for a in (G_TS_DIV, G_PIN_CONFLICT, G_IRQ, G_IRQ_CFG):
+    for a in (G_PIN_CONFLICT, G_IRQ):
         await ls.cycle((WR_GLB, 0, a, 0xFFFF))
         assert await g_rd(ls, a) == 0
+    await ls.cycle((WR_GLB, 0, G_IRQ_CFG, 0xFFFF))                 # Step 3c: [5:0] stored
+    assert await g_rd(ls, G_IRQ_CFG) == 0x3F
+    await ls.cycle((WR_GLB, 0, G_IRQ_CFG, 0))
+    await ls.cycle((WR_GLB, 0, G_TS_DIV, 0xFFFF))                  # Step 3b: [7:0] stored
+    assert await g_rd(ls, G_TS_DIV) == 0xFF
+    await ls.cycle((WR_GLB, 0, G_TS_DIV, 0))
     assert ls.model.err == 0
     await ls.cycle((WR_GLB, 0, G_FLAGS_SET, 0x1A5))
     assert await g_rd(ls, G_FLAGS_SET) == 0xA5 and await g_rd(ls, G_FLAGS_CLR) == 0xA5
@@ -1293,6 +1414,7 @@ async def test_random_global(dut):
     seeds = int(os.environ.get("GSEEDS", "8"))
     cycles = int(os.environ.get("CYCLES", "3000"))
     ls = Lockstep(dut)
+    tscov = collections.Counter()
     for seed in range(seeds):
         rng = random.Random(1000 + seed)
         await ls.reset()
@@ -1303,6 +1425,15 @@ async def test_random_global(dut):
                 v = rng.getrandbits(16) if r else rng.choice([1, 1, 2, 3])
                 await ls.cycle((WR_CFG, e, r, v))
         await ls.ctrl((1 << N) - 1, rng.getrandbits(N))
+        for eng in ls.model.eng:                     # Step 3b coverage: executed `in ts`
+            orig_ex = eng.execute
+
+            def ex(op, args, _o=orig_ex):
+                res = _o(op, args)
+                if op == 2 and args >> 5 == 7 and not res[0]:
+                    tscov["in_ts"] += 1
+                return res
+            eng.execute = ex
         pins_lo = uio = 0
         for _ in range(cycles):
             if rng.random() < 0.3:
@@ -1316,10 +1447,14 @@ async def test_random_global(dut):
                 op = (WR_TXF, e, 0, rng.getrandbits(16))
             elif r < 0.27:
                 op = (RD_RXF, e, 0, 0)
-            elif r < 0.37:
-                op = (RD_GLB, 0, rng.getrandbits(8), 0)
+            elif r < 0.37:                                   # Step 3b: TS / TS_DIV reads
+                op = (RD_GLB, 0, rng.choice([0, 0, 1, rng.getrandbits(8)]), 0)
             elif r < 0.45:
-                op = (WR_GLB, 0, rng.choice([2, 3, 4, 4, rng.getrandbits(8)]), rng.getrandbits(16))
+                a = rng.choice([1, 2, 3, 4, 4, rng.getrandbits(8)])
+                v = rng.getrandbits(16)
+                if a == 1:                                   # TS_DIV: mostly fast prescalers
+                    v = rng.choice([0, 0, 1, 2, 3, 7, rng.getrandbits(8)]) | rng.getrandbits(8) << 8
+                op = (WR_GLB, 0, a, v)
             elif r < 0.47:
                 op = (rng.randrange(12, 16), e, rng.getrandbits(8), rng.getrandbits(16))
             elif r < 0.49:
@@ -1330,9 +1465,14 @@ async def test_random_global(dut):
                 op = (CTRL, 0, 0, (rng.getrandbits(N) << 4) | rng.getrandbits(N))
             elif r < 0.52 and (e >= N or not ls.model.eng[e].enabled):
                 op = (STEP, e, 0, 0) if rng.random() < 0.5 else (EXEC, e, 0, rng.getrandbits(16))
+            if op is not None and op[0] in (WR_GLB, RD_GLB) and op[2] & 15 in (G_TS, G_TS_DIV):
+                tscov[("wr" if op[0] == WR_GLB else "rd") + ("_ts_div" if op[2] & 15 else "_ts")] += 1
             await ls.cycle(op, pins_lo, uio, abort=rng.random() < 0.01)
         dut._log.info(f"global seed {seed}: {cycles} cycles ok, ERR={ls.model.err:#06x}")
     dut._log.info(f"random global: {seeds} seeds, {ls.ncycles} cycles total, 0 mismatches")
+    dut._log.info(f"timestamp coverage: {dict(tscov)}")
+    for k in ("in_ts", "wr_ts_div", "rd_ts", "rd_ts_div", "wr_ts"):
+        assert tscov[k] > 0, (k, dict(tscov))
 
 
 # ============================== Step 3a: pin ownership ==============================
@@ -1370,6 +1510,55 @@ async def test_pin_scenarios(dut):
     dut._log.info(f"pin scenarios: {len(names)} replayed, 0 mismatches")
 
 
+async def _replay_model_tests(dut, T, label):
+    class Rec(Chip):
+        def __init__(self, n):
+            super().__init__(n)
+            self.ops = []
+
+        def cycle(self, ui_in=0, uio_in=0, op=None, spi_abort=False):
+            self.ops.append((op, ui_in, uio_in, spi_abort))
+            return super().cycle(ui_in, uio_in, op, spi_abort)
+
+    ls = Lockstep(dut)
+    names = [n for n in dir(T) if n.startswith("test_")]
+    total = 0
+    for name in names:
+        rec = []
+        orig = T.Chip
+        T.Chip = lambda n, rec=rec: rec.append(Rec(n)) or rec[-1]       # noqa: E731
+        try:
+            getattr(T, name)()                     # asserts the spec on the model
+        finally:
+            T.Chip = orig
+        for chip in rec:                           # a test may build one chip per variant
+            await ls.reset()
+            for op, ui, uio, ab in chip.ops:
+                await ls.cycle(op, ui >> 3, uio, abort=ab)
+            total += len(chip.ops)
+        dut._log.info(f"{name}: {len(rec)} run(s), RTL == model")
+    dut._log.info(f"{label} scenarios: {len(names)} replayed, {total} cycles, 0 mismatches")
+
+
+@cocotb.test()
+async def test_ts_scenarios(dut):
+    """Replays every scenario of model/test_ts.py (Step 3b timestamp, spec 9.6) against the RTL,
+    cycle for cycle. The model test asserts the spec; the replay checks RTL == model every
+    clock, including TS / presc / TS_DIV, every engine capture (in ts) and every host read."""
+    import test_ts as T
+    await _replay_model_tests(dut, T, "timestamp")
+
+
+@cocotb.test()
+async def test_irq_scenarios(dut):
+    """Replays every scenario of model/test_irq.py against the RTL, cycle for cycle, with the
+    recorded pin inputs and SPI aborts. The model test asserts the spec (docs/isa.md 9.5);
+    the replay checks RTL == model every clock: pins (pin 11 routing), irq / IRQ_CFG /
+    IRQ_OUT, ERR, PIN_CONFLICT, raw ownership and every host read."""
+    import test_irq as T
+    await _replay_model_tests(dut, T, "irq")
+
+
 class PinCov:
     """Functional cross coverage for pin ownership (G7), sampled from the model every cycle
     (the model is compared with the RTL every cycle, so bins hit in the model are hit in the RTL).
@@ -1382,13 +1571,17 @@ class PinCov:
         self.drv = set()
         orig = model.drive
 
-        def drive(e, *a, **k):
+        def drive(e, base, count, *a, **k):
             self.drv.add(e)
-            return orig(e, *a, **k)
+            self.drv_pins |= {(e, (base + j) % 20) for j in range(min(count, 16))}
+            return orig(e, base, count, *a, **k)
         model.drive = drive
 
     def pre(self, m, op):
         self.drv = set()
+        self.drv_pins = set()
+        self.icfg = m.irq_cfg
+        self.irq = list(m.irq)
         self.op = op
         self.own = [m.raw_own(e) | m.raw_own(e, True) for e in range(m.n)]
         self.conf = m.conflicts()
@@ -1399,6 +1592,13 @@ class PinCov:
     def post(self, m):
         b, op = self.bins, self.op
         nconf = m.conflicts()
+        if self.icfg >> 4 & 1:                                    # pin 11 routed (Step 3c)
+            b["irq.routed_cycles"] += 1
+            for e in range(min(m.n, 3)):
+                if (e, 11) in self.drv_pins and (m.err & ~self.err) >> (ERR_PIN_DENIED + e) & 1:
+                    b["irq.routed_pin11_drive_denied"] += 1
+        if (self.icfg ^ m.irq_cfg) >> 4 & 1:
+            b["irq.route_on" if m.irq_cfg >> 4 & 1 else "irq.route_off"] += 1
         for k in range(15):
             if self.conf >> k & 1:
                 b[f"conflict.pin{5 + k}"] += 1
@@ -1449,6 +1649,13 @@ class PinCov:
                 b["err_w1c.pin_denied_cleared"] += 1
         elif cmd == EXEC and eng < 3 and (m.err & ~self.err) >> (ERR_PIN_DENIED + eng) & 1:
             b["exec_drive.pin_denied"] += 1
+        elif cmd == WR_GLB and addr == G_IRQ:
+            b["irq.w1c"] += 1
+            for e in range(min(m.n, 3)):
+                if data >> e & 1 and self.irq[e] and m.irq[e]:
+                    b["irq.set_wins_over_w1c"] += 1           # cleared and set in one edge
+                if data >> e & 1 and self.irq[e] and not m.irq[e]:
+                    b["irq.w1c_cleared"] += 1
 
     def required(self, n):
         """Bins every run must hit. release.engX.with_pin_denied is rare in random stimulus
@@ -1459,7 +1666,11 @@ class PinCov:
                 "allow.creates_conflict", "allow.removes_conflict", "conflict_w1c",
                 "conflict_w1c.clears_set_bit", "conflict_w1c.clears_stale_bit",
                 "conflict_w1c.vs_present_conflict", "err_w1c", "err_w1c.pin_denied_cleared",
-                "err_w1c.pin_denied_same_cycle_event", "exec_drive.pin_denied"]
+                "err_w1c.pin_denied_same_cycle_event", "exec_drive.pin_denied",
+                "irq.routed_cycles", "irq.routed_pin11_drive_denied", "irq.route_on",
+                "irq.route_off", "irq.w1c", "irq.w1c_cleared"]
+        # irq.set_wins_over_w1c is counted but rare in random traffic; it is directed in
+        # model/test_irq.py test_set_wins_over_w1c (replayed against the RTL)
         for e in range(min(n, 3)):
             req += [f"denied.eng{e}", f"release.eng{e}.same_cycle_drive"]
             req += [f"release.eng{e}.{o}.restart{r}" for o in ("owned", "unowned") for r in (0, 1)]
@@ -1482,7 +1693,8 @@ class PinCov:
 async def test_random_pins(dut):
     """Constrained random aimed at pin ownership: random programs on all engines with random
     pin bases, random ALLOW writes, releases (alone and with restart / enable changes),
-    PIN_CONFLICT / ERR W1C, raw ownership reads, EXEC drives on disabled engines."""
+    PIN_CONFLICT / ERR W1C, raw ownership reads, EXEC drives on disabled engines, and (Step
+    3c) random IRQ_CFG writes (pin-11 routing on / off, mask, ERR_EN, polarity) and IRQ W1C."""
     seeds = int(os.environ.get("PSEEDS", "8"))
     cycles = int(os.environ.get("CYCLES", "3000"))
     ls = Lockstep(dut)
@@ -1530,6 +1742,11 @@ async def test_random_pins(dut):
                 op = (EXEC, e, 0, rand_word(rng, False))
             elif r < 0.42:
                 op = (WR_CFG, e, rng.choice([2, 3, 4]), rng.getrandbits(16))   # pin bases
+            elif r < 0.44:                                                   # Step 3c
+                op = (WR_GLB, 0, G_IRQ_CFG, rng.getrandbits(4) | rng.choice([0, 0, 0, 0x10])
+                      | rng.choice([0, 0x20]))                       # PIN_EN in 1 of 4 writes
+            elif r < 0.46:
+                op = (WR_GLB, 0, G_IRQ, rng.getrandbits(3))
             cov.pre(ls.model, op)
             await ls.cycle(op, pins_lo, uio)
             cov.post(ls.model)

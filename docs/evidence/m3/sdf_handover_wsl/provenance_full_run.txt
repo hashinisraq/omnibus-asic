@@ -1,0 +1,7 @@
+netlist  6b7b2324147d045ec15102751a72e6ffc48350d9abf277f26d8df635bb999648  /mnt/d/Git/jane_street_asic_competition/m3_m/tt_um_hashinisraq_protoemu.nl.v
+pdk      IHP-Open-PDK e73adb4045731ddec21634146d536380057f6a26
+iverilog Icarus Verilog version 12.0 (stable) ()
+cocotb   2.1.0
+sdf nom_fast_1p32V_m40C 307177f0b63f3e5b8962dde6b554ec130abb0faf9e0787aa1eecfb91af4c974b  /mnt/d/Git/jane_street_asic_competition/m3_m/55-openroad-stapostpnr/nom_fast_1p32V_m40C/tt_um_hashinisraq_protoemu__nom_fast_1p32V_m40C.sdf
+sdf nom_typ_1p20V_25C ba0a2ddc829813d828312391a7828ed4acf671901f242768513d0e17e9739e5d  /mnt/d/Git/jane_street_asic_competition/m3_m/55-openroad-stapostpnr/nom_typ_1p20V_25C/tt_um_hashinisraq_protoemu__nom_typ_1p20V_25C.sdf
+sdf nom_slow_1p08V_125C 7c21a9c92954d4020225e3aa57dd51d29fe8bcdf78fec19421348eb2fa935f9c  /mnt/d/Git/jane_street_asic_competition/m3_m/55-openroad-stapostpnr/nom_slow_1p08V_125C/tt_um_hashinisraq_protoemu__nom_slow_1p08V_125C.sdf

@@ -1,0 +1,13 @@
+# Gate-level SDF, pin-11 handover passes, sandbox
+source SHA (tests, testbench, classifier): 5273005485bf9f0137818ba370e6454028952bf2
+GDS run 49013951548, routed netlist sha256 6b7b2324147d045ec15102751a72e6ffc48350d9abf277f26d8df635bb999648
+SDF nom_fast_1p32V_m40C: original 307177f0b63f3e5b8962dde6b554ec130abb0faf9e0787aa1eecfb91af4c974b, prepared 68d5cf22d50fc3f1878115953ff6dec54527f6e1ff606128d191b3a8bdd61313
+SDF nom_typ_1p20V_25C: original ba0a2ddc829813d828312391a7828ed4acf671901f242768513d0e17e9739e5d, prepared 9b65483db14a6bffb95a9fab872d9af169665f52bbc25eb5c3fce06bf221faf6
+SDF nom_slow_1p08V_125C: original 7c21a9c92954d4020225e3aa57dd51d29fe8bcdf78fec19421348eb2fa935f9c, prepared 8f992db26d6baf3fe16375b6c565b7f92c8d79db46fd708b00408b23c0c5bba0
+PDK models e73adb4045731ddec21634146d536380057f6a26 (prep.py: timing checks removed, delayed nets tied in 16 cells)
+simulator: Icarus Verilog version 12.0 (stable) (), cocotb 2.1.0, -gspecify, SDF annotated per corner
+commands (per corner c, from verif/gl_sdf; RTL references from test/ with FST=):
+  make NETLIST=<nl.v> SDF=<c.sdf> SDF_CORNER=<c> MODELS=<models> COCOTB_TEST_FILTER='test_irq_pin11_handover_via_spi\|test_zz' GLITCH_OUT=glitch_mandatory.txt
+  make ... COCOTB_TEST_FILTER='test_irq_via_spi\|test_irq_pin11_diag_via_spi\|test_zz' GLITCH_OUT=glitch_diagnostic.txt
+  python3 classify_pulses.py sim_<pass>_<c>.log rtl_<pass>.vcd   (tol 10000 ps, period 33334 ps)
+note: the full-suite pass of run_gl_sdf.sh was not completed in the sandbox (process lifetime); it runs on WSL.

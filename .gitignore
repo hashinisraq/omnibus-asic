@@ -20,3 +20,6 @@ verif/pin_cov_n*.json
 verif/formal/build*/
 verif/formal/compat/build/
 test/spi_grid.txt
+verif/formal/.eq/
+verif/formal/.mutwork/
+verif/mutation/.eqwork/

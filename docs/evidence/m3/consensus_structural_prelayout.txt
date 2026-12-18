@@ -1,0 +1,5 @@
+# python3 verif/physical/check_consensus.py <netlist> sg13cmos5l_stdcell_typ_1p20V_25C.lib 3 2000  (pre-layout netlists, sensitivity of the check)
+consensus RTL (0a80e6b), hierarchical netlist: PASS (pad <- or3_1 u_core.u_p11_or._0_; inputs = R&E, PIN_EN&R, ~PIN_EN&E over 2000 vectors)
+consensus RTL, flattened netlist: PASS (same)
+014b2f9 (plain mux): FAIL (pad <- a22oi_1, not a 3-input OR)
+The routed netlist of the final GDS run is checked with the same command (docs/m3_report.md).

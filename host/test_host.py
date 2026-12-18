@@ -69,6 +69,53 @@ def test_debug_exec_and_readback():
     assert emu.status() == 0
 
 
+def test_irq_api():
+    """IRQ helpers over the frame protocol (docs/isa.md 9.5): pending, acknowledge without
+    restart, IRQ_OUT in the status word, pin-11 routing and its polarity."""
+    emu = ProtoEmu(SimTransport())
+    t = emu.t
+    emu.exec_instr(1, assemble("irq").words[0])
+    assert emu.irq_pending() == 0b010 and emu.irq(1)
+    assert not emu.irq_out()                          # not in the mask
+    emu.irq_config(mask=0b010, pin=True, active_low=True)
+    emu.wait(4)
+    assert emu.irq_out()
+    assert t.chip.outputs()[0] >> 6 & 1 == 0          # active low on pin 11
+    emu.irq_ack(0b010)
+    emu.wait(4)
+    assert emu.irq_pending() == 0 and not emu.irq_out()
+    assert t.chip.outputs()[0] >> 6 & 1 == 1
+    emu.irq_config()
+    assert emu.errors() == 0
+
+
+def test_timestamp_api():
+    """Timestamp helpers (docs/isa.md 9.6): TS_DIV read-back and range check, the clear on a
+    write, the rate (one count per TS_DIV + 1 clocks) and `in ts` through EXEC."""
+    emu = ProtoEmu(SimTransport())
+    t = emu.t
+    assert emu.ts_div() == 0
+    try:
+        emu.ts_div(256)
+        raise AssertionError("TS_DIV 256 accepted")
+    except ValueError:
+        pass
+    emu.ts_div(9)
+    assert emu.ts_div() == 9 and t.chip.ts_div == 9
+    t1 = emu.timestamp()
+    c1 = t.chip.ncycle
+    emu.wait(400)
+    t2 = emu.timestamp()
+    c2 = t.chip.ncycle
+    assert abs((t2 - t1) - (c2 - c1) / 10) <= 1, (t1, t2, c1, c2)
+    c0 = t.chip.ncycle
+    emu.ts_div(0)                                         # clears TS; then +1 per clock
+    emu.exec_instr(2, assemble("in ts, 16").words[0])
+    isr = emu.debug(2, "isr")
+    assert 0 < isr < t.chip.ncycle - c0, (isr, t.chip.ncycle - c0)   # sampled after the clear
+    assert emu.errors() == 0
+
+
 def test_uart_tx_and_rx():
     baud = 1000000                                               # 30 clocks per bit
     bench = Bench()

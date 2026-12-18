@@ -1,0 +1,3 @@
+** test.test_irq_pin11_handover_via_spi   PASS      897151.28         397.30       2258.09  **
+** test_gl_sdf.test_zz_glitch_report      PASS           1.00           0.00        799.64  **
+** TESTS=2 PASS=2 FAIL=0 SKIP=0                     897152.28         397.31       2258.06  **

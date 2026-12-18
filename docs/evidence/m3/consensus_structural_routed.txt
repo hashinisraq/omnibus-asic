@@ -1,0 +1,37 @@
+# Routed consensus-term check, final M3 netlist
+run:      GDS 49013951548 (gds #41), built SHA 5273005485bf9f0137818ba370e6454028952bf2
+netlist:  final/nl/tt_um_hashinisraq_protoemu.nl.v (flat, OpenROAD output)
+          sha256 6b7b2324147d045ec15102751a72e6ffc48350d9abf277f26d8df635bb999648
+liberty:  IHP-Open-PDK e73adb40 ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+          sha256 34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad
+checker:  verif/physical/check_consensus.py (commit of this file), Python 3, liberty-parser 0.0.29
+command:  python3 verif/physical/check_consensus.py tt_um_hashinisraq_protoemu.nl.v sg13cmos5l_stdcell_typ_1p20V_25C.lib 3 4000
+
+pad path: uo_out[6] <- sg13cmos5l_buf_1 _73940_ <- sg13cmos5l_or3_1 u_core.u_p11_or/_0_
+driving cell: sg13cmos5l_or3_1 u_core.u_p11_or/_0_, function (A+B+C), inputs {'A': 'u_core.p11_e', 'B': 'u_core.p11_c', 'C': 'u_core.p11_r'}
+state flops: PIN_EN=u_core.g_eng[0].u_eng.pin11_lock IRQ_OUT=h_status[13] POL=u_core.irq_cfg_q[5], engine own/val/allow found for 3 engines
+OR input A (u_core.p11_e): equals ['~PIN_EN&E'] over 4000 vectors
+OR input B (u_core.p11_c): equals ['R&E'] over 4000 vectors
+OR input C (u_core.p11_r): equals ['PIN_EN&R'] over 4000 vectors
+PASS: pad = OR3(PIN_EN&R, ~PIN_EN&E, R&E) through buffers only; consensus term R&E present
+
+Derived functions (independent of the netlist structure, from the named state flops):
+  R = IRQ_OUT XOR POL  with IRQ_OUT = flop Q h_status[13] (IRQ_OUT drives RD_STATUS bit 13; Yosys
+      named the flop after it), POL = flop Q u_core.irq_cfg_q[5]
+  E = value of the highest engine e (0..2) with e_out_own[20e+11] AND e_allow[15e+6]: e_out_val[20e+11]; 0 if none
+  PIN_EN = flop Q u_core.g_eng[0].u_eng.pin11_lock (the single IRQ_CFG[4] register; synthesis merged
+      irq_cfg_q[4] into it, no separate irq_cfg_q[4] flop exists in the netlist)
+
+Netlist lines (traced path uo_out[6] <- buffer <- OR3 <- three AND2 terms):
+  line 233946  sg13cmos5l_buf_1 _73940_ (.A(\u_core.pin11 ), .X(uo_out[6]))
+  line 242355  sg13cmos5l_or3_1 \u_core.u_p11_or/_0_ (.A(\u_core.p11_e ), .B(\u_core.p11_c ), .C(\u_core.p11_r ), .X(\u_core.pin11 ))
+  line 191772  sg13cmos5l_and2_1 _58821_ (.A(_19198_), .B(_28090_), .X(\u_core.p11_r ))      = PIN_EN & R
+  line 195313  sg13cmos5l_and2_1 _59923_ (.A(_19200_), .B(_28772_), .X(\u_core.p11_e ))      = ~PIN_EN & E
+  line 195316  sg13cmos5l_and2_1 _59924_ (.A(_28090_), .B(_28772_), .X(\u_core.p11_c ))      = R & E (consensus)
+  (_28090_ = R, shared by p11_r and p11_c; _28772_ = E, shared by p11_e and p11_c)
+
+Result: PASS. All three terms, including the consensus term R & E, reach the pad uo_out[6]
+through one OR3 and one buffer; no other path drives the pad. The netlist is flat (OpenROAD),
+so the hierarchical case does not apply to the routed result; pre-layout hierarchical and
+flattened netlists also PASS and the plain mux of 014b2f9 FAILs (negative control,
+consensus_structural_prelayout.txt).

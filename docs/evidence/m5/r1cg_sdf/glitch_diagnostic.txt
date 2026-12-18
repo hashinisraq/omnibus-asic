@@ -1,0 +1,3 @@
+glitch monitor (nom_typ_1p20V_25C): 834 output transitions, 0 pulses narrower than one clock, narrowest pulse 98.902 ns, smallest clk-to-output delay 1.620 ns
+glitch monitor (nom_slow_1p08V_125C): 834 output transitions, 0 pulses narrower than one clock, narrowest pulse 98.232 ns, smallest clk-to-output delay 2.490 ns
+glitch monitor (nom_fast_1p32V_m40C): 834 output transitions, 0 pulses narrower than one clock, narrowest pulse 99.232 ns, smallest clk-to-output delay 1.130 ns

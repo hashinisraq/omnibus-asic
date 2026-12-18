@@ -1,0 +1,39 @@
+rm -f /home/hashinisraq/m4_dump/results.xml
+mkdir -p sim_build/dump_fast
+/usr/bin/iverilog -o sim_build/dump_fast/sim.vvp -s tb -g2012 -gspecify -DSDF_FILE=\"/home/hashinisraq/m4_sdf_out/nom_fast_1p32V_m40C.sdf\" -DGL_DUMP=\"/home/hashinisraq/m4_dump/gl_window.vcd\" -DDUMP_T0=278600 -DDUMP_T1=731400 -f sim_build/dump_fast/cmds.f  /home/hashinisraq/m4_sdf_out/models/sg13cmos5l_udp.v /home/hashinisraq/m4_sdf_out/models/sg13cmos5l_stdcell.v /home/hashinisraq/m4_sdf_out/netlist.v /home/hashinisraq/tt-protocol-emulator/verif/gl_sdf/tb_sdf.v
+rm -f /home/hashinisraq/m4_dump/results.xml
+COCOTB_TEST_MODULES=test_gl_sdf COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_irq_via_spi\|test_irq_pin11_diag_via_spi\|test_zz COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog       \
+	 /usr/bin/vvp -m /home/hashinisraq/venv/lib/python3.12/site-packages/cocotb/libs/libcocotbvpi_icarus.so   sim_build/dump_fast/sim.vvp   
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/home/hashinisraq/venv/lib/python3.12/site-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /home/hashinisraq/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1797402319
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /home/hashinisraq/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test.test_irq_via_spi (1/3)
+                                                            Interrupts over the real SPI port and the real pin-11 pad (docs/isa.md 9.5): SYS irq
+305606.11ns INFO     cocotb.tb                          IRQ over SPI ok
+305606.11ns INFO     cocotb.regression                  test.test_irq_via_spi passed
+305606.11ns INFO     cocotb.regression                  running test.test_irq_pin11_diag_via_spi (2/3)
+                                                            Diagnostic pin-11 handovers: (a) a toggling engine driver at entry and exit, (b) a single
+1725401.18ns INFO     cocotb.tb                          IRQ pin-11 diagnostic handovers ok
+1725401.18ns INFO     cocotb.regression                  test.test_irq_pin11_diag_via_spi passed
+1725401.18ns INFO     cocotb.regression                  running test_gl_sdf.test_zz_glitch_report (3/3)
+                                                            Glitch report for everything that ran before (last test).
+1725402.18ns INFO     cocotb.tb                          glitch monitor (nom_fast_1p32V_m40C): 838 output transitions, 2 pulses narrower than one clock, narrowest pulse 0.240 ns, smallest clk-to-output delay 1.160 ns; first on uo_out[6] at 278707.614 ns, width 0.240 ns
+1725402.18ns INFO     cocotb.regression                  test_gl_sdf.test_zz_glitch_report passed
+1725402.18ns INFO     cocotb.regression                  *******************************************************************************************
+                                                        ** TEST                               STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *******************************************************************************************
+                                                        ** test.test_irq_via_spi               PASS      305606.11         198.57       1539.04  **
+                                                        ** test.test_irq_pin11_diag_via_spi    PASS     1419795.06          72.93      19466.77  **
+                                                        ** test_gl_sdf.test_zz_glitch_report   PASS           1.00           0.00       1005.59  **
+                                                        *******************************************************************************************
+                                                        ** TESTS=3 PASS=3 FAIL=0 SKIP=0                 1725402.18         271.51       6354.92  **
+                                                        *******************************************************************************************
+SDF WARNING: /home/hashinisraq/tt-protocol-emulator/verif/gl_sdf/tb_sdf.v:28: Cannot find u_core in scope tb.user_project.
+VCD info: dumpfile /home/hashinisraq/m4_dump/gl_window.vcd opened for output.
+PULSE t_ps=278707614.0 bit=6 width_ps=240.0 level=1
+PULSE t_ps=731516671.0 bit=6 width_ps=240.0 level=1

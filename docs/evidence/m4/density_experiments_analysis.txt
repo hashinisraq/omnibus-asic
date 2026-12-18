@@ -1,0 +1,155 @@
+# M4 placement-density experiments: extract of the GitHub gds job logs
+# d55: run 49138494915, job 151157708084, exp-m4-d55 7b674ee (193b8f8 + PL_TARGET_DENSITY_PCT 55); full log sha256 00e83612f65aacc56656bc2ca8e058e22e301df15b3a77d76c0be877333f216a
+# d50: run 49138484187, job 151157672687, exp-m4-d50 8079772 (193b8f8 + PL_TARGET_DENSITY_PCT 50); full log sha256 2abbf98746f249ff578db7adadb132576cccf47d3105f2d91b2dc7158a93921b
+# references: M3 run 49013951548 (density 60), M4 default run 49095060778 (density 60, timed out)
+
+== run 49138494915
+gds	success	2026-12-13T17:08:30Z	2026-12-13T21:56:54Z
+precheck	success	2026-12-13T21:56:56Z	2026-12-13T23:05:46Z
+gl_test	success	2026-12-13T21:56:56Z	2026-12-13T22:02:43Z
+viewer	skipped	2026-12-13T21:56:54Z	2026-12-13T21:56:54Z
++ global_placement -density 0.55 -routability_driven -pad_right 0 -pad_left 0   
+[INFO GPL-0019] Utilization:                    47.230 %                        
+[INFO GPL-1012] Total routability artificial inflation: 171006.32 (+29.97%)     
+[INFO GPL-1018] Final HPWL (um): 2128468.97                                     
+[INFO RSZ-0038] Inserted 749 buffers in 744 nets.                               
+[INFO RSZ-0032] Inserted 2951 hold buffers.                                     
+[INFO GRT-0018] Total wirelength: 4664016 um                                    
+Metal1               0             0            0.00%             0 /  0 /  0   
+Metal2          212597        166215           78.18%             1 /  2 / 62   
+Metal3          261030        234220           89.73%            16 /  1 / 18583
+Metal4          210102         62471           29.73%             2 /  2 / 196  
+Total           683729        462906           67.70%            19 /  5 / 18841
+-- detailed routing: iteration, violations
+2026-12-13T17:28:46 0th 51132.
+2026-12-13T17:55:48 1st 23000.
+2026-12-13T18:17:50 2nd 19388.
+2026-12-13T18:37:43 3rd 2965.
+2026-12-13T18:51:39 4th 1091.
+2026-12-13T18:57:13 5th 533.
+2026-12-13T19:00:48 6th 359.
+2026-12-13T19:03:14 7th 252.
+2026-12-13T19:05:02 8th 215.
+2026-12-13T19:06:36 9th 183.
+2026-12-13T19:08:53 10th 124.
+2026-12-13T19:10:05 11th 85.
+2026-12-13T19:10:52 12th 32.
+2026-12-13T19:12:19 13th 26.
+2026-12-13T19:12:28 14th 20.
+2026-12-13T19:12:32 15th 17.
+2026-12-13T19:12:35 16th 17.
+2026-12-13T19:12:37 17th 17.
+2026-12-13T19:13:38 18th 2.
+2026-12-13T19:13:39 19th 2.
+2026-12-13T19:13:40 20th 2.
+2026-12-13T19:13:41 21st 0.
+2026-12-13T19:17:45 0th 8393.
+2026-12-13T19:22:28 1st 2234.
+2026-12-13T19:25:49 2nd 1792.
+2026-12-13T19:27:54 3rd 583.
+2026-12-13T19:35:32 4th 262.
+2026-12-13T19:39:12 5th 162.
+2026-12-13T19:41:43 6th 139.
+2026-12-13T19:43:57 7th 123.
+2026-12-13T19:46:05 8th 111.
+2026-12-13T19:47:17 9th 109.
+2026-12-13T19:50:07 10th 95.
+2026-12-13T19:52:00 11th 17.
+2026-12-13T19:53:41 12th 17.
+2026-12-13T19:53:57 13th 1.
+2026-12-13T20:02:20 14th 1.
+2026-12-13T20:02:20 15th 1.
+2026-12-13T20:02:21 16th 0.
+2026-12-13T20:06:20 0th 1185.
+2026-12-13T20:08:23 1st 214.
+2026-12-13T20:10:14 2nd 147.
+2026-12-13T20:10:30 3rd 46.
+2026-12-13T20:11:54 4th 36.
+2026-12-13T20:13:00 5th 36.
+2026-12-13T20:15:16 6th 0.
+-- sign-off checkers
+[INFO RSZ-0098] No setup violations found                                       
+[21:52:01] INFO     Check for Magic DRC errors clear.
+[21:53:17] INFO     Check for LVS errors clear.
+[21:53:17] VERBOSE  No setup violations found
+[21:53:17] VERBOSE  No hold violations found
+[21:53:17] VERBOSE  No max slew violations found
+[21:53:17] VERBOSE  No max cap violations found
+* Antenna
+Passed ✅
+* LVS
+Passed ✅
+-- post-route STA summary (columns truncated in the log; exact values from metrics.json)
+│ Overall              │ 0… │ 0… │ 0… │ 0  │ 0 │ 6… │ … │ 0… │ 0 │ 0  │ … │ 7… │
+│ nom_fast_1p32V_m40C  │ 0… │ 0… │ 0… │ 0  │ 0 │ 2… │ … │ 0… │ 0 │ 0  │ … │ 15 │
+│ nom_slow_1p08V_125C  │ 0… │ 0… │ 0… │ 0  │ 0 │ 6… │ … │ 0… │ 0 │ 0  │ … │ 7… │
+│ nom_typ_1p20V_25C    │ 0… │ 0… │ 0… │ 0  │ 0 │ 1… │ … │ 0… │ 0 │ 0  │ … │ 1… │
+
+== run 49138484187
+gds	failure	2026-12-13T17:08:24Z	2026-12-13T19:46:30Z
+precheck	skipped	2026-12-13T19:46:30Z	2026-12-13T19:46:30Z
+gl_test	skipped	2026-12-13T19:46:30Z	2026-12-13T19:46:30Z
+viewer	skipped	2026-12-13T19:46:31Z	2026-12-13T19:46:30Z
++ global_placement -density 0.5 -routability_driven -pad_right 0 -pad_left 0    
+[INFO GPL-0019] Utilization:                    47.230 %                        
+[INFO GPL-1012] Total routability artificial inflation: 171019.73 (+29.97%)     
+[INFO GPL-1018] Final HPWL (um): 2113997.58                                     
+[INFO RSZ-0038] Inserted 751 buffers in 745 nets.                               
+[INFO RSZ-0032] Inserted 2952 hold buffers.                                     
+[INFO GRT-0018] Total wirelength: 4653799 um                                    
+Metal1               0             0            0.00%             0 /  0 /  0   
+Metal2          212597        166706           78.41%             2 /  0 / 55   
+Metal3          261030        230253           88.21%            10 /  0 / 14730
+Metal4          210102         62254           29.63%             2 /  0 / 221  
+Total           683729        459213           67.16%            14 /  0 / 15006
+-- detailed routing: iteration, violations
+2026-12-13T17:23:30 0th 46788.
+2026-12-13T17:39:37 1st 19840.
+2026-12-13T17:52:34 2nd 17591.
+2026-12-13T18:04:42 3rd 2088.
+2026-12-13T18:11:53 4th 747.
+2026-12-13T18:14:09 5th 187.
+2026-12-13T18:15:25 6th 69.
+2026-12-13T18:15:52 7th 29.
+2026-12-13T18:16:15 8th 23.
+2026-12-13T18:16:32 9th 23.
+2026-12-13T18:16:47 10th 2.
+2026-12-13T18:16:50 11th 2.
+2026-12-13T18:16:53 12th 0.
+2026-12-13T18:21:31 0th 4531.
+2026-12-13T18:23:43 1st 928.
+2026-12-13T18:25:19 2nd 786.
+2026-12-13T18:26:08 3rd 104.
+2026-12-13T18:27:32 4th 60.
+2026-12-13T18:28:01 5th 43.
+2026-12-13T18:28:09 6th 43.
+2026-12-13T18:28:17 7th 15.
+2026-12-13T18:29:08 8th 4.
+2026-12-13T18:29:19 9th 4.
+2026-12-13T18:29:22 10th 4.
+2026-12-13T18:29:24 11th 0.
+2026-12-13T18:32:48 0th 221.
+2026-12-13T18:34:02 1st 55.
+2026-12-13T18:35:13 2nd 50.
+2026-12-13T18:35:15 3rd 0.
+-- sign-off checkers
+[INFO RSZ-0098] No setup violations found                                       
+[19:44:40] INFO     Check for Magic DRC errors clear.
+[19:45:37] INFO     Check for LVS errors clear.
+[19:45:37] VERBOSE  No setup violations found
+[19:45:37] VERBOSE  No max slew violations found
+[19:45:37] VERBOSE  No max cap violations found
+                    encountered:                                                
+                    Hold violations found in the following                      
+                    corners:                                                    
+                    * nom_fast_1p32V_m40C                                       
+[19:45:37] ERROR    LibreLane will now quit.                     __main__.py:190
+* Antenna
+Passed ✅
+* LVS
+Passed ✅
+-- post-route STA summary (columns truncated in the log; exact values from metrics.json)
+│ Overall              │ -… │ -… │ -… │ 1  │ 1 │ 6… │ … │ 0… │ 0 │ 0  │ … │ 5… │
+│ nom_fast_1p32V_m40C  │ -… │ -… │ -… │ 1  │ 1 │ 2… │ … │ 0… │ 0 │ 0  │ … │ 10 │
+│ nom_slow_1p08V_125C  │ 0… │ 0… │ 0… │ 0  │ 0 │ 6… │ … │ 0… │ 0 │ 0  │ … │ 5… │
+│ nom_typ_1p20V_25C    │ 0… │ 0… │ 0… │ 0  │ 0 │ 1… │ … │ 0… │ 0 │ 0  │ … │ 74 │

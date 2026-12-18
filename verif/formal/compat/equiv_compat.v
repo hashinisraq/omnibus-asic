@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Compatibility (frozen spec 6.1) as a sequential equivalence: compat_gold wraps the approved
-// Step 1 core, compat_gate the Step 3a core (N = 3). Both get the same input sanitizer, which
+// Step 1 core, compat_gate the current core (Step 3a + 3c, N = 3). Both get the same input sanitizer, which
 // turns every host transaction outside the 6.1 constraints into "no transaction"; on any input
 // sequence that meets the constraints the sanitizer is the identity, so equality of the two
 // wrappers on all sequences implies equality on the constrained ones. The wrappers expose only
@@ -50,6 +50,9 @@ module compat_gold (`COMPAT_PORTS);
   (* keep *) wire [14:0] \u_core.g_eng[0].u_eng.allow_q = 15'h7FFF;
   (* keep *) wire [14:0] \u_core.g_eng[1].u_eng.allow_q = 15'h7FFF;
   (* keep *) wire [14:0] \u_core.g_eng[2].u_eng.allow_q = 15'h7FFF;
+  // Step 3c: IRQ_CFG does not exist in Step 1. Named constant 0 here, so the gate's register
+  // is matched and proven to stay at its reset value (WR_GLB is outside the 6.1 constraints).
+  (* keep *) wire [5:0] \u_core.irq_cfg_q = 6'h0;
 endmodule
 
 module compat_gate (`COMPAT_PORTS);

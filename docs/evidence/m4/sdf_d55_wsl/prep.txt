@@ -1,0 +1,4 @@
+models: timing checks removed, delayed nets tied in 16 cells
+nom_fast_1p32V_m40C sdf: 85486 interconnect delays into cell pins, 81977 folded into IOPATHs, 3509 into pins without an IOPATH (max 1.106 ns), 24 into output ports (max 0.091 ns)
+nom_typ_1p20V_25C sdf: 85486 interconnect delays into cell pins, 81977 folded into IOPATHs, 3509 into pins without an IOPATH (max 1.142 ns), 24 into output ports (max 0.094 ns)
+nom_slow_1p08V_125C sdf: 85486 interconnect delays into cell pins, 81977 folded into IOPATHs, 3509 into pins without an IOPATH (max 1.136 ns), 24 into output ports (max 0.095 ns)

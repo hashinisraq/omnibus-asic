@@ -1,0 +1,2 @@
+worst slack max 10.24
+worst slack min 0.33

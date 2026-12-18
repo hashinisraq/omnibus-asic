@@ -1,0 +1,11 @@
+# M2 reproduction run 48990092106 (main fea17b3) vs Step 3a run 48817588543
+netlist add562af... identical; resolved.json 29a941bf... identical
+metrics.json: 243 fields, 233 identical, 10 runtime fields differ
+STA .rpt: 45/45 byte-identical; SDF: DATE line only; sta.log: timestamps only
+job log key lines: 820 vs 820, 2 differ (temporary DEF file name)
+add562af8244f8484d71be33e7d6bf005699ec60e269a31fdb30a9a99797e5f1  tt_um_hashinisraq_protoemu.nl.v
+427724155b8e2aad592053e326ec9d5f9b06cdc1166ce0afa0dde71c1acc036a  metrics.json
+29a941bfebb023ac8ed9eb46186b4c57da8ca363759b4b42b5c0050863a0ea06  resolved.json
+cec1d4d433504bba9b262b14fe0159e4d6904cf84b36525f97d1a9c69b152422  55-openroad-stapostpnr/nom_fast_1p32V_m40C/tt_um_hashinisraq_protoemu__nom_fast_1p32V_m40C.sdf
+e83709008cb8b6094b27a351fc5bb7700cf71faa8792c8f5eba667246fccb733  55-openroad-stapostpnr/nom_slow_1p08V_125C/tt_um_hashinisraq_protoemu__nom_slow_1p08V_125C.sdf
+cd3c486225880c25a9395fefa2078bfd2571830d11c216f8ec19f26cd7e001f0  55-openroad-stapostpnr/nom_typ_1p20V_25C/tt_um_hashinisraq_protoemu__nom_typ_1p20V_25C.sdf

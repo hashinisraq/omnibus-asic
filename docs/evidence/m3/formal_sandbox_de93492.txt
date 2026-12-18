@@ -1,0 +1,13 @@
+# formal run, sandbox (YoWASP Yosys 0.71, yosys-smtbmc, z3 5.5.0), RTL and harnesses of de93492
+PASS  host_spi (BMC 6 cycles + k-induction depth 6: proved for all time; bmc 0 s, induction 1 s)
+PASS  engine (BMC 3 cycles + k-induction depth 3: proved for all time; bmc 6 s, induction 17 s)
+PASS  core (BMC 2 cycles + k-induction depth 2: proved for all time; bmc 12 s, induction 732 s)
+PASS  engine_exec_any (BMC 3 cycles + k-induction depth 3: proved for all time; bmc 3 s, induction 22 s)
+PASS  cover_exec_any (all covers reached within 6 cycles)
+PASS  core_exec_any (BMC 2 cycles + k-induction depth 2: proved for all time; bmc 11 s, induction 1186 s)
+PASS  cover_engine (all covers reached within 8 cycles, 13 s)
+PASS  cover_core (all covers reached within 14 cycles, 92 s)
+PASS  cover_irq (all covers reached within 14 cycles, 52 s)
+PASS  compat_equiv (current core == Step 1 core under the 6.1 constraints, equiv_induct -seq 4, 143 s)
+PASS  host_bus_structural (A1 A2 B1, 54 s)
+rc 0

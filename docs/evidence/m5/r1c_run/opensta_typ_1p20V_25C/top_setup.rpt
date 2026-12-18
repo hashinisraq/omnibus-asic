@@ -1,0 +1,11 @@
+max_delay/setup group clk
+
+                                     Required   Actual
+Endpoint                                Delay    Delay    Slack
+---------------------------------------------------------------
+_60999_/D (sg13cmos5l_dlhq_1)          33.940   20.698   13.242 (MET)
+_61015_/D (sg13cmos5l_dlhq_1)          33.943   20.699   13.244 (MET)
+_60951_/D (sg13cmos5l_dlhq_1)          33.946   20.697   13.249 (MET)
+_61303_/D (sg13cmos5l_dlhq_1)          33.987   20.699   13.287 (MET)
+_61319_/D (sg13cmos5l_dlhq_1)          34.003   20.699   13.304 (MET)
+

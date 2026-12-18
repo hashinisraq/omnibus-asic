@@ -104,7 +104,7 @@ Shared between engines: **FLAGS[7:0]** (sync between engines, readable by host).
 | 100 | ISR | PINDIRS | CRC (load) | STATUS | PINDIRS |
 | 101 | OSR | PC | PC | ISR | — |
 | 110 | CRC | ISR | ISR | OSR | — |
-| 111 | — | — | OSR | CRC | — |
+| 111 | TS (timestamp, §9.6) | — | OSR | CRC | — |
 
 MOV op: `00` none, `01` invert (`~`), `10` bit-reverse (`::`), `11` reserved.
 STATUS = all ones if TX FIFO empty, else zeros.
@@ -125,7 +125,7 @@ STATUS = all ones if TX FIFO empty, else zeros.
 | 010 | `crc reset` | CRC = CRC_INIT |
 | 011 | `crc on` | CRC snoops shifted bits (OUT or IN, per CRC_CFG) — see §6 CRC pipeline |
 | 100 | `crc off` | stop snooping |
-| 101 | `irq` | set host-visible IRQ bit for this engine |
+| 101 | `irq` | IRQ event: sets the sticky IRQ bit of this engine when it completes (§9.5) |
 | 110 | `lc reset [0\|1]` | line coder: line level = idx[0], run count, stuff and Manchester state cleared |
 | 111 | — | reserved |
 
@@ -243,7 +243,7 @@ original behaviour.
 | 0x2 | WR_CFG | CFG[ENG][ADDR[3:0]] = DATA (0..11, 11 = ALLOW; 12..15 BAD_CMD) |
 | 0x3 | WR_TXF | push DATA into TX FIFO of ENG (refused when full: ERR.TXF_OVF) |
 | 0x4 | RD_RXF | pop RX FIFO of ENG (returned on next frame; empty: 0 and ERR.RXF_UDF) |
-| 0x5 | RD_STATUS | [3:0] TX FIFO full, [7:4] RX FIFO not empty, [11:8] IRQ (per engine), [12] ERR_ANY |
+| 0x5 | RD_STATUS | [3:0] TX FIFO full, [7:4] RX FIFO not empty, [11:8] IRQ (per engine), [12] ERR_ANY, [13] IRQ_OUT (§9.5, before polarity) |
 | 0x6 | CTRL | DATA[3:0] enable mask, [7:4] restart (PC←0, clear state; pins kept), [10:8] release pins of engines 0..2 (§9.4) |
 | 0x7 | EXEC | force-execute DATA as one instruction on ENG (debug; only while disabled, else BAD_CMD) |
 | 0x8 | STEP | advance ENG by one instruction while disabled (debug; while enabled: BAD_CMD) |
@@ -275,14 +275,14 @@ Global registers (WR_GLB / RD_GLB):
 
 | ADDR | Name | Access | Notes |
 |---|---|---|---|
-| 0 | TS | R | timestamp, not implemented yet (reads 0); a write is BAD_CMD |
-| 1 | TS_DIV | R/W | not implemented yet: reads 0, writes ignored |
+| 0 | TS | R | 16-bit timestamp (§9.6), the pre-edge value of the cycle the command executes; a write is BAD_CMD |
+| 1 | TS_DIV | R/W | [7:0] timestamp prescaler (§9.6); a write clears TS and the prescaler; [15:8] read 0, writes ignored (no BAD_CMD) |
 | 2 | FLAGS | R, W1S | read FLAGS; write 1 to set flags |
 | 3 | FLAGS | R, W1C | read FLAGS; write 1 to clear flags |
 | 4 | ERR | R, W1C | sticky error bits, below |
 | 5 | PIN_CONFLICT | R, W1C | bit k = pin 5+k had 2+ effective owners (§9.4); sticky |
-| 6 | IRQ | R/W1C | not implemented yet: reads 0, writes ignored |
-| 7 | IRQ_CFG | R/W | not implemented yet: reads 0, writes ignored |
+| 6 | IRQ | R, W1C | [2:0] sticky IRQ of engines 0..2 (§9.5); write 1 to clear; [15:3] read 0 |
+| 7 | IRQ_CFG | R/W | [2:0] engine mask, [3] ERR_EN, [4] PIN_EN, [5] POL (§9.5); [15:6] read 0, writes ignored |
 | 8 | TX_LEVEL | R | TX FIFO levels: engine e in bits [4e+2:4e]; a write is BAD_CMD |
 | 9 | RX_LEVEL | R | RX FIFO levels, same layout; a write is BAD_CMD |
 | 10..15 | - | - | reserved: reads 0, any access is BAD_CMD |
@@ -363,8 +363,146 @@ coder). A drive event sets the raw ownership of the driven pins and stores the v
 - Pin outputs are combinational from registered state and are not guaranteed glitch-free;
   reassign pins (ALLOW, release) only while the bus is idle or the device ignores the line.
   Handover: grant the new engine, revoke the old one, then clear PIN_CONFLICT.
+- With IRQ routing on (IRQ_CFG.PIN_EN, §9.5) pin 11 has no effective owner: ALLOW bit 6 is
+  treated as 0 for every engine, and an engine drive of pin 11 sets PIN_DENIED even when
+  its ALLOW bit 6 is 1.
+
+### 9.5 Interrupts
+
+Each engine has a sticky IRQ bit `irq[e]` in the core, shown in RD_STATUS [11:8] (all
+engines) and in global register IRQ [2:0] (engines 0..2).
+
+| Event (cycle t, takes effect at the edge ending t) | Effect on `irq[e]` |
+|---|---|
+| IRQ event of engine e: `SYS irq`, a line-coder stuff error, a Manchester violation, when the instruction completes (a stalled instruction raises nothing until it completes) | set |
+| Restart of engine e (CTRL[4+e]) | cleared; an IRQ event of that engine in the same cycle is cancelled with the rest of the engine's work (§6) |
+| WR_GLB IRQ with DATA[e] = 1 (engines 0..2) | cleared, unless an IRQ event of engine e happens in the same cycle: **set wins over W1C** |
+| WR_GLB IRQ with DATA[e] = 0 | no change to `irq[e]` (a W1C of one engine never touches another) |
+| Reset | cleared |
+
+Engine 3 (non-silicon builds with N = 4) has `irq[3]` in RD_STATUS [11] only: not in IRQ,
+not maskable, cleared by restart.
+
+**IRQ_CFG** (global register 7, reset 0; a write takes effect at the next edge; restart
+does not change it): [2:0] MASK, [3] ERR_EN, [4] PIN_EN, [5] POL.
+
+**IRQ_OUT** is a register. At every edge:
+`IRQ_OUT <= |(irq[2:0] & MASK) | (ERR_EN & ERR_ANY)`, computed from the values before that
+edge (`irq`, IRQ_CFG and ERR as they read in that cycle). So an IRQ event at edge t sets
+`irq` at t and IRQ_OUT at t+1; a W1C or a mask change at edge t shows on IRQ_OUT at t+1.
+RD_STATUS bit 13 (and the MISO status word) is IRQ_OUT, before polarity.
+
+**Pin 11 routing** (PIN_EN = 1, using the registered IRQ_CFG):
+- The pad (`uo_out[6]`) and the engines' input view of pin 11 (through the usual 2-flop
+  synchronizer) are `IRQ_OUT XOR POL` (POL = 1: active low). So an IRQ event at edge t is on
+  the pad from edge t+1, and an engine reading pin 11 sees it from edge t+3.
+- Effective ownership of pin 11 is off for every engine (ALLOW bit 6 treated as 0). Pin 11
+  can therefore not take part in a new PIN_CONFLICT; a PIN_CONFLICT bit latched before
+  routing was turned on stays until cleared.
+- An engine drive of pin 11 sets that engine's PIN_DENIED (even with ALLOW bit 6 = 1). Raw
+  ownership and the stored value are still updated, as for any denied drive.
+- RD_DBG 7 / 8 still return raw ownership.
+- Turning routing off restores the normal resolution at the next edge: the stored value of
+  the highest effective owner, with no new drive; a pin-11 conflict, if present, is latched
+  one edge later.
+
+With IRQ_CFG = 0 (reset) everything behaves as without §9.5, except that `irq` can be
+cleared by W1C. Turning routing on while an engine still drives pin 11 sets PIN_DENIED, and
+with ERR_EN that raises IRQ_OUT at once. Procedure: release the engine or revoke its ALLOW
+bit 6, clear ERR, then set PIN_EN.
+
+**Physical handover note** (between clock edges; the cycle behaviour above is exact and is
+not changed by this note). The pin-11 pad selects between the routed value
+R = IRQ_OUT XOR POL and the engine value E (pin 11 of the highest engine with raw ownership
+and ALLOW bit 6; 0 when no engine owns it); PIN_EN is the select. The implementation adds the
+consensus term R AND E to the selection, so:
+- select changes with R and E stable and equal: no pad pulse;
+- select changes with R and E stable and different: exactly one pad transition;
+- select changes in the same cycle as R (one write that changes PIN_EN and POL together, or
+  IRQ_OUT changing at that edge) or as E (an engine changing pin 11 at that edge): correct at
+  the cycle level, but the pad can show a pulse shorter than one clock.
+
+Pulse-free handover with the existing controls:
+- Entering: (1) with PIN_EN = 0, write POL (and MASK, ERR_EN) in its own write; (2) keep
+  IRQ_OUT stable: the IRQ bits are sticky, so IRQ_OUT = 1 stays 1 until a W1C or a mask
+  change; IRQ_OUT = 0 stays 0 while every enabled source is quiet, or with MASK = 0 and
+  ERR_EN = 0 (sources can be enabled after the handover: IRQ_OUT then changes alone, a single
+  pad transition); (3) let the engine that owns pin 11 drive E = R and hold it (a program that
+  keeps pin 11 constant, or a stopped engine), or own nothing on pin 11 when R = 0; (4) write
+  IRQ_CFG changing only PIN_EN.
+- Leaving: (1) keep IRQ_OUT stable as above; (2) let the engine drive E = R (the current pad
+  value) and hold it; while routed this drive sets PIN_DENIED, clear it afterwards; (3) write
+  IRQ_CFG changing only PIN_EN (POL unchanged).
+
+Limits: the host cannot observe the cycle at which a running engine program changes pin 11,
+and cannot make an enabled IRQ source quiet. The procedure is therefore guaranteed only when
+the engine holds pin 11 constant around the handover and the sources that could change
+IRQ_OUT are masked or quiet; otherwise the handover is correct at the cycle level and a
+sub-clock pulse is possible. The gate-level SDF runs of the routed design (fast, typical,
+slow) cover these cases (docs/m3_report.md); no claim is made outside the tested conditions.
 
 ---
+
+### 9.6 Timestamp
+
+One global free-running counter, shared by all engines and the host.
+
+| State | Width | Reset | Notes |
+|---|---|---|---|
+| TS | 16 | 0 | timestamp; wraps 0xFFFF -> 0, no flag |
+| presc | 8 | 0 | internal prescaler, not readable |
+| TS_DIV | 8 | 0 | global register 1 |
+
+Every clock, in this order of priority:
+1. a host `WR_GLB 1` in this cycle: `TS <- 0`, `presc <- 0`, `TS_DIV <- data[7:0]` (the write
+   wins over a tick in the same cycle);
+2. else if `presc == TS_DIV`: `TS <- TS + 1` (mod 2^16), `presc <- 0`;
+3. else `presc <- presc + 1`.
+
+So TS advances once every `TS_DIV + 1` clocks: 33.3 ns to 8.53 µs at 30 MHz; a full wrap takes
+2.18 ms to 559 ms. After a `TS_DIV` write at edge t, TS = 0 and the first increment comes
+`TS_DIV + 1` clocks later. Reset clears all three. Engine restart, release, CTRL, EXEC, STEP
+and every host command other than `WR_GLB 1` leave them on their sequence.
+
+Host access: `RD_GLB 0` returns the pre-edge TS of the cycle in which the command executes;
+`WR_GLB 0` is BAD_CMD; `RD_GLB 1` returns `{8'h0, TS_DIV}`.
+
+Engines: `in ts, n` (IN source 7, `0x40E0` for n = 16) shifts `TS[n-1:0]` into ISR under the
+normal IN rules (IN_SHR, autopush, PUSH_THRESH, CRC snoop with CRC_SNOOP_IN). It is never
+line-coded (only `in pins, 1` is). Every engine reads the same TS.
+- The sample is the pre-edge TS of the cycle in which the `in ts` **completes**. An `in ts`
+  that stalls (autopush with a full RX FIFO) samples on the retry that completes, not on the
+  first attempt.
+- `in ts` through EXEC (engine disabled) samples TS in the EXEC cycle.
+- An `in ts` in the cycle of a `TS_DIV` write reads the old TS (pre-edge).
+
+Derived verification bound (informative; not frozen text). The frozen latency-bound wording
+(§4 of the frozen spec) and the definition of its test case T_TS_FRAC are not in this
+repository; they are OPEN (docs/m4_report.md). The bound below adds no behaviour: it follows
+from the rules above and is what the timestamp tests check.
+
+Scope: a program `wait 1 pin k` followed directly by `in ts, n`, with no delay on either, on an
+enabled engine whose `wait` is already waiting (pin low) when the edge arrives, and with no
+CTRL, restart or release during the window. D = CLKDIV_INT + CLKDIV_FRAC/256 cycles per tick.
+The input edge is registered at the pin at clock edge e.
+
+Derivation:
+1. Synchronizer (§6): the engine sees the new level from cycle e + 2.
+2. Divider phase (§6): consecutive ticks are `floor(D)` or `ceil(D)` cycles apart, so the first
+   tick at or after cycle e + 2, where `wait` is satisfied, comes 0 to `ceil(D) - 1` cycles
+   later, depending on the divider phase.
+3. Capture semantics (above): `in ts` executes on the next tick, `floor(D)` to `ceil(D)` cycles
+   after that, and samples the pre-edge TS of that cycle.
+
+So the capture cycle c lies in `[e + 2 + floor(D), e + 1 + 2*ceil(D)]`, and the captured value
+is TS(c). At integer D the bound is `[e + 2 + D, e + 1 + 2D]` and both ends are reached over
+the divider phase. Two engines with the same D that were restarted and enabled by one CTRL
+write have the same tick phase and capture the same value.
+
+Stalls: the bound applies only when the `in ts` does not stall. If it stalls (autopush with a
+full RX FIFO), the upper end does not apply; the capture is the pre-edge TS of the cycle of the
+retry that completes, by the capture rule above, and is checked against that cycle, not against
+the bound.
 
 ## 10. Example programs
 
@@ -555,6 +693,24 @@ Gap-free capture needs the host to drain the RX FIFO faster than words are made.
 pipelined frame loop in `examples/05_logic_analyzer.py` one RX read costs 2 SPI frames
 (64 SCK cycles plus gaps), so CLKDIV >= 2 x frame time / 16. If the FIFO fills, `in` stalls:
 the samples stay correct but the timeline gets a gap; there is no overflow flag.
+
+### 10.14 Batch C programs
+
+| Program | Instr. | Notes |
+|---|---|---|
+| `bmc_tx.asm` / `bmc_rx.asm` | 6 + 9 | biphase-mark code (S/PDIF, AES3 channel code), 16-tick cell; TX toggles with `mov pins, ~pins` (read back through the input synchronizer); RX waits for each cell boundary and samples 10 ticks later (cell 14 to 18 ticks) |
+| `i2s_rx.asm` | 6 | follows BCLK / WS; syncs on the first WS fall, skips the previous word's LSB, then samples SD on every rising edge (BCLK high and low >= 3 ticks) |
+| `uart9_tx.asm` | 4 | 9 data bits, bit 8 = address flag |
+| `uart9_rx.asm` | 29 | address match in the engine: two receive loops (addressed / not addressed) keep the state in the PC; the 9th bit is read with `jmp pin` while it is still on the line; own address in Y |
+| `ps2_tx.asm` | 25 | open drain: CLK low 100 us, start bit, follows the device clock; odd parity from the CRC unit in 1-bit mode (`mov pindirs, crc`); RX word = the ACK bit |
+| `spi_3wire.asm` | 22 | segments as `bidir_shift.asm` plus CS on side-set; SDIO released at the end of every write segment while SCK is high, so a read can follow without contention (CLKDIV >= 2) |
+| `dmx512_rx.asm` | 12 | a low stop bit is the BREAK: marker 0xFFFF, wait for MAB |
+| `shift_io.asm` | 16 | one shared clock for both chains: PL pulse at the start of a group, RCLK pulse at its end |
+| `wiegand_rx.asm` | 15 | D0 via `jmp pin`, D1 via `mov osr, pins` + `out`; each bit pushed with `in ts, 15`, so the host splits frames by time |
+
+Limits: `uart9_rx.asm` does not check the stop bit; `bmc_rx.asm` takes the first transition
+after enable as a cell boundary (start from an idle line); `i2s_rx.asm` syncs once and does not
+re-check WS; the S/PDIF preambles (B / M / W) and its subframe structure are not generated.
 
 ### 10.13 Protocol coverage summary
 

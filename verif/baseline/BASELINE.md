@@ -26,7 +26,7 @@ Reference point for every later change. Nothing in `src/`, `model/sim.py`, `mode
 
 | Suite | Command | Result | Time |
 |---|---|---|---|
-| Golden manifest | `python3 -I verif/golden/check_golden.py` | OK, 44 programs / 540 words | <1 s |
+| Golden manifest | `python3 -I verif/golden/check_golden.py` | OK, 54 programs / 684 words | <1 s |
 | Model + assembler | `cd model && python3 test_model.py` / `python3 -m pytest -q` | 46 passed | 11 s |
 | Lockstep, silicon config | `cd verif && make N=3` | 27/27 pass, 0 mismatches | 63 s |
 | Lockstep, README default | `cd verif && make N=4` | 27/27 pass, 0 mismatches | 106 s |
@@ -82,7 +82,7 @@ Routed STA (OpenROAD post-PnR, 3 corners, `CLOCK_PERIOD` 33.333 ns):
 `GDS_logs` artifact (`runs/wokwi/55-openroad-stapostpnr/`, `runs/wokwi/final/metrics.json`),
 which could not be downloaded from the session that made this record. To complete it:
 
-    gh run download 47978502356 -R hashinisraq/tt-protocol-emulator -n GDS_logs -D gds_logs
+    gh run download 47978502356 -R hashinisraq/omnibus-asic -n GDS_logs -D gds_logs
 
 The README numbers (44.3 %, 38,655 cells, 3,105 flip-flops, 2.8 m, slacks +20.5/+16.2/+6.4 ns)
 do not match this run and are from an earlier run; they stay unverified until the artifact

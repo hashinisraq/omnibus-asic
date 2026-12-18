@@ -24,6 +24,7 @@ module pe_engine (
     input  wire         en,
     input  wire         restart,
     input  wire         pin_release, // CTRL[10:8]: clear pin ownership and pin values
+    input  wire         pin11_lock,  // IRQ routing on pin 11: a drive of pin 11 is denied
     input  wire         cfg_we,
     input  wire [3:0]   cfg_addr,
     input  wire [15:0]  cfg_wdata,
@@ -42,6 +43,7 @@ module pe_engine (
     input  wire         step,
     // ---- chip side ----
     input  wire [19:0]  pins_in,     // synchronized pin values
+    input  wire [15:0]  ts,          // global timestamp (pre-edge), IN source 7 (spec 9.6)
     input  wire [7:0]   flags_in,    // FLAGS (pre-edge)
     output reg  [19:0]  out_val,
     output reg  [19:0]  out_own,
@@ -50,7 +52,8 @@ module pe_engine (
     output reg          flag_we,     // combinational flag write request
     output reg  [2:0]   flag_idx,
     output reg          flag_val,
-    output reg          irq,
+    output wire         irq_set,     // IRQ event this cycle (SYS irq, stuff error, Manchester
+                                     // violation), 0 when stalled or restarted; sticky bit in pe_core
     output reg          push_drop,   // noblock PUSH dropped its word this cycle
     output wire [14:0]  allow,       // cfg 11 ALLOW: may own pins 5..19 effectively
     output wire         pin_denied,  // this cycle drives a pin 5..19 outside ALLOW
@@ -209,9 +212,12 @@ module pe_engine (
   // ------------------------------------------------------------------
   // instruction memory (no reset: always loaded by host before use)
   // ------------------------------------------------------------------
-  reg [15:0] imem [0:31];
-  always @(posedge clk)
-    if (imem_we) imem[imem_addr] <= imem_wdata;
+  // EXPERIMENT R1c (docs/m5_headroom.md 5.2.6, measurement only, not adopted): latch rows
+  // clocked by one integrated clock gate per word. Same behavior as the flip-flop memory:
+  // a word written in cycle t reads old in cycle t and new from cycle t+1.
+  wire [15:0] imem_rdata;
+  pe_imem u_imem (.clk(clk), .we(imem_we), .waddr(imem_addr), .wdata(imem_wdata),
+                  .raddr(pc), .rdata(imem_rdata));
 
   // ------------------------------------------------------------------
   // FIFOs (4 x 16)
@@ -256,7 +262,7 @@ module pe_engine (
 
   wire issue     = exec_valid || step || (tick_now && delay == 5'd0);
   wire dec_delay = tick_now && delay != 5'd0 && !exec_valid && !step;
-  wire [15:0] instr = exec_valid ? exec_instr : imem[pc];
+  wire [15:0] instr = exec_valid ? exec_instr : imem_rdata;
   wire [4:0]  jmp_idx  = mod20({1'b0, jmp_pin});
   wire [4:0]  wpin_idx = mod20({1'b0, in_base} + {1'b0, instr[4:0]});
   wire [4:0]  wgpio_idx = mod20({1'b0, instr[4:0]});
@@ -299,7 +305,7 @@ module pe_engine (
     n_pc = pc; n_x = x; n_y = y; n_osr = osr; n_isr = isr; n_crc = crc_base;
     n_pend_v = 1'b0; n_pend_strm = 16'h0; n_pend_nb = 5'd0;
     n_osr_cnt = osr_cnt; n_isr_cnt = isr_cnt; n_delay = delay;
-    n_crc_on = crc_on; n_irq = irq;
+    n_crc_on = crc_on; n_irq = 1'b0;
     n_out_val = out_val; n_out_own = out_own; n_oe_val = oe_val; n_oe_own = oe_own;
     tx_pop = 1'b0; rx_push = 1'b0; rx_push_data = 16'h0;
     flag_we = 1'b0; flag_idx = 3'd0; flag_val = 1'b0; push_drop = 1'b0;
@@ -402,7 +408,8 @@ module pe_engine (
               3'd4: v = isr;
               3'd5: v = osr;
               3'd6: v = crc_val;
-              default: v = 16'h0;
+              3'd7: v = ts;
+              default: v = 16'h0;               // 3: NULL
             endcase
             if (lc_act) begin
               v = {15'b0, lc_b};
@@ -588,7 +595,7 @@ module pe_engine (
         // keep only the side-set: undo every other effect
         n_pc = pc; n_x = x; n_y = y; n_osr = osr; n_isr = isr; n_crc = crc_base;
         n_osr_cnt = osr_cnt; n_isr_cnt = isr_cnt;
-        n_crc_on = crc_on; n_irq = irq;
+        n_crc_on = crc_on; n_irq = 1'b0;
         n_lc_lvl = lc_lvl; n_lc_last = lc_last; n_lc_stuff = lc_stuff;
         n_lc_half = lc_half; n_lc_h1 = lc_h1; n_lc_run = lc_run;
         tx_pop = 1'b0; rx_push = 1'b0;
@@ -624,7 +631,9 @@ module pe_engine (
   wire rx_pop_ok  = rxf_pop && rxf_nempty;
   assign txf_rej  = txf_push && !tx_push_ok;
   // drive outside ALLOW (pins 0..4 are inputs only: never denied); raw state still updates
-  assign pin_denied = |(drv_any[19:5] & ~allow_q);
+  // with IRQ routing on, pin 11 (ALLOW bit 6) is allowed for no engine
+  assign pin_denied = |(drv_any[19:5] & ~(allow_q & ~{8'b0, pin11_lock, 6'b0}));
+  assign irq_set = n_irq && !restart;
 
   always @(posedge clk) begin
     if (!rst_n || pin_release) begin
@@ -638,7 +647,7 @@ module pe_engine (
     if (!rst_n || restart) begin
       pc <= 5'd0; x <= 16'h0; y <= 16'h0;
       osr <= 16'h0; osr_cnt <= 5'd16; isr <= 16'h0; isr_cnt <= 5'd0;
-      delay <= 5'd0; acc <= 25'd0; crc <= 16'h0; crc_on <= 1'b0; irq <= 1'b0;
+      delay <= 5'd0; acc <= 25'd0; crc <= 16'h0; crc_on <= 1'b0;
       pend_v <= 1'b0; pend_strm <= 16'h0; pend_nb <= 5'd0;
       lc_lvl <= 1'b0; lc_last <= 1'b0; lc_stuff <= 1'b0; lc_half <= 1'b0;
       lc_h1 <= 1'b0; lc_run <= 4'd0;
@@ -646,7 +655,7 @@ module pe_engine (
     end else begin
       pc <= n_pc; x <= n_x; y <= n_y;
       osr <= n_osr; osr_cnt <= n_osr_cnt; isr <= n_isr; isr_cnt <= n_isr_cnt;
-      delay <= n_delay; crc <= n_crc; crc_on <= n_crc_on; irq <= n_irq;
+      delay <= n_delay; crc <= n_crc; crc_on <= n_crc_on;
       pend_v <= n_pend_v; pend_strm <= n_pend_strm; pend_nb <= n_pend_nb;
       lc_lvl <= n_lc_lvl; lc_last <= n_lc_last; lc_stuff <= n_lc_stuff;
       lc_half <= n_lc_half; lc_h1 <= n_lc_h1; lc_run <= n_lc_run;
@@ -676,4 +685,81 @@ module pe_engine (
 `include "fv_engine_props.vh"
 `endif
 
+endmodule
+
+// ----------------------------------------------------------------------------
+// EXPERIMENT R1c: instruction memory as 32 rows of 16 transparent-high latches.
+//   cycle t:   host write (we, waddr, wdata). A data latch, transparent while clk is low,
+//              takes wdata in the second half of t and holds it from the rising edge that
+//              ends t through the first half of t+1. The row's clock gate samples
+//              (we && waddr == row) while clk is low in t.
+//   cycle t+1: the row's gated clock is high during the first half of t+1 only; the row is
+//              transparent and takes the held word, which settled before the row opened (no
+//              time borrowing at the row latch, unlike R1b); the row closes at the falling
+//              edge, where the data latch reopens (hold check row-close vs data-latch-open).
+// Read: combinational mux on raddr (pc), as the flip-flop memory's read.
+// No reset: contents unknown at power-up, as before.
+// ----------------------------------------------------------------------------
+module pe_imem (
+    input  wire        clk,
+    input  wire        we,
+    input  wire [4:0]  waddr,
+    input  wire [15:0] wdata,
+    input  wire [4:0]  raddr,
+    output wire [15:0] rdata
+);
+  reg [15:0] wd_l;
+  /* verilator lint_off LATCH */  // intentional: write-data latch, transparent while clk is low
+  /* verilator lint_off COMBDLY */
+  always @*
+    if (!clk) wd_l <= wdata;
+  /* verilator lint_on COMBDLY */
+  /* verilator lint_on LATCH */
+
+  wire [15:0] row [0:31];
+  genvar gw;
+  generate
+    for (gw = 0; gw < 32; gw = gw + 1) begin : g_row
+      wire gclk;
+      pe_icg u_icg (.clk(clk), .en(we && waddr == gw), .gclk(gclk));
+      reg [15:0] q;
+      /* verilator lint_off LATCH */  // intentional: the latch rows are the experiment
+      /* verilator lint_off COMBDLY */  // non-blocking latch update: see pe_icg
+      always @*
+        if (gclk) q <= wd_l;
+      /* verilator lint_on COMBDLY */
+      /* verilator lint_on LATCH */
+      assign row[gw] = q;
+    end
+  endgenerate
+  assign rdata = row[raddr];
+`ifdef FV_IMEM
+`include "r1c/fv_imem_inv.vh"
+`endif
+endmodule
+
+// Integrated clock gate: enable latched while clk is low; gclk = clk & latched enable.
+// In the flow: the library cell sg13cmos5l_lgcp_1 (clock_gating_integrated_cell
+// "latch_posedge"). Elsewhere: the same function, with non-blocking latch updates so that
+// zero-delay simulation has no race between the gated clock and the clk flip-flops.
+module pe_icg (
+    input  wire clk,
+    input  wire en,
+    output wire gclk
+);
+`ifdef __librelane__
+  sg13cmos5l_lgcp_1 u_cg (.CLK(clk), .GATE(en), .GCLK(gclk));
+`else
+  reg en_l;
+  /* verilator lint_off LATCH */
+  /* verilator lint_off COMBDLY */
+  always @*
+    if (!clk) en_l <= en;
+  /* verilator lint_on COMBDLY */
+  /* verilator lint_on LATCH */
+  assign gclk = clk & en_l;
+`endif
+`ifdef FV_IMEM
+`include "r1c/fv_icg_inv.vh"
+`endif
 endmodule

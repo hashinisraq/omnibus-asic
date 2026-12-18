@@ -1,0 +1,10 @@
+# bash verif/sensitivity/irq_handover_bug.sh  (sandbox, final RTL)
+unmodified source: PASS
+pad_ignores_polarity: FAIL (test_irq_via_spi test_irq_pin11_handover_via_spi test_irq_pin11_diag_via_spi )
+pad_never_routed: FAIL (test_irq_via_spi test_irq_pin11_diag_via_spi )
+pad_ignores_engine_value: FAIL (test_irq_via_spi test_irq_pin11_diag_via_spi )
+pin_denied_not_locked: FAIL (test_irq_pin11_handover_via_spi )
+w1c_has_no_effect: FAIL (test_irq_via_spi test_irq_pin11_handover_via_spi )
+consensus_term_wrong: FAIL (test_irq_via_spi test_irq_pin11_diag_via_spi )
+iverilog: Icarus Verilog version 12.0 (stable) (); cocotb: 2.1.0
+RESULT: PASS (clean passes, every injected bug fails)

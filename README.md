@@ -1,6 +1,6 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Programmable Protocol Emulator ASIC
+# Omnibus: Programmable Protocol Emulator ASIC
 
 An open-source, general-purpose **protocol emulator** for the
 [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/),
@@ -33,7 +33,7 @@ python3 examples/04_new_protocol.py     # a new protocol (PWM) written in 7 inst
 python3 examples/05_logic_analyzer.py   # the chip captures its own UART output and decodes it
 ```
 
-Or in a browser: **[▶ open the playground](https://raw.githack.com/hashinisraq/tt-protocol-emulator/main/playground/dist/playground.html)**
+Or in a browser: **[▶ open the playground](https://raw.githack.com/hashinisraq/omnibus-asic/main/playground/dist/playground.html)**
 (no install; or open `playground/dist/playground.html` locally, it is one file and works offline).
 Write a program, press Run, see the pins. It runs a JavaScript port of the golden model that is
 checked clock by clock against the Python model (`playground/crosscheck.py`).
@@ -95,6 +95,14 @@ API, the ready-made drivers and how to add a protocol that does not exist yet.
 | RC-5 infrared | [ir_tx.asm](programs/ir_tx.asm) + [pulse_capture.asm](programs/pulse_capture.asm) | 9 + 13 | **no new program** (the NEC programs, other host data); sigrok `ir_rc5` |
 | CRC-8/16 streaming | [crc_stream.asm](programs/crc_stream.asm) | 4 | CRC-8/SMBUS check value |
 | Logic analyzer (1-16 channels, edge trigger) | [logic_analyzer.asm](programs/logic_analyzer.asm) | 3 | captures a UART frame from another engine with no wire (uo is fed back), decoded on the host |
+| Biphase-mark code TX + RX (S/PDIF / AES3 channel code) | [bmc_tx.asm](programs/bmc_tx.asm), [bmc_rx.asm](programs/bmc_rx.asm) | 6 + 9 | interval decoder and reference waveform; RX tolerates a cell of -12 % to +12 %; TX to RX loopback |
+| I2S receiver (target, 16-bit stereo) | [i2s_rx.asm](programs/i2s_rx.asm) | 6 | reference I2S waveform (also decoded by sigrok `i2s`) and loopback from `i2s_tx.asm` |
+| UART 9-bit multidrop TX + RX, **address match in the engine** | [uart9_tx.asm](programs/uart9_tx.asm), [uart9_rx.asm](programs/uart9_rx.asm) | 4 + 29 | sigrok `uart` with 9 data bits; RX passes only its own address and data to the host (multidrop filter model) |
+| PS/2 host-to-device (commands to keyboard / mouse) | [ps2_tx.asm](programs/ps2_tx.asm) | 25 | PS/2 device model: request to send, device clock, odd parity (from the CRC unit), ACK; wrong parity is not acknowledged |
+| SPI 3-wire, half duplex, with CS | [spi_3wire.asm](programs/spi_3wire.asm) | 22 | register-file target on one SDIO line: writes, reads with turnaround, never both sides driving; sigrok `spi` |
+| DMX512-A receiver | [dmx512_rx.asm](programs/dmx512_rx.asm) | 12 | BREAK / MAB / slots, with and without mark between slots; loopback from `dmx512_tx.asm` |
+| GPIO expander: 74HC595 + 74HC165 chains | [shift_io.asm](programs/shift_io.asm) | 16 | 595 / 165 chain models (2 chips each): latch only at group end, inputs loaded per group; sigrok `spi` |
+| Wiegand receiver (timestamped bits) | [wiegand_rx.asm](programs/wiegand_rx.asm) | 15 | frames split by the shared timestamp; parity checked; sigrok `wiegand`; loopback from `wiegand_tx.asm` |
 
 Flexibility highlights:
 
@@ -129,6 +137,18 @@ mask (config register 11, every pin allowed after reset), and a CTRL write can r
 engine's pins. Two engines owning the same pin are latched in PIN_CONFLICT, and a drive outside
 ALLOW sets PIN_DENIED in ERR. Details: [docs/isa.md](docs/isa.md) section 9.4.
 
+Interrupts: each engine has a sticky IRQ bit (set by `irq`, a line-coder stuff error or a
+Manchester violation; cleared by W1C or restart). IRQ_CFG (global register 7) selects which
+engines and whether any ERR bit raise IRQ_OUT, and can route IRQ_OUT to `uo[6]` (pin 11) with
+either polarity, so a host can wait on a pin in place of polling. Details:
+[docs/isa.md](docs/isa.md) section 9.5.
+
+Timestamp: one 16-bit counter shared by all engines and the host, advancing once every
+TS_DIV + 1 clocks (global register 1; a write clears it). Engines capture it with `in ts, n`
+at the clock the instruction completes, so edges seen by several engines can be compared on
+one time base; the host reads it with `RD_GLB 0`. Details: [docs/isa.md](docs/isa.md)
+section 9.6.
+
 ## Repository layout
 
 | Path | Contents |
@@ -149,19 +169,19 @@ Full write-up: [docs/verification.md](docs/verification.md).
 
 | Layer | Result |
 |---|---|
-| Golden model (`model/sim.py`) vs independent reference devices (`model/protocols.py`) | 46 protocol and feature tests, 13 global-register tests, 15 pin-ownership tests, golden program manifest (44 programs, 540 words) |
-| RTL lockstep: pins, flags, ERR, PIN_CONFLICT, raw pin ownership of every engine, host reads and every engine register compared **every clock** | 31 directed tests (one replays all 15 pin-ownership scenarios), 0 mismatches |
+| Golden model (`model/sim.py`) vs independent reference devices (`model/protocols.py`) | 46 protocol and feature tests plus 17 Batch C protocol tests (`model/test_batch_c.py`), 13 global-register tests, 15 pin-ownership tests, 11 IRQ tests, 11 timestamp tests, golden program manifest (54 programs, 684 words) |
+| RTL lockstep: pins, flags, ERR, PIN_CONFLICT, raw pin ownership of every engine, IRQ state, timestamp state, host reads and every engine register compared **every clock** | 34 directed tests (three replay all 15 pin-ownership, 11 IRQ and 11 timestamp scenarios), 0 mismatches |
 | Constrained random lockstep (random programs, configs, pins, host traffic, line coder) | 100 seeds x 4,000 cycles, plus 8 seeds x 3,000 cycles with global-register traffic, invalid commands and SPI aborts, plus 8 seeds x 3,000 cycles with random ALLOW, releases and conflict / error clears; 0 mismatches |
-| Full chip over the SPI host port, RTL and **gate level** | 6 tests incl. 3 protocols on 3 engines at once, the global registers and pin ownership |
+| Full chip over the SPI host port, RTL and **gate level** | 10 tests incl. 3 protocols on 3 engines at once, the global registers, pin ownership, IRQ, the timestamp, the pin-11 handover (safe sequence) and diagnostic handovers |
 | Gate level **with post-route SDF delays** at the fast, typical and slow corners, glitch monitor on all outputs | pin-handover tests pass at all 3 corners, 0 glitches |
 | SPI host-port timing at the documented bounds (random clock phase), below-bound sensitivity; on-die T_IO share from post-route data | pass; on-die T_IO 0.7 to 1.8 ns (physical T_IO measured at bring-up) |
-| **Formal proofs** (Yosys + Z3, k-induction, unbounded): host port frame decode and abort, host-bus stability and exclusivity, FIFO order and limits, line-coder stuffing, pin ownership (ALLOW masking, release, PIN_CONFLICT, PIN_DENIED, raw readback), flags, ERR / BAD_CMD / global register reads; plus unbounded equivalence with the approved Step 1 core under the compatibility constraints, and a structural check of the host bus | all proved |
+| **Formal proofs** (Yosys + Z3, k-induction, unbounded): host port frame decode and abort, host-bus stability and exclusivity, FIFO order and limits, line-coder stuffing, pin ownership (ALLOW masking, release, PIN_CONFLICT, PIN_DENIED, raw readback), flags, ERR / BAD_CMD / global register reads, interrupts, the timestamp (next state, tick gap, prescaler, `in ts` capture, divider phase) and a structural check that every engine reads the one TS; plus unbounded equivalence with the approved Step 1 core under the compatibility constraints, with the engines' timestamp value tied off (IN source 7 now returns TS; scope in docs/m4_report.md), and a structural check of the host bus | all proved |
 | **Code coverage** (Verilator, whole lockstep suite) | line 99-100 %, branch 97-100 %, toggle 90-95 % (uncovered: BAD_CMD for EXEC/STEP to a running engine, tested at the SPI level; bits that are constant by design, such as ownership of the input-only pins 0..4 and ERR bits 11 and 15) |
 | **Mutation testing**: one bug inserted at a time, do the tests notice? | 180 of 194 valid mutants killed (92.8 %); all 14 survivors checked by hand: no visible effect |
 | **Independent decoding** with sigrok (shares no code with this project) | 23 of 25 cases, 2 decoder limits |
 | Third-party RTL: I2C program vs OpenCores `i2cSlave` over host SPI | passes (local check, source not redistributed) |
-| Host driver (`host/`) on the model behind the SPI frame protocol | 8 tests incl. all examples |
-| Browser playground model (`playground/emu.js`) vs Python model: random programs and configs, plus every host command (global registers, pin ownership, invalid commands, W1C, each error) through the same cycle function | 421 scenarios (300 random, 100 random host-command, 21 directed), 334,097 clocks, 0 mismatches |
+| Host driver (`host/`) on the model behind the SPI frame protocol | 10 tests incl. all examples, the IRQ API and the timestamp API |
+| Browser playground model (`playground/emu.js`) vs Python model: random programs and configs, plus every host command (global registers, pin ownership, invalid commands, W1C, each error) through the same cycle function | 521 scenarios (300 random, 100 random host-command, 121 directed incl. every timestamp scenario), 445,021 clocks, 0 mismatches |
 | Verilator `-Wall` lint | clean |
 
 ## How to run
@@ -197,7 +217,7 @@ python3 verif/mutation/mutate.py -j 2    # long
 python3 verif/sigrok/run_sigrok.py       # needs sigrok-cli
 
 # regression baseline: golden manifest of all assembled programs, then the whole local suite
-python3 -I verif/golden/check_golden.py  # 44 programs, 540 words, see verif/baseline/BASELINE.md
+python3 -I verif/golden/check_golden.py  # 54 programs, 684 words, see verif/baseline/BASELINE.md
 bash verif/baseline/run_baseline.sh      # RUN_COVERAGE=1 RUN_SIGROK=1 for the slow parts
 
 # assemble a program

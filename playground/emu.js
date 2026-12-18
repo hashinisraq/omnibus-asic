@@ -11,7 +11,7 @@
   // ------------------------------------------------------------------ assembler
   const JMP_COND = { "": 0, "!x": 1, "x--": 2, "!y": 3, "y--": 4, "x!=y": 5, "pin": 6, "!osre": 7 };
   const WAIT_SRC = { pin: 0, gpio: 1, flag: 2 };
-  const IN_SRC = { pins: 0, x: 1, y: 2, null: 3, isr: 4, osr: 5, crc: 6 };
+  const IN_SRC = { pins: 0, x: 1, y: 2, null: 3, isr: 4, osr: 5, crc: 6, ts: 7 };
   const OUT_DST = { pins: 0, x: 1, y: 2, null: 3, pindirs: 4, pc: 5, isr: 6 };
   const MOV_DST = { pins: 0, x: 1, y: 2, pindirs: 3, crc: 4, pc: 5, isr: 6, osr: 7 };
   const MOV_SRC = { pins: 0, x: 1, y: 2, null: 3, status: 4, isr: 5, osr: 6, crc: 7 };
@@ -169,7 +169,7 @@
         STEP = 8, RD_DBG = 9, WR_GLB = 10, RD_GLB = 11;
   const ENGINE_CMDS = [WR_IMEM, WR_CFG, WR_TXF, RD_RXF, EXEC, STEP, RD_DBG];
   const PRE_CMDS = [RD_RXF, RD_STATUS, RD_DBG, RD_GLB, EXEC, STEP];
-  const G_TS = 0, G_FLAGS_SET = 2, G_FLAGS_CLR = 3, G_ERR = 4, G_PIN_CONFLICT = 5,
+  const G_TS = 0, G_TS_DIV = 1, G_FLAGS_SET = 2, G_FLAGS_CLR = 3, G_ERR = 4, G_PIN_CONFLICT = 5,
         G_TX_LEVEL = 8, G_RX_LEVEL = 9;
   const G_READ_ONLY = [G_TS, G_TX_LEVEL, G_RX_LEVEL];
   const ERR_TXF_OVF = 0, ERR_SPI_ABORT = 3, ERR_RXF_UDF = 4, ERR_BAD_CMD = 7, ERR_PUSH_DROP = 8,
@@ -188,7 +188,7 @@
     restart() {
       this.pc = 0; this.x = 0; this.y = 0; this.osr = 0; this.osr_cnt = 16; this.isr = 0; this.isr_cnt = 0;
       this.delay = 0; this.acc = 0; this.crc = 0; this.crc_on = false; this.crc_pend = null; this.crc_read = 0;
-      this.irq = false; this.lcReset(0); this.txf.length = 0; this.rxf.length = 0;
+      this.irq_ev = false; this.lcReset(0); this.txf.length = 0; this.rxf.length = 0;
     }
     f(name) { const [r, lsb, w] = CFG_FIELDS[name]; return (this.regs[r] >> lsb) & ((1 << w) - 1); }
     get clkdiv() { return (this.f("clkdiv_int") || 65536) * 256 + this.f("clkdiv_frac"); }
@@ -303,7 +303,7 @@
         if (this.f("linecode") && src === 0 && n === 1) return this.lcIn();
         const willPush = this.f("autopush") && Math.min(16, this.isr_cnt + n) >= this.pushThresh;
         if (willPush && this.rxf.length >= FIFO_DEPTH) return [true, null];
-        const v = [this.readPins(this.f("in_base"), n), this.x, this.y, 0, this.isr, this.osr, this.crcValue(this.crc_read), 0][src];
+        const v = [this.readPins(this.f("in_base"), n), this.x, this.y, 0, this.isr, this.osr, this.crcValue(this.crc_read), this.chip.ts][src];
         this.shiftIn(v, n);
         if (willPush) { this.rxf.push(this.isr); this.isr = 0; this.isr_cnt = 0; }
         return [false, null];
@@ -370,7 +370,7 @@
       else if (sub === 2) this.crc = this.crcAlign(this.f("crc_init"));
       else if (sub === 3) this.crc_on = true;
       else if (sub === 4) this.crc_on = false;
-      else if (sub === 5) this.irq = true;
+      else if (sub === 5) this.irq_ev = true;
       else if (sub === 6) this.lcReset(args & 1);
       return [false, null];
     }
@@ -388,7 +388,7 @@
       else { this.lcEmit(b); this.lcCount(b); }
       return [false, null];
     }
-    lcError() { this.irq = true; this.isr = 0; this.isr_cnt = 0; return [false, this.f("wrap_bottom")]; }
+    lcError() { this.irq_ev = true; this.isr = 0; this.isr_cnt = 0; return [false, this.f("wrap_bottom")]; }
     lcIn() {
       const mode = this.f("linecode"), s = this.chip.pinIn(this.f("in_base") % NPINS);
       if (mode === 3 && !this.lc_half) { this.lc_h1 = s; this.lc_half = 1; this.lc_lvl = s; return [false, null]; }
@@ -419,6 +419,9 @@
       this.ncycle = 0;
       this.err = 0; this.err_pending = 0; this.host_flag_op = null; this.in_cycle = false;
       this.pin_conflict = 0; this.conf_pending = 0;      // PIN_CONFLICT, bit k = pin 5 + k
+      this.irq = new Array(n).fill(false);               // sticky IRQ per engine (isa.md 9.5)
+      this.irq_cfg = 0; this.irq_out = 0; this.irq_out_pending = 0;
+      this.ts = 0; this.presc = 0; this.ts_div = 0;        // timestamp (isa.md 9.6)
     }
     errEvent(base, eng) {
       if (eng === undefined) this.err_pending |= 1 << base;
@@ -427,11 +430,22 @@
     errCommit() {
       this.err |= this.err_pending; this.err_pending = 0;
       this.pin_conflict |= this.conf_pending; this.conf_pending = 0;
+      for (const e of this.eng) if (e.irq_ev) { this.irq[e.idx] = true; e.irq_ev = false; }   // set wins
+      this.irq_out = this.irq_out_pending;
+    }
+    irqOutNext() {
+      const mask = this.irq_cfg & 7;
+      let v = false;
+      for (let i = 0; i < Math.min(this.n, 3); i++) if (this.irq[i] && ((mask >> i) & 1)) v = true;
+      return (v || (((this.irq_cfg >> 3) & 1) && this.errAny())) ? 1 : 0;
     }
     errValue() { return this.err | ((this.pin_conflict ? 1 : 0) << ERR_CONFLICT_ANY); }
     errAny() { return (this.errValue() & 0x7FFF) ? 1 : 0; }
     // pin ownership (docs/isa.md 9.4): effective = raw ownership AND ALLOW (pins 5..19)
-    allowed(e, p) { return p >= PIN_LO && !!((this.eng[e].regs[11] >> (p - PIN_LO)) & 1); }
+    allowed(e, p) {                                   // pin 11 is allowed for no engine while IRQ routing is on
+      if (p === 11 && ((this.irq_cfg >> 4) & 1)) return false;
+      return p >= PIN_LO && !!((this.eng[e].regs[11] >> (p - PIN_LO)) & 1);
+    }
     effOwn(e, p, oe) { return (oe ? this.oe_own : this.out_own)[e][p] && this.allowed(e, p); }
     conflicts() {
       let c = 0;
@@ -473,6 +487,7 @@
         for (let e = this.n - 1; e >= 0; e--) if (this.effOwn(e, p, false)) { val[p] = this.out_val[e][p]; break; }
         for (let e = this.n - 1; e >= 0; e--) if (this.effOwn(e, p, true)) { oe[p] = this.oe_val[e][p]; break; }
       }
+      if ((this.irq_cfg >> 4) & 1) val[11] = this.irq_out ^ ((this.irq_cfg >> 5) & 1);   // IRQ routing
       return [val, oe];
     }
     outputs() {
@@ -484,6 +499,7 @@
     }
     flagWrite(idx, v) { if (v) this.flags_d |= 1 << idx; else this.flags_d &= ~(1 << idx); }
     step(ui_in = 0, uio_in = 0, commit = true) {
+      this.irq_out_pending = this.irqOutNext();        // pre-edge irq, IRQ_CFG, ERR
       const [val] = this.resolved(), raw = new Array(NPINS).fill(0);
       this.conf_pending = this.conflicts();            // pre-edge ownership and ALLOW
       for (let k = 0; k < 5; k++) raw[k] = (ui_in >> (3 + k)) & 1;
@@ -495,7 +511,9 @@
         this.flags_d = (a === G_FLAGS_SET ? (this.flags_d | v) : (this.flags_d & ~v)) & 0xFF;
         this.host_flag_op = null;
       }
-      for (const e of this.eng) e.clock();
+      for (const e of this.eng) e.clock();               // engines read the pre-edge TS
+      if (this.presc === this.ts_div) { this.ts = (this.ts + 1) & 0xFFFF; this.presc = 0; }
+      else this.presc += 1;                              // a host TS_DIV write after step() wins
       this.flags_q = this.flags_d;
       this.sync2 = this.sync1; this.sync1 = raw;
       this.ncycle += 1;
@@ -543,13 +561,13 @@
         this.eng.forEach((en, i) => {
           st |= (en.txf.length >= FIFO_DEPTH ? 1 : 0) << i;
           st |= (en.rxf.length ? 1 : 0) << (4 + i);
-          st |= (en.irq ? 1 : 0) << (8 + i);
+          st |= (this.irq[i] ? 1 : 0) << (8 + i);
         });
-        return st | (this.errAny() << 12);
+        return st | (this.errAny() << 12) | (this.irq_out << 13);
       } else if (cmd === CTRL) {
         this.eng.forEach((en, i) => {
           if ((data >> (4 + i)) & 1) {
-            en.restart();
+            en.restart(); this.irq[i] = false;           // restart clears irq, cancels the event
             if (i < ERR_ENGINES) this.err_pending &= ~(1 << (ERR_PUSH_DROP + i));
           }
           if (i < ERR_ENGINES && ((data >> (8 + i)) & 1)) this.release(i);   // release wins
@@ -567,9 +585,13 @@
         return [e.pc, e.x, e.y, e.osr, e.isr, e.crcValue(), this.flags_q][a];
       } else if (cmd === RD_GLB) {
         if (a >= 10) { bad(); return 0; }
+        if (a === G_TS) return this.ts;
+        if (a === G_TS_DIV) return this.ts_div;
         if (a === G_FLAGS_SET || a === G_FLAGS_CLR) return this.flags_q;
         if (a === G_ERR) return this.errValue();
         if (a === G_PIN_CONFLICT) return this.pin_conflict;
+        if (a === 6) { let v = 0; for (let i = 0; i < Math.min(this.n, 3); i++) v |= (this.irq[i] ? 1 : 0) << i; return v; }
+        if (a === 7) return this.irq_cfg;
         if (a === G_TX_LEVEL) return this.levels("tx");
         if (a === G_RX_LEVEL) return this.levels("rx");
         return 0;
@@ -582,6 +604,9 @@
           }
         } else if (a === G_ERR) this.err &= ~(data & ERR_W1C_MASK);
         else if (a === G_PIN_CONFLICT) this.pin_conflict &= ~(data & 0x7FFF);
+        else if (a === 6) { for (let i = 0; i < Math.min(this.n, 3); i++) if ((data >> i) & 1) this.irq[i] = false; }
+        else if (a === 7) this.irq_cfg = data & 0x3F;
+        else if (a === G_TS_DIV) { this.ts_div = data & 0xFF; this.ts = 0; this.presc = 0; }
       }
       return 0;
     }

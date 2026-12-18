@@ -1,4 +1,4 @@
-# Programmable Protocol Emulator: write-up
+# Omnibus (programmable protocol emulator): write-up
 
 Entry for the Jane Street protocol emulator ASIC competition. Tiny Tapeout, IHP SG13CMOS5L,
 8x4 tiles. Author: Hashin Israq. Repository: this one. License: Apache-2.0.
@@ -60,9 +60,9 @@ itself checked against references that share no code with it.
 | Layer | Result |
 |---|---|
 | Golden model vs independent reference devices | 46 tests |
-| RTL vs model in lockstep, every register and pin compared every clock | 31 directed tests, 0 mismatches |
+| RTL vs model in lockstep, every register and pin compared every clock | 33 directed tests, 0 mismatches |
 | Constrained random lockstep (random programs, configs, pins, host traffic) | 100 seeds x 4,000 clocks, 0 mismatches |
-| Full chip over the SPI host port, RTL and gate level | 6 tests |
+| Full chip over the SPI host port, RTL and gate level | 10 tests |
 | Formal proofs (k-induction, unbounded): host frame decode, FIFOs, line-coder stuffing, pin ownership, flags | 3 of 3 proved |
 | Code coverage | line 99-100 %, branch 97-100 %, toggle 90-95 % |
 | Mutation testing | 180 of 194 valid mutants killed; the 14 survivors checked by hand, none has a visible effect |

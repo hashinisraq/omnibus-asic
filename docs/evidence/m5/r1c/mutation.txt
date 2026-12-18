@@ -1,0 +1,15 @@
+5 mutants, 5 to run
+pe_engine.v:722:33             invalid  does not compile
+pe_engine.v:722:19             killed   failed: test_random_pins
+pe_engine.v:724:46             killed   failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_err_w1c_and_push_drop
+pe_engine.v:724:37             killed   failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_err_w1c_and_push_drop
+pe_engine.v:760:19             killed   failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_err_w1c_and_push_drop
+
+| File | Mutants | Killed | Survived | Invalid |
+|---|---|---|---|---|
+| pe_engine.v | 5 | 4 | 0 | 1 |
+| pe_core.v | 0 | 0 | 0 | 0 |
+| pe_host_spi.v | 0 | 0 | 0 | 0 |
+| **total** | 5 | 4 | 0 | 1 |
+
+Kill rate (valid mutants): 100.0 %

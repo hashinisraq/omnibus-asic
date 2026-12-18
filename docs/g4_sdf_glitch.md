@@ -80,8 +80,15 @@ annotated. The values scale with the corner as expected; zero would mean no anno
 Full suite: all six tests of `test/test.py` at all three corners, run by `run_gl_sdf.sh` in
 WSL. Results are recorded in the consolidated M2 report.
 
-Covered handovers: ALLOW changes, conflicts, PIN_DENIED and release. IRQ routing (pin 11) does
-not exist yet; it is added in Step 3c, and this run is repeated there (frozen spec, Step 5).
+Covered handovers: ALLOW changes, conflicts, PIN_DENIED and release. Step 3c adds the pin-11
+handover into and out of IRQ routing: a mandatory pass with the documented safe sequence
+(`test_irq_pin11_handover_via_spi`, 0 glitches required at every corner) and a diagnostic pass
+(`test_irq_pin11_diag_via_spi`, `test_irq_via_spi`). Every pulse is printed by the monitor and
+classified by `classify_pulses.py`: FUNCTIONAL only when the RTL run of the same tests has the
+same bit at the same level for exactly one clock and the gate-level edges lag the RTL edges
+by 0..10 ns; every other pulse is a GLITCH; nothing is filtered. Results on the M3 netlist and
+SDF: docs/m3_report.md. `unit_delay_models.py` gives an early hazard check on a pre-layout
+netlist (not a timing sign-off).
 
 ## Finding: test order dependency in `test_global_regs_via_spi` (fixed)
 

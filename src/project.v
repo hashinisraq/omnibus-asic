@@ -66,7 +66,9 @@ module tt_um_hashinisraq_protoemu (
     .dbg_flat  (),
     .flags     (),
     .err       (),
-    .pin_conflict ()
+    .pin_conflict (),
+    .irq_state (),
+    .ts_state  ()
   );
   /* verilator lint_on PINCONNECTEMPTY */
 

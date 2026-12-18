@@ -1,0 +1,9 @@
+# tb.fst, gate-level test waveform: primary d55 run 49138494915 (P) vs reproducibility run 49199227948 (R)
+# verif/physical/compare_fst.py fst_P/tb.fst fst_R/tb.fst
+# P sha256 a2ec81a00d34fc4b902ee84d82660b19cd8bfaa1c1c840794eda3496c0efb0ac
+# R sha256 820d89854b206fa2f96083e15deae606d65849153f8809c2cd7a4e1a73d4bed7
+sizes 3264633 3264633; sha256 a2ec81a00d34fc4b 820d89854b206fa2
+header date 'Sun Dec 13 21:57:28 2026' vs 'Mon Dec 14 06:21:26 2026' at offset 202
+8 differing bytes at offsets [202, 203, 211, 213, 214, 216, 217, 220]
+TIMESTAMP-ONLY (equal with the date blanked; sha256 ad2d12ba7ae2c52d9ac18e4c35f788b4db353faf9bc218d1c7e004f1f7a97606)
+# results.xml: 10 tests, 0 failures in both; per-test sim_time_start/stop identical; differences: timestamp, hostname, wall times, cocotb random_seed (1797199048 vs 1797229285; the gate-level tests use fixed stimulus, the waveform is identical)

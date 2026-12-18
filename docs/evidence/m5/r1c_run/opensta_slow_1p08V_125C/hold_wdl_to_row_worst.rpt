@@ -1,0 +1,58 @@
+Startpoint: _61865_ (negative level-sensitive latch clocked by clk)
+Endpoint: _62313_ (positive level-sensitive latch clocked by clk)
+Path Group: clk
+Path Type: min
+
+     Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------
+                    16.667   16.667   clock clk (fall edge)
+                     0.000   16.667   clock source latency
+   0.163    0.213    0.183   16.849 v clk (in)
+            0.275    0.000   16.849 v delaybuf_0_clk/A (sg13cmos5l_buf_8)
+   0.105    0.097    0.227   17.076 v delaybuf_0_clk/X (sg13cmos5l_buf_8)
+            0.148    0.053   17.129 v clkbuf_regs_0_clk/A (sg13cmos5l_buf_16)
+   0.018    0.034    0.153   17.282 v clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+            0.034    0.003   17.285 v clkbuf_0_clk_regs/A (sg13cmos5l_buf_16)
+   0.278    0.071    0.129   17.414 v clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+            0.134    0.047   17.461 v clkbuf_2_0_0_clk_regs/A (sg13cmos5l_buf_8)
+   0.156    0.128    0.179   17.640 v clkbuf_2_0_0_clk_regs/X (sg13cmos5l_buf_8)
+            0.178    0.059   17.699 v clkbuf_5_6_0_clk_regs/A (sg13cmos5l_buf_8)
+   0.119    0.102    0.221   17.920 v clkbuf_5_6_0_clk_regs/X (sg13cmos5l_buf_8)
+            0.103    0.009   17.930 v clkbuf_leaf_214_clk_regs/A (sg13cmos5l_buf_8)
+   0.047    0.052    0.155   18.084 v clkbuf_leaf_214_clk_regs/X (sg13cmos5l_buf_8)
+            0.052    0.002   18.086 v _61865_/GATE_N (sg13cmos5l_dllrq_1)
+   0.005    0.044    0.265   18.351 v _61865_/Q (sg13cmos5l_dllrq_1)
+            0.044    0.000   18.351 v fanout764/A (sg13cmos5l_buf_1)
+   0.217    1.115    0.812   19.163 v fanout764/X (sg13cmos5l_buf_1)
+            1.122    0.066   19.230 v fanout759/A (sg13cmos5l_buf_1)
+   0.020    0.135    0.373   19.602 v fanout759/X (sg13cmos5l_buf_1)
+            0.135    0.001   19.604 v _62313_/D (sg13cmos5l_dlhq_1)
+                             19.604   data arrival time
+
+                    16.667   16.667   clock clk (fall edge)
+                     0.000   16.667   clock source latency
+   0.166    0.217    0.238   16.904 v clk (in)
+            0.319    0.000   16.904 v clkbuf_0_clk/A (sg13cmos5l_buf_16)
+   0.148    0.080    0.258   17.163 v clkbuf_0_clk/X (sg13cmos5l_buf_16)
+            0.103    0.034   17.196 v clkbuf_2_2__f_clk/A (sg13cmos5l_buf_16)
+   0.204    0.055    0.166   17.362 v clkbuf_2_2__f_clk/X (sg13cmos5l_buf_16)
+            0.253    0.128   17.490 v clkbuf_leaf_18_clk/A (sg13cmos5l_buf_8)
+   0.033    0.052    0.225   17.715 v clkbuf_leaf_18_clk/X (sg13cmos5l_buf_8)
+            0.052    0.001   17.717 v u_core.g_eng[0].u_eng.u_imem.g_row[25].u_icg.u_cg/CLK (sg13cmos5l_lgcp_1)
+   0.021    0.120    0.198   17.915 v u_core.g_eng[0].u_eng.u_imem.g_row[25].u_icg.u_cg/GCLK (sg13cmos5l_lgcp_1)
+            0.120    0.001   17.916 v clkbuf_0_u_core.g_eng[0].u_eng.u_imem.g_row[25].gclk/A (sg13cmos5l_buf_16)
+   0.215    0.086    0.185   18.101 v clkbuf_0_u_core.g_eng[0].u_eng.u_imem.g_row[25].gclk/X (sg13cmos5l_buf_16)
+            0.170    0.078   18.178 v clkbuf_2_0__f_u_core.g_eng[0].u_eng.u_imem.g_row[25].gclk/A (sg13cmos5l_buf_16)
+   0.053    0.044    0.190   18.368 v clkbuf_2_0__f_u_core.g_eng[0].u_eng.u_imem.g_row[25].gclk/X (sg13cmos5l_buf_16)
+            0.045    0.004   18.372 v _62313_/GATE (sg13cmos5l_dlhq_1)
+                     0.250   18.622   clock uncertainty
+                     0.000   18.622   clock reconvergence pessimism
+                    -0.088   18.534   library hold time
+                             18.534   data required time
+---------------------------------------------------------------------------
+                             18.534   data required time
+                            -19.604   data arrival time
+---------------------------------------------------------------------------
+                              1.070   slack (MET)
+
+

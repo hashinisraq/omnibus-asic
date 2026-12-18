@@ -1,0 +1,72 @@
+[
+ {
+  "id": "pe_engine.v:722:19",
+  "file": "pe_engine.v",
+  "line": 722,
+  "col": 19,
+  "old": " < ",
+  "new": " <= ",
+  "sites_total": 5,
+  "mutated_line": "for (gw = 0; gw <= 32; gw = gw + 1) begin : g_row",
+  "status": "killed",
+  "detail": "failed: test_random_pins",
+  "seconds": 78.2,
+  "seeds": 6
+ },
+ {
+  "id": "pe_engine.v:722:33",
+  "file": "pe_engine.v",
+  "line": 722,
+  "col": 33,
+  "old": " + ",
+  "new": " - ",
+  "sites_total": 5,
+  "mutated_line": "for (gw = 0; gw < 32; gw = gw - 1) begin : g_row",
+  "status": "invalid",
+  "detail": "does not compile",
+  "seconds": 17.7,
+  "seeds": 6
+ },
+ {
+  "id": "pe_engine.v:724:37",
+  "file": "pe_engine.v",
+  "line": 724,
+  "col": 37,
+  "old": " && ",
+  "new": " || ",
+  "sites_total": 5,
+  "mutated_line": "pe_icg u_icg (.clk(clk), .en(we || waddr == gw), .gclk(gclk));",
+  "status": "killed",
+  "detail": "failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_err_w1c_and_push_drop",
+  "seconds": 4.5,
+  "seeds": 6
+ },
+ {
+  "id": "pe_engine.v:724:46",
+  "file": "pe_engine.v",
+  "line": 724,
+  "col": 46,
+  "old": " == ",
+  "new": " != ",
+  "sites_total": 5,
+  "mutated_line": "pe_icg u_icg (.clk(clk), .en(we && waddr != gw), .gclk(gclk));",
+  "status": "killed",
+  "detail": "failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_err_w1c_and_push_drop",
+  "seconds": 4.5,
+  "seeds": 6
+ },
+ {
+  "id": "pe_engine.v:760:19",
+  "file": "pe_engine.v",
+  "line": 760,
+  "col": 19,
+  "old": " & ",
+  "new": " | ",
+  "sites_total": 5,
+  "mutated_line": "assign gclk = clk | en_l;",
+  "status": "killed",
+  "detail": "failed: test_exec_step_enabled_bad_cmd,test_flags_and_debug,test_global_err_w1c_and_push_drop",
+  "seconds": 4.8,
+  "seeds": 6
+ }
+]

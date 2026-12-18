@@ -1,0 +1,127 @@
+# sg13cmos5l_lgcp_1 at IHP-Open-PDK e73adb4 (pinned e73adb4)
+## LEF
+4125:MACRO sg13cmos5l_lgcp_1
+4126-  CLASS CORE ;
+4129-  SIZE 7.2 BY 3.78 ;
+4130-  SYMMETRY X Y ;
+4131-  SITE CoreSite ;
+4132-  PIN GATE
+4133-    DIRECTION INPUT ;
+4134-    USE SIGNAL ;
+4142-  PIN CLK
+4143-    DIRECTION INPUT ;
+4144-    USE SIGNAL ;
+4153-  PIN GCLK
+4154-    DIRECTION OUTPUT ;
+4155-    USE SIGNAL ;
+4163-  PIN VDD
+4164-    DIRECTION INOUT ;
+4165-    USE POWER ;
+## GDS
+structure sg13cmos5l_lgcp_1 present: True
+## Liberty slow_1p08V_125C
+      5  related_pin : "CLK";
+      2  direction : "input";
+      2  "0.0148558, 0.0154418, 0.0156142, 0.0156303, 0.0157015, 0.0161522, 0.0173099" \
+      2  "0.00869227, 0.0135259, 0.0200208, 0.0218123, 0.0221403, 0.0225762, 0.023776" \
+      1  timing_type : setup_rising;
+      1  timing_type : min_pulse_width;
+      1  timing_type : hold_rising;
+      1  timing_sense : positive_unate;
+      1  statetable ("CLK GATE", "int_GATE") {
+      1  state_function : "CLK * int_GATE";
+      1  pin (int_GATE) {
+      1  pin (GCLK) {
+      1  pin (GATE) {
+      1  pin (CLK) {
+      1  max_capacitance : 0.3;
+      1  internal_node : "int_GATE";
+      1  direction : "output";
+      1  direction : "internal";
+      1  clock_gating_integrated_cell : "latch_posedge";
+      1  clock_gate_out_pin : true;
+      1  clock_gate_enable_pin : true;
+      1  clock_gate_clock_pin : true;
+      1  clock : true;
+      1  area : 27.216;
+      1  "0.589653, 0.481751, 0.46505, 0.488395" \
+      1  "0.483577, 0.641773, 0.712551, 0.825103, 1.01258, 1.32413, 1.84299" \
+      1  "0.476059, 0.614399, 0.675173, 0.770856, 0.929898, 1.195, 1.63654" \
+      1  "0.471972, 0.311123, 0.202865, 0.0975996" \
+      1  "0.431369, 0.334162, 0.320889, 0.342575", \
+      1  "0.368982, 0.500693, 0.569755, 0.681896, 0.868954, 1.18081, 1.69987", \
+## Liberty typ_1p20V_25C
+      5  related_pin : "CLK";
+      2  direction : "input";
+      2  "0.0192369, 0.0199628, 0.0200322, 0.0200184, 0.0203648, 0.0216571, 0.0248164" \
+      2  "0.013152, 0.0260829, 0.0282159, 0.02863, 0.0291822, 0.03062, 0.0340622" \
+      1  timing_type : setup_rising;
+      1  timing_type : min_pulse_width;
+      1  timing_type : hold_rising;
+      1  timing_sense : positive_unate;
+      1  statetable ("CLK GATE", "int_GATE") {
+      1  state_function : "CLK * int_GATE";
+      1  pin (int_GATE) {
+      1  pin (GCLK) {
+      1  pin (GATE) {
+      1  pin (CLK) {
+      1  max_capacitance : 0.3;
+      1  internal_node : "int_GATE";
+      1  direction : "output";
+      1  direction : "internal";
+      1  clock_gating_integrated_cell : "latch_posedge";
+      1  clock_gate_out_pin : true;
+      1  clock_gate_enable_pin : true;
+      1  clock_gate_clock_pin : true;
+      1  clock : true;
+      1  area : 27.216;
+      1  "0.40737, 0.339368, 0.332051, 0.326594" \
+      1  "0.324523, 0.422973, 0.462718, 0.521934, 0.618208, 0.777723, 1.04286" \
+      1  "0.319193, 0.434299, 0.48342, 0.557028, 0.677296, 0.877416, 1.20926" \
+      1  "0.319102, 0.195176, 0.125758, 0.0622819" \
+      1  "0.300726, 0.239376, 0.23146, 0.232457", \
+      1  "0.254735, 0.335009, 0.371484, 0.428958, 0.52451, 0.683405, 0.948358", \
+## Liberty fast_1p32V_m40C
+      5  related_pin : "CLK";
+      2  direction : "input";
+      2  "0.0241059, 0.0246224, 0.024699, 0.0254265, 0.0275859, 0.0327371, 0.0437283" \
+      2  "0.0200296, 0.034765, 0.0356154, 0.0365949, 0.0389227, 0.0440761, 0.0550064" \
+      1  timing_type : setup_rising;
+      1  timing_type : min_pulse_width;
+      1  timing_type : hold_rising;
+      1  timing_sense : positive_unate;
+      1  statetable ("CLK GATE", "int_GATE") {
+      1  state_function : "CLK * int_GATE";
+      1  pin (int_GATE) {
+      1  pin (GCLK) {
+      1  pin (GATE) {
+      1  pin (CLK) {
+      1  max_capacitance : 0.3;
+      1  internal_node : "int_GATE";
+      1  direction : "output";
+      1  direction : "internal";
+      1  clock_gating_integrated_cell : "latch_posedge";
+      1  clock_gate_out_pin : true;
+      1  clock_gate_enable_pin : true;
+      1  clock_gate_clock_pin : true;
+      1  clock : true;
+      1  area : 27.216;
+      1  "0.284679, 0.245142, 0.250958, 0.261851" \
+      1  "0.221206, 0.301915, 0.336817, 0.386947, 0.466685, 0.597818, 0.81254" \
+      1  "0.21049, 0.280759, 0.30981, 0.351718, 0.418626, 0.528175, 0.708359" \
+      1  "0.209586, 0.172708, 0.173932, 0.183279", \
+      1  "0.192369, 0.101659, 0.0568652, 0.0175826" \
+      1  "0.170556, 0.236707, 0.266821, 0.313873, 0.391056, 0.518586, 0.729996", \
+## Verilog model
+	not (int_fwire_clk, delayed_CLK);
+	ihp_latch (int_fwire_int_GATE, power_aware_notifier, int_fwire_clk, delayed_GATE);
+	and (raw_GCLK, delayed_CLK, int_fwire_int_GATE);
+		(CLK => GCLK) = 0;
+		$setuphold (posedge CLK, posedge GATE, 0, 0, notifier,,, delayed_CLK, delayed_GATE);
+		$setuphold (posedge CLK, negedge GATE, 0, 0, notifier,,, delayed_CLK, delayed_GATE);
+		$width (posedge CLK, 0, 0, notifier);
+		$width (negedge CLK, 0, 0, notifier);
+## LibreLane PDK config exclusion lists
+synth_exclude.cells: sg13cmos5l_lgcp_1 sg13cmos5l_sighold sg13cmos5l_slgcp_1 sg13cmos5l_sdfbbp_1 sg13cmos5l_dfrbp_2 
+pnr_exclude.cells: sg13cmos5l_lgcp_1 sg13cmos5l_sighold sg13cmos5l_slgcp_1 sg13cmos5l_sdfbbp_1 sg13cmos5l_dfrbp_2 
+## LibreLane 3.1.0rc1 handling (source): excluded cells -> -dont_use for dfflibmap/abc (scripts/pyosys/synthesize.py), set_dont_use for OpenROAD (scripts/openroad/common/io.tcl set_dont_use_cells); library cells are read as blackboxes, so an instantiated cell is kept (R1b synthesis keeps all 96).

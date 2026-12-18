@@ -1,0 +1,7 @@
+netlist  e5c1a0a4c6d1055e3072bd2e0b425ddb9aec3a7fc2d129a134d535463f84ea27  /tmp/r1cg/r1cg_nl/nl/tt_um_hashinisraq_protoemu.nl.v (simulated copy: /home/claude/r1cg_sdf_out/netlist.v)
+pdk      IHP-Open-PDK e73adb4045731ddec21634146d536380057f6a26
+iverilog Icarus Verilog version 12.0 (stable) ()
+cocotb   2.1.0
+sdf nom_fast_1p32V_m40C 5fa0c464940280e96ce1b2e50169ccd9a28c0a80bab2c5735b65b22a8a069f57  /tmp/r1cg/sdf/sdf/nom_fast_1p32V_m40C/tt_um_hashinisraq_protoemu__nom_fast_1p32V_m40C.sdf
+sdf nom_typ_1p20V_25C 7816706c3e322100b06e7c106c220bc2b2362288f588b101ddd41f319a38f661  /tmp/r1cg/sdf/sdf/nom_typ_1p20V_25C/tt_um_hashinisraq_protoemu__nom_typ_1p20V_25C.sdf
+sdf nom_slow_1p08V_125C e168cda801fc10a0f82b4e7afdf936b38332dfbdedb5c3b221bd849f1ba71b73  /tmp/r1cg/sdf/sdf/nom_slow_1p08V_125C/tt_um_hashinisraq_protoemu__nom_slow_1p08V_125C.sdf

@@ -1,0 +1,119 @@
+
+11. Printing statistics.
+
+=== pe_or3_keep ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+        4        - wires
+        4        - wire bits
+        4        - public wires
+        4        - public wire bits
+        4        - ports
+        4        - port bits
+        1   12.701 cells
+        1   12.701   sg13cmos5l_or3_1
+
+   Chip area for module '\pe_or3_keep': 12.700800
+     of which used for sequential elements: 0.000000 (0.00%)
+
+=== tt_um_hashinisraq_protoemu ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+    21070        - wires
+    24534        - wire bits
+      268        - public wires
+     3714        - public wire bits
+        8        - ports
+       43        - port bits
+    24089  3.7E+05 cells
+      256 3.25E+03   sg13cmos5l_a21o_1
+     3142 2.85E+04   sg13cmos5l_a21oi_1
+      535 7.77E+03   sg13cmos5l_a221oi_1
+     1099 1.19E+04   sg13cmos5l_a22oi_1
+      436 3.96E+03   sg13cmos5l_and2_1
+       57  723.946   sg13cmos5l_and3_1
+       11  159.667   sg13cmos5l_and4_1
+     3270  1.6E+05   sg13cmos5l_dfrbpq_1
+     1049 5.71E+03   sg13cmos5l_inv_1
+      677 1.23E+04   sg13cmos5l_mux2_1
+      560 2.13E+04   sg13cmos5l_mux4_1
+     3012 2.19E+04   sg13cmos5l_nand2_1
+      438 3.97E+03   sg13cmos5l_nand2b_1
+      440  3991.68   sg13cmos5l_nand3_1
+       31  393.725   sg13cmos5l_nand3b_1
+       98 1.07E+03   sg13cmos5l_nand4_1
+     3290 2.39E+04   sg13cmos5l_nor2_1
+      374 3.39E+03   sg13cmos5l_nor2b_1
+      441    4E+03   sg13cmos5l_nor3_1
+      125   1360.8   sg13cmos5l_nor4_1
+     3244 2.94E+04   sg13cmos5l_o21ai_1
+      219 1.99E+03   sg13cmos5l_or2_1
+       40  508.032   sg13cmos5l_or3_1
+       13  188.698   sg13cmos5l_or4_1
+        1    7.258   sg13cmos5l_tiehi
+      818 1.19E+04   sg13cmos5l_xnor2_1
+      413 5.99E+03   sg13cmos5l_xor2_1
+        1        - submodules
+        1        -   pe_or3_keep
+
+   Chip area for module '\tt_um_hashinisraq_protoemu': 369713.219400
+     of which used for sequential elements: 160193.376000 (43.33%)
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        |        +-Area including submodules.
+        |        | 
+    24090  3.7E+05 tt_um_hashinisraq_protoemu
+        1   12.701 pe_or3_keep
+
+        +----------Count including submodules.
+        |        +-Area including submodules.
+        |        | 
+    21074        - wires
+    24538        - wire bits
+      272        - public wires
+     3718        - public wire bits
+       12        - ports
+       47        - port bits
+        -        - memories
+        -        - memory bits
+        -        - processes
+    24090  3.7E+05 cells
+      256 3.25E+03   sg13cmos5l_a21o_1
+     3142 2.85E+04   sg13cmos5l_a21oi_1
+      535 7.77E+03   sg13cmos5l_a221oi_1
+     1099 1.19E+04   sg13cmos5l_a22oi_1
+      436 3.96E+03   sg13cmos5l_and2_1
+       57  723.946   sg13cmos5l_and3_1
+       11  159.667   sg13cmos5l_and4_1
+     3270  1.6E+05   sg13cmos5l_dfrbpq_1
+     1049 5.71E+03   sg13cmos5l_inv_1
+      677 1.23E+04   sg13cmos5l_mux2_1
+      560 2.13E+04   sg13cmos5l_mux4_1
+     3012 2.19E+04   sg13cmos5l_nand2_1
+      438 3.97E+03   sg13cmos5l_nand2b_1
+      440  3991.68   sg13cmos5l_nand3_1
+       31  393.725   sg13cmos5l_nand3b_1
+       98 1.07E+03   sg13cmos5l_nand4_1
+     3290 2.39E+04   sg13cmos5l_nor2_1
+      374 3.39E+03   sg13cmos5l_nor2b_1
+      441    4E+03   sg13cmos5l_nor3_1
+      125   1360.8   sg13cmos5l_nor4_1
+     3244 2.94E+04   sg13cmos5l_o21ai_1
+      219 1.99E+03   sg13cmos5l_or2_1
+       41  520.733   sg13cmos5l_or3_1
+       13  188.698   sg13cmos5l_or4_1
+        1    7.258   sg13cmos5l_tiehi
+      818 1.19E+04   sg13cmos5l_xnor2_1
+      413 5.99E+03   sg13cmos5l_xor2_1
+        1   12.701 submodules
+        1   12.701   pe_or3_keep
+
+   Chip area for top module '\tt_um_hashinisraq_protoemu': 369725.920200
+     of which used for sequential elements: 160193.376000 (43.33%)
+

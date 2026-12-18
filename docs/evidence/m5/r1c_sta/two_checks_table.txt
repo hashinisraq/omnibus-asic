@@ -1,0 +1,8 @@
+| Corner | Check | Startpoint (launch) | Endpoint (capture) | Launch clock arrival | Data arrival | Capture clock arrival + uncertainty | Library hold | Required | Slack |
+|---|---|---|---|---|---|---|---|---|---|
+| slow | FF -> wd_l hold (rising) | _36234_ (rising edge-triggered flip-flop) | _38820_ (negative level-sensitive latch) | 0.000 (rise), ideal latency 0 | 0.468 | 0.250 (edge 0.000 + 0.250) | -0.145 | 0.105 | 0.363 |
+| slow | wd_l -> row hold (falling) | _38805_ (negative level-sensitive latch) | _37781_ (positive level-sensitive latch) | 16.667 (fall), ideal latency 0 | 17.619 | 16.917 (edge 16.667 + 0.250) | -0.226 | 16.690 | 0.929 |
+| typ | FF -> wd_l hold (rising) | _36234_ (rising edge-triggered flip-flop) | _38820_ (negative level-sensitive latch) | 0.000 (rise), ideal latency 0 | 0.291 | 0.250 (edge 0.000 + 0.250) | -0.102 | 0.148 | 0.144 |
+| typ | wd_l -> row hold (falling) | _38805_ (negative level-sensitive latch) | _37781_ (positive level-sensitive latch) | 16.667 (fall), ideal latency 0 | 17.289 | 16.917 (edge 16.667 + 0.250) | -0.122 | 16.794 | 0.494 |
+| fast | FF -> wd_l hold (rising) | _36234_ (rising edge-triggered flip-flop) | _38820_ (negative level-sensitive latch) | 0.000 (rise), ideal latency 0 | 0.221 | 0.250 (edge 0.000 + 0.250) | -0.042 | 0.208 | 0.013 |
+| fast | wd_l -> row hold (falling) | _38805_ (negative level-sensitive latch) | _37781_ (positive level-sensitive latch) | 16.667 (fall), ideal latency 0 | 17.109 | 16.917 (edge 16.667 + 0.250) | -0.065 | 16.851 | 0.257 |

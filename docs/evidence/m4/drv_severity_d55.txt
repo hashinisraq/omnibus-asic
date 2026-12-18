@@ -1,0 +1,71 @@
+# DRV severity: d55 exp-m4-d55 a8802eb (was 7b674ee), run 49138494915
+# netlist tt_um_hashinisraq_protoemu.nl.v; 128796 instance pins mapped
+
+## nom_fast_1p32V_m40C
+slew        pins   15  nets    8  worst x1.18  nets by worst/limit: <=1.25 8  clock nets 0
+            regions: unnamed 3, rst_n 2, core.allow_eff 1, core.dbg_flat 1, h_data 1
+            _27641_                                        x1.18 (2.957 / limit 2.507)  driver nand4_1 _58622_  pins 2  region core.allow_eff
+            _00450_                                        x1.14 (2.868 / limit 2.507)  driver nor3_1 _59366_  pins 2  region rst_n
+            _08694_                                        x1.09 (2.737 / limit 2.507)  driver nor3_1 _67387_  pins 2  region core.dbg_flat
+            _00467_                                        x1.03 (2.587 / limit 2.507)  driver nor3_1 _59196_  pins 1  region rst_n
+            net680                                         x1.02 (2.565 / limit 2.507)  driver buf_1 fanout680  pins 5  region h_data
+fanout      pins   42  nets   42  worst x1.75  nets by worst/limit: <=1.25 38, <=1.5 3, <=2 1  clock nets 0
+            regions: h_data 25, unnamed 9, engine.pins_in 4, rst_n 2, h_eng 1, h_addr 1
+            net562                                         x1.75 (14.000 / limit 8.000)  driver buf_1 fanout562  pins 1  region h_data
+            _18612_                                        x1.50 (12.000 / limit 8.000)  driver buf_1 _46926_  pins 1  region h_data
+            net213                                         x1.50 (12.000 / limit 8.000)  driver buf_1 fanout213  pins 1  region unnamed
+            net700                                         x1.38 (11.000 / limit 8.000)  driver buf_1 fanout700  pins 1  region h_data
+            _18469_                                        x1.25 (10.000 / limit 8.000)  driver buf_1 _46509_  pins 1  region h_data
+capacitance pins  262  nets  262  worst x2.13  nets by worst/limit: <=1.25 164, <=1.5 64, <=2 31, >2 3  clock nets 0
+            regions: h_data 87, unnamed 80, rst_n 24, engine.ts 13, h_addr 10, core.dbg_flat 9, engine.pins_in 6, h_eng 6
+            _03546_                                        x2.13 (0.638 / limit 0.300)  driver buf_1 _61405_  pins 1  region h_data
+            net574                                         x2.07 (0.622 / limit 0.300)  driver buf_1 fanout574  pins 1  region h_data
+            net575                                         x2.01 (0.602 / limit 0.300)  driver buf_1 fanout575  pins 1  region h_data
+            _07953_                                        x1.90 (0.570 / limit 0.300)  driver buf_1 _66507_  pins 1  region h_data
+            net573                                         x1.87 (0.562 / limit 0.300)  driver buf_1 fanout573  pins 1  region h_data
+
+## nom_slow_1p08V_125C
+slew        pins  717  nets  152  worst x2.66  nets by worst/limit: <=1.25 78, <=1.5 41, <=2 23, >2 10  clock nets 0
+            regions: unnamed 69, h_data 45, rst_n 8, core.dbg_flat 8, engine.cfg 5, h_addr 5, h_eng 4, core.e_out_own 2
+            _00450_                                        x2.66 (6.666 / limit 2.507)  driver nor3_1 _59366_  pins 2  region rst_n
+            _27641_                                        x2.64 (6.624 / limit 2.507)  driver nand4_1 _58622_  pins 2  region core.allow_eff
+            _08694_                                        x2.58 (6.481 / limit 2.507)  driver nor3_1 _67387_  pins 2  region core.dbg_flat
+            _00467_                                        x2.45 (6.133 / limit 2.507)  driver nor3_1 _59196_  pins 2  region rst_n
+            _19450_                                        x2.27 (5.700 / limit 2.507)  driver nand4_1 _48528_  pins 2  region unnamed
+fanout      pins   42  nets   42  worst x1.75  nets by worst/limit: <=1.25 38, <=1.5 3, <=2 1  clock nets 0
+            regions: h_data 25, unnamed 9, engine.pins_in 4, rst_n 2, h_eng 1, h_addr 1
+            net562                                         x1.75 (14.000 / limit 8.000)  driver buf_1 fanout562  pins 1  region h_data
+            _18612_                                        x1.50 (12.000 / limit 8.000)  driver buf_1 _46926_  pins 1  region h_data
+            net213                                         x1.50 (12.000 / limit 8.000)  driver buf_1 fanout213  pins 1  region unnamed
+            net700                                         x1.38 (11.000 / limit 8.000)  driver buf_1 fanout700  pins 1  region h_data
+            _18469_                                        x1.25 (10.000 / limit 8.000)  driver buf_1 _46509_  pins 1  region h_data
+capacitance pins  259  nets  259  worst x2.11  nets by worst/limit: <=1.25 165, <=1.5 61, <=2 31, >2 2  clock nets 0
+            regions: h_data 85, unnamed 79, rst_n 24, engine.ts 13, h_addr 10, core.dbg_flat 9, engine.pins_in 6, h_eng 6
+            _03546_                                        x2.11 (0.632 / limit 0.300)  driver buf_1 _61405_  pins 1  region h_data
+            net574                                         x2.05 (0.616 / limit 0.300)  driver buf_1 fanout574  pins 1  region h_data
+            net575                                         x1.99 (0.596 / limit 0.300)  driver buf_1 fanout575  pins 1  region h_data
+            _07953_                                        x1.89 (0.567 / limit 0.300)  driver buf_1 _66507_  pins 1  region h_data
+            net573                                         x1.85 (0.556 / limit 0.300)  driver buf_1 fanout573  pins 1  region h_data
+
+## nom_typ_1p20V_25C
+slew        pins  126  nets   40  worst x1.74  nets by worst/limit: <=1.25 26, <=1.5 10, <=2 4  clock nets 0
+            regions: unnamed 22, h_data 10, rst_n 4, core.dbg_flat 1, core.allow_eff 1, h_eng 1, h_addr 1
+            _00450_                                        x1.74 (4.361 / limit 2.507)  driver nor3_1 _59366_  pins 2  region rst_n
+            _08694_                                        x1.68 (4.209 / limit 2.507)  driver nor3_1 _67387_  pins 2  region core.dbg_flat
+            _27641_                                        x1.63 (4.099 / limit 2.507)  driver nand4_1 _58622_  pins 2  region core.allow_eff
+            _00467_                                        x1.59 (3.985 / limit 2.507)  driver nor3_1 _59196_  pins 2  region rst_n
+            _19887_                                        x1.49 (3.745 / limit 2.507)  driver nor2_1 _49224_  pins 2  region unnamed
+fanout      pins   42  nets   42  worst x1.75  nets by worst/limit: <=1.25 38, <=1.5 3, <=2 1  clock nets 0
+            regions: h_data 25, unnamed 9, engine.pins_in 4, rst_n 2, h_eng 1, h_addr 1
+            net562                                         x1.75 (14.000 / limit 8.000)  driver buf_1 fanout562  pins 1  region h_data
+            _18612_                                        x1.50 (12.000 / limit 8.000)  driver buf_1 _46926_  pins 1  region h_data
+            net213                                         x1.50 (12.000 / limit 8.000)  driver buf_1 fanout213  pins 1  region unnamed
+            net700                                         x1.38 (11.000 / limit 8.000)  driver buf_1 fanout700  pins 1  region h_data
+            _18469_                                        x1.25 (10.000 / limit 8.000)  driver buf_1 _46509_  pins 1  region h_data
+capacitance pins  259  nets  259  worst x2.11  nets by worst/limit: <=1.25 163, <=1.5 63, <=2 31, >2 2  clock nets 0
+            regions: h_data 85, unnamed 79, rst_n 24, engine.ts 13, h_addr 10, core.dbg_flat 9, engine.pins_in 6, h_eng 6
+            _03546_                                        x2.11 (0.634 / limit 0.300)  driver buf_1 _61405_  pins 1  region h_data
+            net574                                         x2.06 (0.618 / limit 0.300)  driver buf_1 fanout574  pins 1  region h_data
+            net575                                         x1.99 (0.598 / limit 0.300)  driver buf_1 fanout575  pins 1  region h_data
+            _07953_                                        x1.89 (0.568 / limit 0.300)  driver buf_1 _66507_  pins 1  region h_data
+            net573                                         x1.86 (0.558 / limit 0.300)  driver buf_1 fanout573  pins 1  region h_data

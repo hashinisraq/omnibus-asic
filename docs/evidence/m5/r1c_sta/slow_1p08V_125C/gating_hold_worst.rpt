@@ -1,0 +1,31 @@
+Startpoint: _36235_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_core.g_eng[0].u_eng.u_imem.g_row[19].u_icg.u_cg
+          (rising clock gating-check end-point clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _36235_/CLK (sg13cmos5l_dfrbpq_1)
+   0.352    0.352 v _36235_/Q (sg13cmos5l_dfrbpq_1)
+   0.095    0.448 ^ _26904_/Y (sg13cmos5l_nand3_1)
+   0.055    0.502 v _26905_/Y (sg13cmos5l_nor2_1)
+   0.000    0.502 v u_core.g_eng[0].u_eng.u_imem.g_row[19].u_icg.u_cg/GATE (sg13cmos5l_lgcp_1)
+            0.502   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.250    0.250   clock uncertainty
+   0.000    0.250   clock reconvergence pessimism
+            0.250 ^ u_core.g_eng[0].u_eng.u_imem.g_row[19].u_icg.u_cg/CLK (sg13cmos5l_lgcp_1)
+   0.002    0.252   library hold time
+            0.252   data required time
+-----------------------------------------------------------
+            0.252   data required time
+           -0.502   data arrival time
+-----------------------------------------------------------
+            0.250   slack (MET)
+
+

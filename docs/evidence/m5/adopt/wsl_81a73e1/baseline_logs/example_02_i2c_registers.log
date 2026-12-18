@@ -1,0 +1,3 @@
+write regs 0x20..0x22: ACK
+read back            : 112233
+probe 0x49           : NACK (no device)
