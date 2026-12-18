@@ -114,18 +114,22 @@ published, failures included.
 
 ## 9. Use of AI
 
-This project was built with the help of an AI assistant (Claude, by Anthropic). Split of work:
+The author conceived, designed and directed this project and made every engineering
+decision. AI assistants were used as tools throughout the work.
 
-- **Author**: the choice of entry and architecture direction, all decisions on scope and
-  trade-offs (engine count, line coder, which protocols, what goes in hardware), running every
-  flow (simulation, formal, coverage, mutation, sigrok, LibreLane / GDS, precheck), reading
-  the reports, debugging the physical design runs, review of all code and documents, and
-  everything to do with the board and the submission.
-- **AI assistant**: drafts of RTL, golden model, assembler, test benches, protocol programs,
-  reference models, scripts and documentation, under the author's direction and review, plus
-  analysis of logs and reports supplied by the author.
+- **Author**: the choice of entry and the concept; the architecture and the split between
+  hardware and software; every scope and trade-off decision (engine count, line coder,
+  instruction memory, which protocols, what goes in hardware); the verification strategy and
+  the acceptance criteria for each milestone; running every flow on his own machines and in
+  CI (simulation, formal, coverage, mutation, sigrok, LibreLane / GDS, precheck); debugging
+  the physical design and choosing the final implementation; review and approval of every
+  change; the board work and the submission.
+- **AI assistants**: drafts of code and documentation written to the author's
+  specifications (RTL, models, protocol programs, tests, scripts, documents), analysis of
+  logs and reports supplied by the author, and help with finding bugs. No change was accepted
+  without the author's review and a passing regression.
 
-The safeguard against an AI (or a human) writing a wrong design and a wrong test that agree:
-the reference devices in `model/protocols.py` are written from the protocol specifications
-and share no code with the engine model; sigrok decoders are a fully independent third
-party; the formal proofs and the mutation testing check the tests themselves.
+The safeguard against a wrong design and a wrong test that agree: the reference devices in
+`model/protocols.py` are written from the protocol specifications and share no code with the
+engine model; sigrok decoders are a fully independent third party; the formal proofs and the
+mutation testing check the tests themselves.
