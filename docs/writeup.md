@@ -25,6 +25,10 @@ instructions per bit; everything else is software (engine program or host).
 | CRC unit | per engine, polynomial and width 1-16 set by config, snoops the shift path | CRC-8/15/16, parity (width 1), Modbus and SMBus PEC done on the wire |
 | Line coder | per engine: NRZ / NRZI / Manchester, bit stuffing and destuffing after N ones or N equal bits, differential output, line-error resync | USB, HDLC, CAN, DALI need these on every bit; in software they cost 10 extra instructions |
 | Flags | 8 shared flags, set / clear / wait | engines cooperate (for example a clock engine and a data engine) |
+| Timestamp | one shared counter with its own divider; every engine can sample it (`in ts`) | time-tagged capture, events on several engines on one time base |
+| Interrupts | sticky per-engine IRQ (`irq` event) and error interrupt, routed to one output pin with set polarity | the host does not need to poll |
+| Pin ownership | per-engine output enables masked by host-set ALLOW, release, conflict and denial reporting | engines cannot fight over a pin by mistake |
+| Instruction memory | 32 words per engine in latches with one clock gate per row | the flip-flop version left too little routing headroom |
 | Pins | 20 engine pins: 5 inputs, 7 outputs, 8 bidirectional with open drain; outputs fed back to the inputs | open-drain buses, and one engine can watch another |
 | Host port | SPI target, 32-bit frames, every frame also returns the status | one simple protocol for program load, config, FIFOs and debug |
 | Debug | force-execute an instruction, single-step, read PC/X/Y/OSR/ISR/CRC/flags | bring-up and teaching |
@@ -35,10 +39,12 @@ and a debug port. Full specification: [isa.md](isa.md).
 
 ## 3. Protocols
 
-40 entries in the README table, from UART, SPI (4 modes, controller and target), I2C
+49 entries in the README table, from UART, SPI (4 modes, controller and target), I2C
 (controller, target, SMBus with PEC), SWD, MDIO, JTAG and 1-Wire to USB low speed (TX and RX),
 CAN 2.0, HDLC, DMX512, LIN, Modbus RTU, DALI, I2S, DShot, Wiegand, Microwire, infrared (NEC,
-RC-5), quadrature, PWM and a logic analyzer. Several share one program: SWD and MDIO run the
+RC-5), quadrature, PWM, a logic analyzer, and the Batch C additions (biphase mark, I2S
+receive, UART 9-bit multidrop with the address match in the engine, PS/2 host-to-device,
+SPI 3-wire, DMX512 receive, a 74HC595 / 74HC165 GPIO expander, Wiegand receive). Several share one program: SWD and MDIO run the
 same 14-instruction program; MIDI is the UART program at another baud rate; RC-5 runs on the
 NEC programs. That is the point: the hardware is generic, the protocol knowledge lives in the
 program and the host.
@@ -59,25 +65,28 @@ itself checked against references that share no code with it.
 
 | Layer | Result |
 |---|---|
-| Golden model vs independent reference devices | 46 tests |
-| RTL vs model in lockstep, every register and pin compared every clock | 33 directed tests, 0 mismatches |
+| Golden model vs independent reference devices | 46 tests plus 17 Batch C protocol tests |
+| RTL vs model in lockstep, every register and pin compared every clock | 34 directed tests, 0 mismatches (41 tests with the random runs, at 3 and 4 engines) |
 | Constrained random lockstep (random programs, configs, pins, host traffic) | 100 seeds x 4,000 clocks, 0 mismatches |
 | Full chip over the SPI host port, RTL and gate level | 10 tests |
-| Formal proofs (k-induction, unbounded): host frame decode, FIFOs, line-coder stuffing, pin ownership, flags | 3 of 3 proved |
+| Formal proofs (k-induction, unbounded): host frame decode, FIFOs, line-coder stuffing, pin ownership, flags, interrupts, timestamp | all proved (formal suite 13 of 14: one equivalence check cannot run on the latch memory, a Yosys `$dlatch` limit, covered by a compensating proof with the memory substituted) |
+| Latch instruction memory | phase-accurate proof (BMC and k-induction), 10 of 10 negative controls caught, equivalence with the flip-flop design, routed SDF simulation at 3 corners |
 | Code coverage | line 99-100 %, branch 97-100 %, toggle 90-95 % |
 | Mutation testing | 180 of 194 valid mutants killed; the 14 survivors checked by hand, none has a visible effect |
-| Independent decoders (sigrok) | 23 of 25 cases; 2 are decoder limits, documented |
-| Browser model vs Python model | 421 scenarios (300 random, 100 random host-command, 21 directed), 334,097 clocks, 0 mismatches |
+| Independent decoders (sigrok) | 28 of 31 cases; 3 are decoder limits, documented |
+| Browser model vs Python model | 521 scenarios (300 random, 100 random host-command, 121 directed), 0 mismatches |
 
 Details: [verification.md](verification.md).
 
 ## 5. Silicon results
 
-Last signed-off LibreLane run (Step 1, `d176db7`, CI run 48365034930): `gds`, precheck,
-DRC, LVS, antenna and gate-level tests pass; 48.43 % utilisation; 30 MHz sign-off in all
-corners with setup slack +21.887 / +19.340 / +14.392 ns (fast / typ / slow) and hold slack
-+0.096 ns at the fast corner (Fmax estimate 129.8 / 84.1 / 52.8 MHz). Per-step results:
-[ppa_plan.md](ppa_plan.md).
+Frozen implementation (R1c-g, latch instruction memory; CI run 49976671319, confirmed
+identical on `main` by run 50306161965): `gds`, precheck, DRC, LVS, antenna and gate-level
+tests (10 of 10) pass; 41.6 % utilisation; 30 MHz in all corners with setup slack
++11.03 / +12.95 / +14.10 ns and hold slack +0.58 / +0.27 / +0.068 ns (slow / typ / fast);
+Fmax estimate 45.6 / 72.2 / 110.9 MHz. Open items and residual risks, among them the narrow
++68 ps fast-corner hold margin and the max slew / cap / fanout flow warnings, are listed in
+[freeze_report.md](freeze_report.md).
 
 ## 6. Flexibility, tested honestly
 
@@ -99,8 +108,8 @@ published, failures included.
 - 32 instructions per engine and 4-deep FIFOs: long frames need the host to keep up (the
   limits are measured and listed in isa.md §10.10-10.13).
 - 30 MHz clock: protocols faster than about 15 Mbit/s per pin are out of reach.
-- 3 engines, not 4: 4 did not fit 8x4 tiles with flop-based instruction memory. An SRAM
-  macro would make room for a 4th.
+- 3 engines, not 4: 4 did not fit 8x4 tiles with the flip-flop instruction memory; the
+  latch memory of the frozen design was chosen for routing headroom, not a 4th engine.
 - Analog-level protocols (true differential receivers, current loops) need external parts.
 
 ## 9. Use of AI
