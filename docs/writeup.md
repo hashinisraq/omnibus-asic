@@ -117,7 +117,7 @@ published, failures included.
 ## 9. Use of AI
 
 The author conceived, designed and directed this project and made every engineering
-decision. AI assistants were used as tools throughout the work.
+decision. An AI assistant, Claude (Anthropic), was used as a tool throughout the work.
 
 - **Author**: the choice of entry and the concept; the architecture and the split between
   hardware and software; every scope and trade-off decision (engine count, line coder,
@@ -126,7 +126,7 @@ decision. AI assistants were used as tools throughout the work.
   CI (simulation, formal, coverage, mutation, sigrok, LibreLane / GDS, precheck); debugging
   the physical design and choosing the final implementation; review and approval of every
   change; the board work and the submission.
-- **AI assistants**: drafts of code and documentation written to the author's
+- **Claude (Anthropic)**: drafts of code and documentation written to the author's
   specifications (RTL, models, protocol programs, tests, scripts, documents), analysis of
   logs and reports supplied by the author, and help with finding bugs. No change was accepted
   without the author's review and a passing regression.
