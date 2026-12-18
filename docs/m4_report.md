@@ -8,14 +8,11 @@ Labels: **VERIFIED** = checked against independent evidence; **PASS** = the run 
 passed; **OPEN** = not done yet or not resolved; **SIGN-OFF** = routed physical result from the
 M4 GDS run (none yet; pre-layout numbers are estimates).
 
-Status: implementation accepted provisionally at review (decisions in sections 1 and 4).
-Sandbox verification is complete. Still open:
-- the frozen §4 latency-bound wording and T_TS_FRAC definition (section 1), kept OPEN;
-- the M4 GDS run, routed comparison against M3 run 49013951548, SDF full suite on the M4
-  routed netlist.
-
-M4 returns for final closure review after the WSL and routed evidence is complete. M5 is not
-started.
+Status: **M4 closed at review (Dec 18, 2026): the M4 physical implementation (d55, run
+49138494915, `exp-m4-d55`) and its evidence are approved for milestone closure** (section 7).
+One item stays **OPEN**: the original frozen §4 latency-bound wording and the T_TS_FRAC
+definition (section 1, register in section 6). M5 continues separately
+(`docs/m5_headroom.md`, `docs/m5_r1cg_adoption_report.md`).
 
 ## 0. Evidence provenance
 
@@ -81,9 +78,11 @@ Scope: no delay, no CTRL / restart / release during the window, and **no stall**
 `in ts` is evaluated from the completing retry: its capture is the pre-edge TS of that cycle,
 checked exactly by `test_stalled_in_ts_samples_on_completion`, not against the window.
 
-**OPEN:** the original frozen §4 wording and the T_TS_FRAC definition, until recovered or
-formally clarified. The frozen specification is unchanged; if the recovered text differs, the
-tests change only in the window expression.
+**OPEN:** the original frozen §4 wording and the T_TS_FRAC definition, until the original
+source is recovered. Neither is reconstructed here, and the derived window is not a
+specification clarification or an approved replacement: it is a verification bound only. The
+frozen specification is unchanged; if the recovered text differs, the tests change only in
+the window expression.
 
 ## 2. Implementation
 
@@ -433,8 +432,10 @@ read-out, plus tool-made buffer nets on them (consistent with 5b). No clock net 
 The worst setup path of the design runs through such a net (+6.739 ns at slow); every hold
 path through them has at least +265 ps; the design's minimum hold (+0.001 ns, fast) is on a
 path that does not touch them. Where a slew exceeds the library table range the delay is
-extrapolated; the setup margin on those paths is at least 6.7 ns. Classification: checker
-warnings with positive timing on every affected path; not sign-off errors. For comparison,
+extrapolated; the setup margin on those paths is at least 6.7 ns. Classification (accepted at
+review): documented flow warnings, with the residual risk retained. Positive timing slack on
+the affected paths is not electrical compliance: the slew, capacitance and fanout limits are
+still exceeded on these nets. For comparison,
 the M5 implementation R1c-g has 46 / 5 / 0 slew nets and 63 / 64 / 70 cap nets
 (`evidence/m5/r1cg_run/drv_severity.txt`).
 
@@ -508,9 +509,26 @@ After selection:
   same 11 mutant ids and statuses as the sandbox `results_m4.json`.
 - **M4 GDS:** d55 selected (run 49138494915, section 5b); routed comparison against M3, SDF
   full suite, pin-11 consensus and reproducibility done (5b, 5b.1, 5b.2).
-- **Slew / cap / fanout severity per net:** done (5b.3): no clock net, positive setup and
-  hold on every affected path.
+- **Slew / cap / fanout severity per net:** analysed (5b.3), accepted as documented flow
+  warnings; residual risk retained (the limits are still exceeded; positive slack is not
+  electrical compliance).
 - **`tb.fst` reproducibility:** done, TIMESTAMP-ONLY (5b.2).
-- **Frozen §4 latency-bound wording and T_TS_FRAC:** OPEN until recovered or formally
-  clarified (section 1); the derived bound is used meanwhile.
+- **Frozen §4 latency-bound wording and T_TS_FRAC: OPEN.** Not reconstructed; kept open
+  until the original source is recovered (section 1). The derived bound is a verification
+  bound only, not a specification clarification.
 - **Carried forward:** silicon T_IO / t_dcd / t_su, F_H_STABLE wording, Experiment 3 (M5).
+
+## 7. Closure decision (review, Dec 18, 2026)
+
+| Item | Decision |
+|---|---|
+| M4 physical implementation | **Approved for milestone closure on d55**: `exp-m4-d55` (`a8802eb`, before the history rewrite `7b674ee`), GDS run 49138494915 |
+| `tb.fst` reproducibility (5b.2) | accepted as timestamp-only variation |
+| Slew / cap / fanout warnings (5b.3) | accepted as documented flow warnings; residual risk retained; positive slack is not electrical compliance |
+| §4 wording and T_TS_FRAC (section 1) | **OPEN**; not reconstructed; the derived bound is not promoted to a specification clarification |
+| CI references | the original run ids in this report are kept unchanged |
+| History rewrite | commit SHAs in this report are pre-rewrite values; the old-to-new map is kept in `docs/evidence/history_rewrite/commit-map.txt` |
+| Protocol additions (`protocols-c`) | reviewed separately (`docs/protocols_c_report.md`); not part of the M4 physical sign-off |
+
+No RTL, SDC, configuration or physical-flow change was authorized by this review.
+
