@@ -1,7 +1,11 @@
 # M5 adoption onto the milestone line (`m5-adopt`)
 
-Status: **branch checks and hash comparison complete; submitted for main-merge approval.**
-Not merged to main. Approved scope (review, Dec 18, 2026): import the approved R1c-g
+Status: **approved at review (Dec 18, 2026) for the merge into main and the confirmation GDS
+run; this is not the final freeze sign-off.** Kept with the approval: Gate A is a QUALIFIED
+PASS, not unconditional; the formal suite is 13 / 14 (`compat_equiv`, Yosys `$dlatch`); the
+missing `compat_equiv` log of this WSL run is an explicit evidence limitation; the six Gate C
+findings and the `equiv_engine_ref.sh` default-SHA finding (section 4) are OPEN, the latter
+not fixed (only overridden by the runner). Approved scope (review, Dec 18, 2026): import the approved R1c-g
 sources, configuration and verification files exactly; no incidental edits; the six Gate C
 findings stay OPEN.
 
