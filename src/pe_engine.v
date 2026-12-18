@@ -212,9 +212,12 @@ module pe_engine (
   // ------------------------------------------------------------------
   // instruction memory (no reset: always loaded by host before use)
   // ------------------------------------------------------------------
-  reg [15:0] imem [0:31];
-  always @(posedge clk)
-    if (imem_we) imem[imem_addr] <= imem_wdata;
+  // EXPERIMENT R1c (docs/m5_headroom.md 5.2.6, measurement only, not adopted): latch rows
+  // clocked by one integrated clock gate per word. Same behavior as the flip-flop memory:
+  // a word written in cycle t reads old in cycle t and new from cycle t+1.
+  wire [15:0] imem_rdata;
+  pe_imem u_imem (.clk(clk), .we(imem_we), .waddr(imem_addr), .wdata(imem_wdata),
+                  .raddr(pc), .rdata(imem_rdata));
 
   // ------------------------------------------------------------------
   // FIFOs (4 x 16)
@@ -259,7 +262,7 @@ module pe_engine (
 
   wire issue     = exec_valid || step || (tick_now && delay == 5'd0);
   wire dec_delay = tick_now && delay != 5'd0 && !exec_valid && !step;
-  wire [15:0] instr = exec_valid ? exec_instr : imem[pc];
+  wire [15:0] instr = exec_valid ? exec_instr : imem_rdata;
   wire [4:0]  jmp_idx  = mod20({1'b0, jmp_pin});
   wire [4:0]  wpin_idx = mod20({1'b0, in_base} + {1'b0, instr[4:0]});
   wire [4:0]  wgpio_idx = mod20({1'b0, instr[4:0]});
@@ -682,4 +685,81 @@ module pe_engine (
 `include "fv_engine_props.vh"
 `endif
 
+endmodule
+
+// ----------------------------------------------------------------------------
+// EXPERIMENT R1c: instruction memory as 32 rows of 16 transparent-high latches.
+//   cycle t:   host write (we, waddr, wdata). A data latch, transparent while clk is low,
+//              takes wdata in the second half of t and holds it from the rising edge that
+//              ends t through the first half of t+1. The row's clock gate samples
+//              (we && waddr == row) while clk is low in t.
+//   cycle t+1: the row's gated clock is high during the first half of t+1 only; the row is
+//              transparent and takes the held word, which settled before the row opened (no
+//              time borrowing at the row latch, unlike R1b); the row closes at the falling
+//              edge, where the data latch reopens (hold check row-close vs data-latch-open).
+// Read: combinational mux on raddr (pc), as the flip-flop memory's read.
+// No reset: contents unknown at power-up, as before.
+// ----------------------------------------------------------------------------
+module pe_imem (
+    input  wire        clk,
+    input  wire        we,
+    input  wire [4:0]  waddr,
+    input  wire [15:0] wdata,
+    input  wire [4:0]  raddr,
+    output wire [15:0] rdata
+);
+  reg [15:0] wd_l;
+  /* verilator lint_off LATCH */  // intentional: write-data latch, transparent while clk is low
+  /* verilator lint_off COMBDLY */
+  always @*
+    if (!clk) wd_l <= wdata;
+  /* verilator lint_on COMBDLY */
+  /* verilator lint_on LATCH */
+
+  wire [15:0] row [0:31];
+  genvar gw;
+  generate
+    for (gw = 0; gw < 32; gw = gw + 1) begin : g_row
+      wire gclk;
+      pe_icg u_icg (.clk(clk), .en(we && waddr == gw), .gclk(gclk));
+      reg [15:0] q;
+      /* verilator lint_off LATCH */  // intentional: the latch rows are the experiment
+      /* verilator lint_off COMBDLY */  // non-blocking latch update: see pe_icg
+      always @*
+        if (gclk) q <= wd_l;
+      /* verilator lint_on COMBDLY */
+      /* verilator lint_on LATCH */
+      assign row[gw] = q;
+    end
+  endgenerate
+  assign rdata = row[raddr];
+`ifdef FV_IMEM
+`include "r1c/fv_imem_inv.vh"
+`endif
+endmodule
+
+// Integrated clock gate: enable latched while clk is low; gclk = clk & latched enable.
+// In the flow: the library cell sg13cmos5l_lgcp_1 (clock_gating_integrated_cell
+// "latch_posedge"). Elsewhere: the same function, with non-blocking latch updates so that
+// zero-delay simulation has no race between the gated clock and the clk flip-flops.
+module pe_icg (
+    input  wire clk,
+    input  wire en,
+    output wire gclk
+);
+`ifdef __librelane__
+  sg13cmos5l_lgcp_1 u_cg (.CLK(clk), .GATE(en), .GCLK(gclk));
+`else
+  reg en_l;
+  /* verilator lint_off LATCH */
+  /* verilator lint_off COMBDLY */
+  always @*
+    if (!clk) en_l <= en;
+  /* verilator lint_on COMBDLY */
+  /* verilator lint_on LATCH */
+  assign gclk = clk & en_l;
+`endif
+`ifdef FV_IMEM
+`include "r1c/fv_icg_inv.vh"
+`endif
 endmodule

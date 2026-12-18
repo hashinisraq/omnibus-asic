@@ -1,0 +1,22 @@
+# m5-adopt import check: every imported file and every src file, sha256 in this branch vs grt-r1c-g 1636d01 (pre-rewrite 3b7b715)
+# git tree objects: src 7816e5f4 (same as 1636d01), verif/formal/r1c d7979ba8 (same), verif/gl_r1c 69027b80 (same)
+# only other difference to 1636d01 outside docs/model/programs/verif/host/playground/examples/README: info.yaml title
+MATCH 0f79329d121769124a8a3f2814d1040a1eb23cad69ad3dfe86a21857fb92fd60 verif/formal/r1c/equiv_engine_ref.sh
+MATCH 11c8de1eb18dbe435d0885bcf9f78935268b219f53e19cf0aab1740acb640ea1 src/pe_core.v
+MATCH 15db68fe4e8f0a75a3646a5f032a77860df1ff651c7739646c257a4df1055479 verif/formal/r1c/compat_r1cref.sh
+MATCH 181314065df2f2fdaf920b1a8b5311daa216a2d6489a06ada5b49cc514d89417 verif/gl_r1c/.gitignore
+MATCH 42e515d3e1671d3254ad5c453f6ae08947d94525048e607e1cb7625ab67c53c8 verif/gl_r1c/run_gl_r1c.sh
+MATCH 7e3b528eac615d8b756daedd092d822def206fe2029f7610c95db343cbd57fdc src/config.json
+MATCH 82e413b1370b632432f402ea3a98287d7533bb30ad1ed59da43b0c7cd53befe4 verif/mutation/results_r1b.json
+MATCH 850d8ce042095423baae67cc6d73a1b27224bb1a6773ebf9e4ccc3471fd454dc verif/formal/r1c/fv_imem.v
+MATCH 86a353b2f8f4626cc12e98a29961dfaacc825bd87a04b52533524d520df4d1a9 verif/gl_r1c/tb_gl.v
+MATCH 927c664a3e79078758a50607c96f32963cd08da9c01eb97a6ab83537105df19d src/pe_host_spi.v
+MATCH 9621747646cd35249fd39440cdecc7b2374aff7c3d177a99141d27860ec2c614 verif/formal/r1c/fv_imem_inv.vh
+MATCH aa9fc4a820350482010a5f06ecde791495b07399e0b8e8123a667812f4c9719a verif/formal/r1c/.gitignore
+MATCH be0a2361723adf766a5c31f0d4f23ad5653019aeadf3d95920e9ceddbdd95218 verif/formal/r1c/neg_controls.sh
+MATCH d02d6bfaef509f7a1637e3a76f963bf3222f99c4feb9281e9beffbf42cef27c5 verif/formal/r1c/ref_imem.v
+MATCH d78569850fea15af04648ba547cb86e7d906d554e823ea265bf5cc73bae20315 verif/formal/r1c/run_r1c_formal.sh
+MATCH e01fb6656a3dfaf3b087b0e305df9a255d0ab276c7bed0b9d6421e78fc747b0a verif/mutation/results_r1c.json
+MATCH e034ce23bc417baa130cf96f8217fdd624fc43c8c30479236b00fef47841a81e src/pe_engine.v
+MATCH e8abcee80247c79d09026031a2229f7f0f422c49ffdf11b49e462682dda47945 src/project.v
+MATCH fb0b19ef353a931044e256706588b99e22ebca553740205b23b22af53e288ded verif/formal/r1c/fv_icg_inv.vh
