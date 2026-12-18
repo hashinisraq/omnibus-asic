@@ -33,8 +33,9 @@ Full specification: [docs/isa.md](docs/isa.md). Competition write-up: [docs/writ
 | M5: physical headroom | R1c-g (latch instruction memory, clock-gated rows) adopted onto `main`; Gate A qualified pass (Yosys `$dlatch` limit on one equivalence check), Gate B pass, Gate C review with 6 findings open | [docs/m5_r1cg_adoption_report.md](docs/m5_r1cg_adoption_report.md), [docs/m5_adopt_report.md](docs/m5_adopt_report.md) |
 | Confirmation GDS on `main` | run 50306161965: same design as the approved run 49976671319 (netlist, LEF, OASIS identical; GDS identical apart from dates) | [docs/m5_confirm_gds.md](docs/m5_confirm_gds.md) |
 | Batch C protocols | 8 protocols added (programs and tests only) | [docs/protocols_c_report.md](docs/protocols_c_report.md) |
+| **Freeze** | R1c-g physical implementation frozen; evidence of record run 49976671319, confirmation run 50306161965 | [docs/freeze_report.md](docs/freeze_report.md) |
 
-Freeze sign-off is pending review. Repository history was rewritten once on Dec 17, 2026;
+**Physical implementation frozen** (review, Dec 19, 2026): [docs/freeze_report.md](docs/freeze_report.md), with its open items (Gate C findings, §4 / T_TS_FRAC, physical risks). Repository history was rewritten once on Dec 17, 2026;
 older commit IDs in the reports map through
 [docs/evidence/history_rewrite](docs/evidence/history_rewrite/README.md).
 
