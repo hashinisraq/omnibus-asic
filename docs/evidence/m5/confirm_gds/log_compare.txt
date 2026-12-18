@@ -1,0 +1,8 @@
+# gds job logs: 155172345569 (run 50306161965) vs 154047690063 (run 49976671319), timestamps stripped
+OpenROAD [INFO]/[WARNING]/[ERROR] lines: 3678 vs 3678; differing only in DRT-0267 memory figures and ODB-0127/0134 temp file names
+STAPostPNR section (timing tables, Fmax): identical apart from the order of the parallel corner messages
+Checker / Magic / KLayout / Netgen steps: same 27 steps, identical result lines (routing DRC clear, Magic DRC clear, illegal overlap clear, LVS: Circuits match uniquely, no setup / hold violations, max slew / cap warnings)
+precheck (jobs 155277377231 vs 154105096733): passed in both
+gl_test (jobs 155277377342 vs 154105096628): TESTS=10 PASS=10, same test list
+gds_render artifact: 24,240,693 bytes in both
+run time: gds job 2 h 44 min (Azure) vs 2 h 08 min (AWS)

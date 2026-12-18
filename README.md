@@ -15,10 +15,28 @@ SPI - so new protocols can be added **after fabrication**.
 - Per-engine fractional clock divider, 4-deep TX/RX FIFOs, autopull/autopush
 - Hardware **CRC unit** (configurable polynomial/width) and cross-engine flags
 - Per-engine **line coder**: NRZ / NRZI / Manchester, bit stuffing and destuffing (USB, HDLC, CAN), line-error resync
+- **Pin ownership**: per-engine output enables, ALLOW masks, release, conflict and denial reporting
+- **Interrupts** to the host (one IRQ pin, per-source enable and acknowledge) and a **shared
+  timestamp** every engine can sample (`in ts`), for time-tagged capture across engines
+- 32 instructions per engine in a latch-based instruction memory with per-row clock gating
 - Debug port: host can single-step, force-execute instructions and read PC/X/Y/OSR/ISR/CRC
 - Host interface: SPI target (mode 0), 32-bit frames; every frame also returns status
 
 Full specification: [docs/isa.md](docs/isa.md). Competition write-up: [docs/writeup.md](docs/writeup.md).
+
+## Status
+
+| Milestone | State | Report |
+|---|---|---|
+| M3: interrupts | closed | [docs/m3_report.md](docs/m3_report.md) |
+| M4: shared timestamp | closed at review on the d55 implementation; §4 latency-bound wording and T_TS_FRAC **open** (original text not recovered) | [docs/m4_report.md](docs/m4_report.md) |
+| M5: physical headroom | R1c-g (latch instruction memory, clock-gated rows) adopted onto `main`; Gate A qualified pass (Yosys `$dlatch` limit on one equivalence check), Gate B pass, Gate C review with 6 findings open | [docs/m5_r1cg_adoption_report.md](docs/m5_r1cg_adoption_report.md), [docs/m5_adopt_report.md](docs/m5_adopt_report.md) |
+| Confirmation GDS on `main` | run 50306161965: same design as the approved run 49976671319 (netlist, LEF, OASIS identical; GDS identical apart from dates) | [docs/m5_confirm_gds.md](docs/m5_confirm_gds.md) |
+| Batch C protocols | 8 protocols added (programs and tests only) | [docs/protocols_c_report.md](docs/protocols_c_report.md) |
+
+Freeze sign-off is pending review. Repository history was rewritten once on Dec 17, 2026;
+older commit IDs in the reports map through
+[docs/evidence/history_rewrite](docs/evidence/history_rewrite/README.md).
 
 ## Start here
 
@@ -178,10 +196,11 @@ Full write-up: [docs/verification.md](docs/verification.md).
 | **Formal proofs** (Yosys + Z3, k-induction, unbounded): host port frame decode and abort, host-bus stability and exclusivity, FIFO order and limits, line-coder stuffing, pin ownership (ALLOW masking, release, PIN_CONFLICT, PIN_DENIED, raw readback), flags, ERR / BAD_CMD / global register reads, interrupts, the timestamp (next state, tick gap, prescaler, `in ts` capture, divider phase) and a structural check that every engine reads the one TS; plus unbounded equivalence with the approved Step 1 core under the compatibility constraints, with the engines' timestamp value tied off (IN source 7 now returns TS; scope in docs/m4_report.md), and a structural check of the host bus | all proved |
 | **Code coverage** (Verilator, whole lockstep suite) | line 99-100 %, branch 97-100 %, toggle 90-95 % (uncovered: BAD_CMD for EXEC/STEP to a running engine, tested at the SPI level; bits that are constant by design, such as ownership of the input-only pins 0..4 and ERR bits 11 and 15) |
 | **Mutation testing**: one bug inserted at a time, do the tests notice? | 180 of 194 valid mutants killed (92.8 %); all 14 survivors checked by hand: no visible effect |
-| **Independent decoding** with sigrok (shares no code with this project) | 23 of 25 cases, 2 decoder limits |
+| **Independent decoding** with sigrok (shares no code with this project) | 28 of 31 cases, 3 decoder limits (listed in [docs/protocols_c_report.md](docs/protocols_c_report.md)) |
 | Third-party RTL: I2C program vs OpenCores `i2cSlave` over host SPI | passes (local check, source not redistributed) |
 | Host driver (`host/`) on the model behind the SPI frame protocol | 10 tests incl. all examples, the IRQ API and the timestamp API |
 | Browser playground model (`playground/emu.js`) vs Python model: random programs and configs, plus every host command (global registers, pin ownership, invalid commands, W1C, each error) through the same cycle function | 521 scenarios (300 random, 100 random host-command, 121 directed incl. every timestamp scenario), 445,021 clocks, 0 mismatches |
+| **Latch instruction memory** (R1c-g): phase-accurate proof, negative controls, equivalence and compatibility | pe_imem proof (BMC 8, k-induction 8); 10 / 10 negative controls caught; engine equivalence to the flip-flop design (N = 3 and 4); compatibility proof with the flip-flop memory substituted; routed SDF simulation at 3 corners |
 | Verilator `-Wall` lint | clean |
 
 ## How to run
@@ -226,20 +245,23 @@ python3 model/asm.py programs/uart_tx.asm
 
 ## Implementation results
 
-Latest Tiny Tapeout / LibreLane run (3 engines, commit `d176db7`, CI run 48365034930,
-LibreLane 3.1.0rc1): `gds`, `precheck` and gate-level tests (5/5) pass; Magic DRC, LVS and
-antenna checks pass. Comparison with the baseline: [docs/ppa_plan.md](docs/ppa_plan.md),
-per-net detail in [docs/routed/step1_vs_baseline.md](docs/routed/step1_vs_baseline.md).
+Tiny Tapeout / LibreLane run on `main` (commit `cbe93c8`, CI run 50306161965, LibreLane
+3.1.0rc1), the same design as the approved R1c-g run 49976671319: `gds`, `precheck` and
+gate-level tests (10/10) pass; Magic DRC, LVS and antenna checks pass.
+Details: [docs/m5_confirm_gds.md](docs/m5_confirm_gds.md), [docs/m5_headroom.md](docs/m5_headroom.md).
 
 | Item | Value |
 |---|---|
 | Process / area | IHP SG13CMOS5L, 8x4 tiles (about 1.0 mm²) |
-| Engines | 3 (4 exceeded 8x4 placement density, see [docs/isa.md §11](docs/isa.md)) |
-| Utilisation | 48.4 % (42,721 cells without fill, 3,168 flip-flops, wire length 2.35 m) |
+| Engines | 3, 32 instructions each |
+| Utilisation | 41.6 % (38,246 standard cells without fill, 1,719 flip-flops, 1,552 latches, 96 clock gates, wire length 2.47 m) |
 | Clock (sign-off) | 30 MHz, all corners (CLOCK_PERIOD 33.333 ns), 0 setup and 0 hold violations in all corners |
-| Setup slack at 30 MHz | fast +21.9 ns, typical +19.3 ns, slow +14.4 ns (worst of all paths, post-route STA) |
-| Hold slack | fast +0.10 ns, typical +0.30 ns, slow +0.63 ns |
-| Fmax estimate (LibreLane) | fast 129.8 MHz, typical 84.1 MHz, slow 52.8 MHz |
+| Setup slack at 30 MHz | slow +11.03 ns, typical +12.95 ns, fast +14.10 ns (worst of all paths, post-route STA) |
+| Hold slack | slow +0.58 ns, typical +0.27 ns, fast +0.068 ns |
+| Fmax estimate (LibreLane) | slow 45.6 MHz, typical 72.2 MHz, fast 110.9 MHz |
+| Electrical warnings | max slew / cap / fanout flow warnings (232 / 70 / 61 at the worst corner), no clock nets; analysed per net in [docs/m5_headroom.md](docs/m5_headroom.md) 5.2.12, residual risk retained |
+
+Layout picture below: from an earlier run (the flip-flop memory design).
 
 ![Layout](docs/layout.jpg)
 

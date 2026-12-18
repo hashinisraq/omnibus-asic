@@ -1,0 +1,23 @@
+# tt_submission: original R1c-g run 49976671319 (3b7b715 / 1636d01) vs confirmation run 50306161965 (main cbe93c8)
+# artifact zips: old sha256 a360602668a34469ae311dca90ca924814c7232443a3a48f4f7813e8e808ef25 (= recorded digest), new 7704b843c17291113cb831c0db994c30b0f0a31d622076e54e0bd7b115043139 (= GitHub digest)
+# python3 verif/physical/compare_submission.py old new   (docs/ excluded: the artifact also bundles the docs folder)
+IDENTICAL  c71d239df91726fc  LICENSE
+DIFF-OK    info.yaml  expected (title / commit, repository, run)
+IDENTICAL  7e3b528eac615d8b  src/config.json
+IDENTICAL  59800ffc12a5d076  src/config_merged.json
+IDENTICAL  11c8de1eb18dbe43  src/pe_core.v
+IDENTICAL  e034ce23bc417baa  src/pe_engine.v
+IDENTICAL  927c664a3e790787  src/pe_host_spi.v
+IDENTICAL  e8abcee80247c79d  src/project.v
+IDENTICAL  b8c67419427934f3  src/user_config.json
+DIFF-OK    tt_submission/commit_id.json  expected (title / commit, repository, run)
+IDENTICAL  073c0106a38e13eb  tt_submission/pdk.json
+DIFF-OK    tt_submission/resolved.json  equal with the repository path masked
+DIFF-OK    tt_submission/stats/metrics.csv  239 of 249 metrics equal; differing: 10 runtime metrics only
+IDENTICAL  3b8159f6dbe239fa  tt_submission/stats/synthesis-stats.txt
+DIFF-OK    tt_submission/tt_um_hashinisraq_protoemu.gds  equal with GDS dates masked (sha256 165dd5ecd87bfe3fb1ef1a42130bb25f2f0ba2bd91f9410ea0ae6cb185a9f7dc)
+IDENTICAL  50dd98c60f8f1913  tt_submission/tt_um_hashinisraq_protoemu.lef
+DIFF-OK    tt_submission/tt_um_hashinisraq_protoemu.nom.spef  equal with *DATE masked
+IDENTICAL  18f13ff9d085ce4a  tt_submission/tt_um_hashinisraq_protoemu.oas
+IDENTICAL  e5c1a0a4c6d1055e  tt_submission/tt_um_hashinisraq_protoemu.v
+RESULT: no design difference
