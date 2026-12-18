@@ -11,11 +11,14 @@ set -u
 SHA=${1:?commit}
 R=${2:-$HOME/m5_adopt_results}
 CAND=1636d011d79571afdfd92e3f0f7010f0d2b789b9      # grt-r1c-g (pre-rewrite 3b7b715)
+# equiv_engine_ref.sh defaults to REF 7b674ee, a pre-rewrite SHA (d55); after the history
+# rewrite the same commit is a8802eb (docs/evidence/history_rewrite/commit-map.txt)
+D55=a8802eb43221c676ce0688cbbb75ef7aa3e4d296
 CLONE=$(git rev-parse --show-toplevel) || exit 1
-WT=$(mktemp -d)/m5a
+WT=$(mktemp -d -p "$HOME")/m5a          # not under /tmp (YoWASP Yosys cannot open /tmp)
 rm -rf "$R"; mkdir -p "$R"
 cd "$CLONE"
-git cat-file -e "$CAND^{commit}" 2>/dev/null || git fetch -q origin grt-r1c-g || exit 1
+for c in $CAND $D55; do git cat-file -e "$c^{commit}" 2>/dev/null || git fetch -q origin || exit 1; done
 git worktree add -q --detach "$WT" "$SHA" || exit 1
 cd "$WT"
 S="$R/summary.txt"
@@ -44,10 +47,10 @@ run baseline       env OUT="$R/baseline_logs" RUN_SIGROK=1 bash verif/baseline/r
 run batch_c_model  bash -c "cd model && python3 test_batch_c.py"
 run imem_proof     bash verif/formal/r1c/run_r1c_formal.sh 8
 run neg_controls   bash verif/formal/r1c/neg_controls.sh 8
-run equiv_ref      bash verif/formal/r1c/equiv_engine_ref.sh
+run equiv_ref      bash verif/formal/r1c/equiv_engine_ref.sh $D55
 run compat_r1cref  bash verif/formal/r1c/compat_r1cref.sh
 echo "--- post-run tree (sigrok rewrites only the path line of verif/sigrok/out/*.txt)" >> "$S"
 git status --porcelain >> "$S"
 git diff --stat -- verif/sigrok/out >> "$S"
-cd "$CLONE"; git worktree remove --force "$WT"
+cd "$CLONE"; git worktree remove --force "$WT"; rmdir "$(dirname "$WT")"
 tail -12 "$S"
