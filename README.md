@@ -125,6 +125,50 @@ API, the ready-made drivers and how to add a protocol that does not exist yet.
 | GPIO expander: 74HC595 + 74HC165 chains | [shift_io.asm](programs/shift_io.asm) | 16 | 595 / 165 chain models (2 chips each): latch only at group end, inputs loaded per group; sigrok `spi` |
 | Wiegand receiver (timestamped bits) | [wiegand_rx.asm](programs/wiegand_rx.asm) | 15 | frames split by the shared timestamp; parity checked; sigrok `wiegand`; loopback from `wiegand_tx.asm` |
 
+### The competition's protocol list
+
+| Asked for in the brief | Status | Program(s) |
+|---|---|---|
+| UART | supported: TX, RX, parity, RS-485 driver enable, 9-bit multidrop | `uart_*.asm`, `uart9_*.asm` |
+| SPI | supported: controller modes 0-3 with CS, streaming, target, 3-wire | `spi_*.asm` |
+| I2C | supported: controller (100 / 400 kHz, clock stretching), target, SMBus with PEC | `i2c_*.asm` |
+| USB low speed (stretch goal) | supported: TX and RX at 1.5 Mbit/s, NRZI and bit stuffing in hardware; CRC16 by the host | `usb_ls_*.asm` |
+| 10 Mbit Ethernet (stretch goal) | **not supported** (see below) | |
+| JTAG | supported | `jtag.asm` |
+| SWD | supported | `bidir_shift.asm` |
+| PS/2 | supported: device to host and host to device | `ps2_rx.asm`, `ps2_tx.asm` |
+| CAN bus | supported: TX with arbitration and ACK check, listen-only monitor (with hardware destuffing); stuffing and CRC-15 on TX by the host; no error frames or counters | `can_*.asm` |
+
+### Rates at 30 MHz
+
+Upper bounds from each program's ticks per bit with CLKDIV = 1 (one tick per clock); the
+settings used in the tests are lower and are given in the tests and in [docs/isa.md §10](docs/isa.md).
+
+| Protocol | Ticks per bit | Upper bound at 30 MHz | Common settings |
+|---|---|---|---|
+| UART, LIN, Modbus RTU, HDLC | 8 | 3.75 Mbit/s | 9600 baud to 1 Mbaud |
+| SPI controller | 4 (SCK = tick / 4) | 7.5 MHz SCK | 1 to 5 MHz |
+| I2C controller | 18 per SCL period | 1.67 MHz SCL | 100 kHz, 400 kHz, 1 MHz |
+| Manchester, line coder | 2 | 15 Mbit/s | |
+| CAN | 10 | 3 Mbit/s | 125 kbit/s to 1 Mbit/s |
+| USB low speed | 8 | fixed 1.5 Mbit/s | 1.5 Mbit/s |
+
+A continuous stream is limited by the host link and the 4-deep FIFOs: about 1 Mbit/s of
+payload at 30 MHz (frames that fit in the FIFOs go at the full line rate).
+
+### Not supported, and why
+
+| Protocol | Why not |
+|---|---|
+| 10BASE-T Ethernet | 10 Mbit/s Manchester needs 50 ns half bits, 1.5 clocks at 30 MHz: the fractional divider can only approximate it with a 33 ns jitter step, and receiving needs several samples per half bit (60 MHz or more). A 1,518-byte frame also needs about 1.2 MB/s through the host link and FIFOs. It also needs link pulses and an analog magnetics interface. |
+| USB full speed (12 Mbit/s) and faster | same sampling limit (2.5 clocks per bit at 30 MHz); differential receivers are analog |
+| CAN FD data phase | CRC-17 / CRC-21 are wider than the 16-bit CRC unit, and the 2 to 8 Mbit/s data phase is beyond the receive sampling budget |
+| Ethernet MII / RMII, SDIO high speed, MIPI, HDMI / DVI, PCIe | clock rates of 25 MHz to GHz, or analog differential signalling |
+| Protocols with CRC-32 in hardware | the CRC unit is 1 to 16 bits; the host computes wider CRCs (as for USB CRC16 and HDLC FCS-16 today) |
+| A full CAN node (error frames, error counters, retransmission) | not written: 32 instructions and two 16-bit scratch registers are not enough for counting frame bits, a run length and the next bit together |
+| Analog-level interfaces (RS-232 levels, RS-485, CAN, current loops) | need the usual external transceivers; the logic side is supported |
+| The 20 flexibility-trial candidates | deliberately not written yet: three are drawn after the design freeze and written under fixed rules ([docs/flexibility_trial.md](docs/flexibility_trial.md)) |
+
 Flexibility highlights:
 
 - **One program, several protocols**: SWD and MDIO both run `bidir_shift.asm`; MIDI is the UART
@@ -267,6 +311,22 @@ Details: [docs/m5_confirm_gds.md](docs/m5_confirm_gds.md), [docs/m5_headroom.md]
 Layout picture below: from an earlier run (the flip-flop memory design).
 
 ![Layout](docs/layout.jpg)
+
+## Competition checklist
+
+| The brief asks for | Where it is |
+|---|---|
+| Public repository, open source | this repository, Apache-2.0 |
+| IHP CMOS5L via Tiny Tapeout, 8x4 tiles, `rst_n` to a known state | `info.yaml`, `src/project.v` |
+| RTL | `src/` |
+| Tests | `test/` (full chip over SPI, also gate level), `verif/` (lockstep, random, formal, coverage, mutation, sigrok, SDF), `model/` |
+| Passing GDS and precheck from the Tiny Tapeout flow | CI run 49976671319 (evidence of record), confirmed on `main` by run 50306161965; [docs/freeze_report.md](docs/freeze_report.md) |
+| Gate-level simulation (recommended) | CI `gl_test` 10/10, plus routed SDF simulation at 3 corners ([docs/verification.md](docs/verification.md)) |
+| Architecture and instruction set documentation | [docs/isa.md](docs/isa.md), block diagram above |
+| Reprogrammable after fabrication, with the software side | programs are loaded over SPI; assembler `model/asm.py`, host library `host/`, browser playground `playground/` |
+| Example programs | `programs/` (54 programs), `examples/` (runnable scripts), playground presets |
+| Write-up of the verification approach | [docs/writeup.md](docs/writeup.md), [docs/verification.md](docs/verification.md) |
+| Description of AI tools used and how | [docs/writeup.md](docs/writeup.md) section 9 |
 
 ## Credits
 
