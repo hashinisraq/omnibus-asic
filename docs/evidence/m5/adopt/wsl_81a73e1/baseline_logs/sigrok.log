@@ -1,0 +1,32 @@
+PASS  uart_tx          
+PASS  uart_rx          
+PASS  uart_parity      
+PASS  spi_modes        
+PASS  i2c              
+PASS  jtag             
+PASS  swd              
+PASS  mdio             
+LIMIT ps2              decoder limit, first frame matched (see source comment)
+PASS  onewire          
+PASS  nec_ir           
+PASS  usb              
+PASS  usb_line_coder   
+PASS  can              
+PASS  ws2812           
+LIMIT dmx512           decoder limit, first frame matched (see source comment)
+PASS  lin              
+PASS  midi             
+PASS  modbus           
+PASS  wiegand          
+PASS  dali             
+PASS  i2s              
+PASS  pwm              
+PASS  microwire        
+PASS  rc5              
+PASS  uart9_tx         
+PASS  i2s_rx_stimulus  
+LIMIT dmx512_rx_stimulus decoder limit, first frame matched (see source comment)
+PASS  wiegand_rx_stimulus 
+PASS  spi_3wire        
+PASS  shift_io         
+28 of 31 decoded and matched, 3 decoder limit, 0 failed

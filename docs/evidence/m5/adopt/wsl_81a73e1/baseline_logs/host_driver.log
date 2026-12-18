@@ -1,0 +1,10 @@
+PASS  test_pin_names_and_divider
+PASS  test_debug_exec_and_readback
+PASS  test_irq_api
+PASS  test_timestamp_api
+PASS  test_uart_tx_and_rx
+PASS  test_spi_controller_all_modes
+PASS  test_i2c_controller_register_access
+PASS  test_three_drivers_at_once
+PASS  test_generic_load_any_program
+PASS  test_examples_run

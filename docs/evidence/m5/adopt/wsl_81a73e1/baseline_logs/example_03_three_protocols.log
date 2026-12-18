@@ -1,0 +1,3 @@
+UART  : b'3 engines'
+I2C   : device memory 0x00..0x01 = cafe
+SPI   : sent 9f 00 00, read ffffff

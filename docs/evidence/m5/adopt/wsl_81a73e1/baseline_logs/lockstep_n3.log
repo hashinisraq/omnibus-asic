@@ -1,0 +1,327 @@
+rm -f results.xml
+mkdir -p sim_build
+/usr/bin/iverilog -o sim_build/sim.vvp -s pe_core -g2012 -g2005 -Ppe_core.N=3 -f sim_build/cmds.f  /home/hashinisraq/tmp.KFtt3hAcio/m5a/verif/../src/pe_core.v /home/hashinisraq/tmp.KFtt3hAcio/m5a/verif/../src/pe_engine.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_core COCOTB_TESTCASE=  COCOTB_TOPLEVEL=pe_core TOPLEVEL_LANG=verilog       \
+	 /usr/bin/vvp -m /home/hashinisraq/venv/lib/python3.12/site-packages/cocotb/libs/libcocotbvpi_icarus.so   sim_build/sim.vvp   
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/home/hashinisraq/venv/lib/python3.12/site-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /home/hashinisraq/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1797596216
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /home/hashinisraq/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_core.test_uart_tx (1/41)
+ 25125.00ns INFO     cocotb.pe_core                     UART TX ok, 2510 cycles in lockstep
+ 25125.00ns INFO     cocotb.regression                  test_core.test_uart_tx passed
+ 25125.00ns INFO     cocotb.regression                  running test_core.test_spi_mode0_loopback (2/41)
+ 40240.00ns INFO     cocotb.regression                  test_core.test_spi_mode0_loopback passed
+ 40240.00ns INFO     cocotb.regression                  running test_core.test_crc8_smbus (3/41)
+ 42355.00ns INFO     cocotb.regression                  test_core.test_crc8_smbus passed
+ 42355.00ns INFO     cocotb.regression                  running test_core.test_flags_and_debug (4/41)
+ 42650.00ns INFO     cocotb.regression                  test_core.test_flags_and_debug passed
+ 42650.00ns INFO     cocotb.regression                  running test_core.test_uart_rx (5/41)
+ 75465.00ns INFO     cocotb.regression                  test_core.test_uart_rx passed
+ 75465.00ns INFO     cocotb.regression                  running test_core.test_i2c_controller (6/41)
+111860.01ns INFO     cocotb.pe_core                     I2C stretch=0: write+read ok, 3637 cycles lockstep
+148680.01ns INFO     cocotb.pe_core                     I2C stretch=25: write+read ok, 7316 cycles lockstep
+148680.01ns INFO     cocotb.regression                  test_core.test_i2c_controller passed
+148680.01ns INFO     cocotb.regression                  running test_core.test_spi_modes_with_cs (7/41)
+173875.01ns INFO     cocotb.pe_core                     SPI mode 0 + CS ok
+199075.01ns INFO     cocotb.pe_core                     SPI mode 1 + CS ok
+224275.01ns INFO     cocotb.pe_core                     SPI mode 2 + CS ok
+249475.01ns INFO     cocotb.pe_core                     SPI mode 3 + CS ok
+249475.01ns INFO     cocotb.regression                  test_core.test_spi_modes_with_cs passed
+249475.01ns INFO     cocotb.regression                  running test_core.test_jtag_idcode (8/41)
+256390.01ns INFO     cocotb.regression                  test_core.test_jtag_idcode passed
+256390.01ns INFO     cocotb.regression                  running test_core.test_ws2812 (9/41)
+296525.01ns INFO     cocotb.regression                  test_core.test_ws2812 passed
+296525.01ns INFO     cocotb.regression                  running test_core.test_concurrent_uart_and_i2c (10/41)
+                                                            Engine 0 = UART TX (uo[0]), engine 1 = I2C controller (uio[0]=SDA, uio[1]=SCL),
+416930.01ns INFO     cocotb.pe_core                     UART + I2C concurrently: 1572 cycles with both buses active
+416930.01ns INFO     cocotb.regression                  test_core.test_concurrent_uart_and_i2c passed
+416930.01ns INFO     cocotb.regression                  running test_core.test_swd (11/41)
+477165.01ns INFO     cocotb.regression                  test_core.test_swd passed
+477165.01ns INFO     cocotb.regression                  running test_core.test_mdio (12/41)
+527400.01ns INFO     cocotb.regression                  test_core.test_mdio passed
+527400.01ns INFO     cocotb.regression                  running test_core.test_ps2_rx (13/41)
+554025.01ns INFO     cocotb.regression                  test_core.test_ps2_rx passed
+554025.01ns INFO     cocotb.regression                  running test_core.test_onewire_read_rom (14/41)
+794410.01ns INFO     cocotb.regression                  test_core.test_onewire_read_rom passed
+794410.01ns INFO     cocotb.regression                  running test_core.test_spi_target (15/41)
+802795.01ns INFO     cocotb.regression                  test_core.test_spi_target passed
+802795.01ns INFO     cocotb.regression                  running test_core.test_nec_ir_loopback (16/41)
+1283110.01ns INFO     cocotb.regression                  test_core.test_nec_ir_loopback passed
+1283110.01ns INFO     cocotb.regression                  running test_core.test_manchester_loopback (17/41)
+1318335.02ns INFO     cocotb.regression                  test_core.test_manchester_loopback passed
+1318335.02ns INFO     cocotb.regression                  running test_core.test_uart_parity_and_rs485 (18/41)
+1383340.02ns INFO     cocotb.regression                  test_core.test_uart_parity_and_rs485 passed
+1383340.02ns INFO     cocotb.regression                  running test_core.test_smbus_pec (19/41)
+1425735.02ns INFO     cocotb.pe_core                     SMBus PEC write/read ok (PEC 0x47), 4237 cycles lockstep
+1425735.02ns INFO     cocotb.regression                  test_core.test_smbus_pec passed
+1425735.02ns INFO     cocotb.regression                  running test_core.test_i2c_target (20/41)
+1726130.02ns INFO     cocotb.pe_core                     I2C target: write, read with repeated START, NACKed address ok, 30037 cycles lockstep
+1726130.02ns INFO     cocotb.regression                  test_core.test_i2c_target passed
+1726130.02ns INFO     cocotb.regression                  running test_core.test_usb_ls_tx (21/41)
+1766475.02ns INFO     cocotb.pe_core                     USB LS: DATA0 (stuffed) + ACK packets decoded, 4032 cycles lockstep
+1766475.02ns INFO     cocotb.regression                  test_core.test_usb_ls_tx passed
+1766475.02ns INFO     cocotb.regression                  running test_core.test_can (22/41)
+1856970.02ns INFO     cocotb.pe_core                     CAN ack: ok ([65535]), 9047 cycles lockstep
+1947470.02ns INFO     cocotb.pe_core                     CAN noack: ok ([65534]), 18094 cycles lockstep
+2037970.02ns INFO     cocotb.pe_core                     CAN arb: ok ([39]), 27141 cycles lockstep
+2037970.02ns INFO     cocotb.regression                  test_core.test_can passed
+2037970.02ns INFO     cocotb.regression                  running test_core.test_linecode_usb_hdlc_manchester (23/41)
+2064355.02ns INFO     cocotb.pe_core                     line coder: USB LS TX (NRZI + stuffing) and RX (decode + destuff) ok
+2094795.02ns INFO     cocotb.pe_core                     line coder: HDLC TX/RX (zero insertion, flags) ok
+2100885.02ns INFO     cocotb.pe_core                     line coder: Manchester TX ok, 6283 cycles lockstep
+2100885.02ns INFO     cocotb.regression                  test_core.test_linecode_usb_hdlc_manchester passed
+2100885.02ns INFO     cocotb.regression                  running test_core.test_linecode_can_destuff (24/41)
+2191340.02ns INFO     cocotb.pe_core                     line coder: CAN RX destuffing ok, 9043 cycles lockstep
+2191340.02ns INFO     cocotb.regression                  test_core.test_linecode_can_destuff passed
+2191340.02ns INFO     cocotb.regression                  running test_core.test_fifo_edge_cases (25/41)
+                                                            PUSH / PULL at the FIFO limits: block stalls, noblock drops (RX) or copies X (TX),
+2211875.02ns INFO     cocotb.pe_core                     FIFO edge cases ok, 2039 cycles lockstep
+2211875.02ns INFO     cocotb.regression                  test_core.test_fifo_edge_cases passed
+2211875.02ns INFO     cocotb.regression                  running test_core.test_phase3_protocols (26/41)
+                                                            DMX512, LIN, Modbus RTU (CRC appended by the engine), Wiegand, DALI, I2S, PWM,
+2333580.02ns INFO     cocotb.pe_core                     phase 3 protocols ok, 12141 cycles lockstep
+2333580.02ns INFO     cocotb.regression                  test_core.test_phase3_protocols passed
+2333580.02ns INFO     cocotb.regression                  running test_core.test_batch_c_protocols (27/41)
+                                                            Batch C: BMC TX/RX, I2S RX, UART 9-bit multidrop TX/RX, PS/2 host-to-device,
+2399835.03ns INFO     cocotb.pe_core                     batch C protocols ok, 6602 cycles lockstep
+2399835.03ns INFO     cocotb.regression                  test_core.test_batch_c_protocols passed
+2399835.03ns INFO     cocotb.regression                  running test_core.test_random_lockstep (28/41)
+                                                            Random programs + random config + random pins + random host traffic on all
+2431160.03ns INFO     cocotb.pe_core                     seed 0: 3000 cycles ok
+2462490.03ns INFO     cocotb.pe_core                     seed 1: 3000 cycles ok
+2493820.03ns INFO     cocotb.pe_core                     seed 2: 3000 cycles ok
+2525150.03ns INFO     cocotb.pe_core                     seed 3: 3000 cycles ok
+2556480.03ns INFO     cocotb.pe_core                     seed 4: 3000 cycles ok
+2587810.03ns INFO     cocotb.pe_core                     seed 5: 3000 cycles ok
+2619140.03ns INFO     cocotb.pe_core                     seed 6: 3000 cycles ok
+2650470.03ns INFO     cocotb.pe_core                     seed 7: 3000 cycles ok
+2681800.03ns INFO     cocotb.pe_core                     seed 8: 3000 cycles ok
+2713130.03ns INFO     cocotb.pe_core                     seed 9: 3000 cycles ok
+2744460.03ns INFO     cocotb.pe_core                     seed 10: 3000 cycles ok
+2775790.03ns INFO     cocotb.pe_core                     seed 11: 3000 cycles ok
+2775790.03ns INFO     cocotb.pe_core                     random lockstep: 12 seeds, 37560 cycles total, 0 mismatches
+2775790.03ns INFO     cocotb.regression                  test_core.test_random_lockstep passed
+2775790.03ns INFO     cocotb.regression                  running test_core.test_global_regs_reset_flags_levels (29/41)
+                                                            Reset values, not-yet-implemented addresses, FLAGS W1S/W1C, TX/RX levels.
+2776335.03ns INFO     cocotb.pe_core                     global registers: reset values, flags, levels, TXF_OVF, RXF_UDF ok
+2776335.03ns INFO     cocotb.regression                  test_core.test_global_regs_reset_flags_levels passed
+2776335.03ns INFO     cocotb.regression                  running test_core.test_global_flag_priority (30/41)
+                                                            An engine flag write wins over a host W1S/W1C of the same flag in the same cycle.
+2776520.03ns INFO     cocotb.pe_core                     flag priority (host first, engines after) ok
+2776520.03ns INFO     cocotb.regression                  test_core.test_global_flag_priority passed
+2776520.03ns INFO     cocotb.regression                  running test_core.test_global_bad_cmd (31/41)
+                                                            Every BAD_CMD condition sets ERR[7]; legal / not-yet-used accesses do not.
+2777085.03ns INFO     cocotb.pe_core                     BAD_CMD conditions ok
+2777085.03ns INFO     cocotb.regression                  test_core.test_global_bad_cmd passed
+2777085.03ns INFO     cocotb.regression                  running test_core.test_global_err_w1c_and_push_drop (32/41)
+                                                            ERR W1C with event-wins, read-only bit, PUSH_DROP suppressed by a same-cycle restart,
+2778070.03ns INFO     cocotb.pe_core                     ERR W1C, PUSH_DROP/restart, SPI_ABORT, status bit 12 ok
+2778070.03ns INFO     cocotb.regression                  test_core.test_global_err_w1c_and_push_drop passed
+2778070.03ns INFO     cocotb.regression                  running test_core.test_random_global (33/41)
+                                                            Constrained random with the Step 1 host traffic added: WR_GLB/RD_GLB to any address,
+2809395.03ns INFO     cocotb.pe_core                     global seed 0: 3000 cycles ok, ERR=0x00f9
+2840725.03ns INFO     cocotb.pe_core                     global seed 1: 3000 cycles ok, ERR=0x00f3
+2872055.03ns INFO     cocotb.pe_core                     global seed 2: 3000 cycles ok, ERR=0x00e3
+2903385.03ns INFO     cocotb.pe_core                     global seed 3: 3000 cycles ok, ERR=0x009c
+2934715.03ns INFO     cocotb.pe_core                     global seed 4: 3000 cycles ok, ERR=0x00bf
+2966045.03ns INFO     cocotb.pe_core                     global seed 5: 3000 cycles ok, ERR=0x0024
+2997375.03ns INFO     cocotb.pe_core                     global seed 6: 3000 cycles ok, ERR=0x00d4
+3028705.03ns INFO     cocotb.pe_core                     global seed 7: 3000 cycles ok, ERR=0x0044
+3028705.03ns INFO     cocotb.pe_core                     random global: 8 seeds, 25040 cycles total, 0 mismatches
+3028705.03ns INFO     cocotb.pe_core                     timestamp coverage: {'rd_ts_div': 612, 'rd_ts': 1310, 'in_ts': 348, 'wr_ts_div': 340, 'wr_ts': 21}
+3028705.03ns INFO     cocotb.regression                  test_core.test_random_global passed
+3028705.03ns INFO     cocotb.regression                  running test_core.test_pin_scenarios (34/41)
+                                                            Replays every scenario of model/test_pin_ownership.py op for op against the RTL. The
+3028870.03ns INFO     cocotb.pe_core                     test_allow_change_alone_sets_no_denied: 14 cycles, RTL == model
+3029040.03ns INFO     cocotb.pe_core                     test_allow_grant_creates_conflict_one_cycle_later: 14 cycles, RTL == model
+3029220.03ns INFO     cocotb.pe_core                     test_conflict_any_and_status: 15 cycles, RTL == model
+3029400.03ns INFO     cocotb.pe_core                     test_conflict_wins_over_clear_and_w1c_selective: 15 cycles, RTL == model
+3029780.03ns INFO     cocotb.pe_core                     test_denied_by_stalled_side_set: 35 cycles, RTL == model
+3029980.03ns INFO     cocotb.pe_core                     test_denied_drive: 17 cycles, RTL == model
+3030360.03ns INFO     cocotb.pe_core                     test_denied_on_release_cycle: 35 cycles, RTL == model
+3030630.03ns INFO     cocotb.pe_core                     test_denied_on_restart_cycle: 24 cycles, RTL == model
+3030760.03ns INFO     cocotb.pe_core                     test_denied_wins_over_clear: 10 cycles, RTL == model
+3030970.03ns INFO     cocotb.pe_core                     test_raw_readback_vs_effective: 18 cycles, RTL == model
+3031140.03ns INFO     cocotb.pe_core                     test_release_only_selected_engine_and_restart_keeps: 14 cycles, RTL == model
+3031390.03ns INFO     cocotb.pe_core                     test_release_wins_and_clears: 22 cycles, RTL == model
+3031500.03ns INFO     cocotb.pe_core                     test_reset_values: 8 cycles, RTL == model
+3032080.03ns INFO     cocotb.pe_core                     test_restart_keeps_uart_idle_high: 55 cycles, RTL == model
+3032480.03ns INFO     cocotb.pe_core                     test_value_and_oe_ownership_independent: 37 cycles, RTL == model
+3032480.03ns INFO     cocotb.pe_core                     pin scenarios: 15 replayed, 0 mismatches
+3032480.03ns INFO     cocotb.regression                  test_core.test_pin_scenarios passed
+3032480.03ns INFO     cocotb.regression                  running test_core.test_ts_scenarios (35/41)
+                                                            Replays every scenario of model/test_ts.py (Step 3b timestamp, spec 9.6) against the RTL,
+3446925.03ns INFO     cocotb.pe_core                     test_capture_window_fractional_dividers: 84 run(s), RTL == model
+3447185.03ns INFO     cocotb.pe_core                     test_div_write_in_tick_cycle_wins: 1 run(s), RTL == model
+3447355.03ns INFO     cocotb.pe_core                     test_engine_restart_and_ctrl_leave_ts_alone: 1 run(s), RTL == model
+3447815.03ns INFO     cocotb.pe_core                     test_exec_in_ts_samples_exec_cycle: 1 run(s), RTL == model
+3448055.03ns INFO     cocotb.pe_core                     test_in_ts_in_div_write_cycle_reads_old_ts: 1 run(s), RTL == model
+3452315.03ns INFO     cocotb.pe_core                     test_packing_shift_dirs_and_crc_snoop: 4 run(s), RTL == model
+3468495.03ns INFO     cocotb.pe_core                     test_reset_rate_and_readback: 1 run(s), RTL == model
+3468965.03ns INFO     cocotb.pe_core                     test_stalled_in_ts_samples_on_completion: 1 run(s), RTL == model
+3489075.03ns INFO     cocotb.pe_core                     test_three_engines_one_ctrl_capture_identical: 4 run(s), RTL == model
+3489285.03ns INFO     cocotb.pe_core                     test_ts_write_is_bad_cmd_and_changes_nothing: 1 run(s), RTL == model
+4144715.03ns INFO     cocotb.pe_core                     test_wrap_at_ffff: 1 run(s), RTL == model
+4144715.03ns INFO     cocotb.pe_core                     timestamp scenarios: 11 replayed, 110924 cycles, 0 mismatches
+4144715.03ns INFO     cocotb.regression                  test_core.test_ts_scenarios passed
+4144715.03ns INFO     cocotb.regression                  running test_core.test_irq_scenarios (36/41)
+                                                            Replays every scenario of model/test_irq.py against the RTL, cycle for cycle, with the
+4145510.04ns INFO     cocotb.pe_core                     test_err_en_aggregates_every_err_source: 1 run(s), RTL == model
+4145600.04ns INFO     cocotb.pe_core                     test_irq_cfg_register_and_restart_keeps_it: 1 run(s), RTL == model
+4145770.04ns INFO     cocotb.pe_core                     test_irq_out_latency_mask_and_w1c: 1 run(s), RTL == model
+4145930.04ns INFO     cocotb.pe_core                     test_irq_per_engine_and_w1c_independent: 1 run(s), RTL == model
+4146850.04ns INFO     cocotb.pe_core                     test_manchester_violation_irq_ack_without_restart: 1 run(s), RTL == model
+4147080.04ns INFO     cocotb.pe_core                     test_pin11_conflict_suppressed_while_routed: 1 run(s), RTL == model
+4147540.04ns INFO     cocotb.pe_core                     test_pin11_routing_exact_cycles_both_polarities: 2 run(s), RTL == model
+4147730.04ns INFO     cocotb.pe_core                     test_pin11_routing_with_err_en_and_live_driver: 1 run(s), RTL == model
+4147870.04ns INFO     cocotb.pe_core                     test_restart_clears_and_cancels_the_event: 1 run(s), RTL == model
+4148000.04ns INFO     cocotb.pe_core                     test_set_wins_over_w1c: 1 run(s), RTL == model
+4148920.04ns INFO     cocotb.pe_core                     test_stuff_error_irq_ack_without_restart: 1 run(s), RTL == model
+4148920.04ns INFO     cocotb.pe_core                     irq scenarios: 11 replayed, 385 cycles, 0 mismatches
+4148920.04ns INFO     cocotb.regression                  test_core.test_irq_scenarios passed
+4148920.04ns INFO     cocotb.regression                  running test_core.test_random_pins (37/41)
+                                                            Constrained random aimed at pin ownership: random programs on all engines with random
+4180245.04ns INFO     cocotb.pe_core                     pin seed 0: 3000 cycles ok, PIN_CONFLICT=0x0000 ERR=0x0070
+4211575.04ns INFO     cocotb.pe_core                     pin seed 1: 3000 cycles ok, PIN_CONFLICT=0x0000 ERR=0x0040
+4242905.04ns INFO     cocotb.pe_core                     pin seed 2: 3000 cycles ok, PIN_CONFLICT=0x0000 ERR=0x4060
+4274235.04ns INFO     cocotb.pe_core                     pin seed 3: 3000 cycles ok, PIN_CONFLICT=0x1800 ERR=0x6810
+4305565.04ns INFO     cocotb.pe_core                     pin seed 4: 3000 cycles ok, PIN_CONFLICT=0x0000 ERR=0x3070
+4336895.04ns INFO     cocotb.pe_core                     pin seed 5: 3000 cycles ok, PIN_CONFLICT=0x0000 ERR=0x2060
+4368225.04ns INFO     cocotb.pe_core                     pin seed 6: 3000 cycles ok, PIN_CONFLICT=0x0000 ERR=0x3072
+4399555.04ns INFO     cocotb.pe_core                     pin seed 7: 3000 cycles ok, PIN_CONFLICT=0x100e ERR=0x6810
+4399555.04ns INFO     cocotb.pe_core                     random pins: 8 seeds, 25040 cycles total, 0 mismatches
+4399555.04ns INFO     cocotb.pe_core                       cov allow.creates_conflict                        33
+4399555.04ns INFO     cocotb.pe_core                       cov allow.grants_owned_pin                        163
+4399555.04ns INFO     cocotb.pe_core                       cov allow.removes_conflict                        30
+4399555.04ns INFO     cocotb.pe_core                       cov allow.revokes_owned_pin                       176
+4399555.04ns INFO     cocotb.pe_core                       cov allow.write                                   1432
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin10                                173
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin11                                165
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin12                                346
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin13                                287
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin14                                133
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin15                                51
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin16                                164
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin17                                110
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin18                                6
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin19                                39
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin5                                 333
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin6                                 366
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin7                                 429
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin8                                 244
+4399555.04ns INFO     cocotb.pe_core                       cov conflict.pin9                                 179
+4399555.04ns INFO     cocotb.pe_core                       cov conflict_w1c                                  810
+4399555.04ns INFO     cocotb.pe_core                       cov conflict_w1c.clears_set_bit                   106
+4399555.04ns INFO     cocotb.pe_core                       cov conflict_w1c.clears_stale_bit                 74
+4399555.04ns INFO     cocotb.pe_core                       cov conflict_w1c.vs_present_conflict              42
+4399555.04ns INFO     cocotb.pe_core                       cov denied.eng0                                   97
+4399555.04ns INFO     cocotb.pe_core                       cov denied.eng1                                   82
+4399555.04ns INFO     cocotb.pe_core                       cov denied.eng2                                   96
+4399555.04ns INFO     cocotb.pe_core                       cov err_w1c                                       415
+4399555.04ns INFO     cocotb.pe_core                       cov err_w1c.pin_denied_cleared                    210
+4399555.04ns INFO     cocotb.pe_core                       cov err_w1c.pin_denied_same_cycle_event           25
+4399555.04ns INFO     cocotb.pe_core                       cov exec_drive.pin_denied                         42
+4399555.04ns INFO     cocotb.pe_core                       cov irq.route_off                                 97
+4399555.04ns INFO     cocotb.pe_core                       cov irq.route_on                                  98
+4399555.04ns INFO     cocotb.pe_core                       cov irq.routed_cycles                             6602
+4399555.04ns INFO     cocotb.pe_core                       cov irq.routed_pin11_drive_denied                 37
+4399555.04ns INFO     cocotb.pe_core                       cov irq.w1c                                       493
+4399555.04ns INFO     cocotb.pe_core                       cov irq.w1c_cleared                               19
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng0.owned.restart0                   149
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng0.owned.restart1                   66
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng0.same_cycle_drive                 28
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng0.unowned.restart0                 235
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng0.unowned.restart1                 94
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng0.with_pin_denied                  1
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng1.owned.restart0                   152
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng1.owned.restart1                   58
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng1.same_cycle_drive                 48
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng1.unowned.restart0                 277
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng1.unowned.restart1                 132
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng1.with_pin_denied                  2
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng2.owned.restart0                   148
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng2.owned.restart1                   61
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng2.same_cycle_drive                 28
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng2.unowned.restart0                 240
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng2.unowned.restart1                 113
+4399555.04ns INFO     cocotb.pe_core                       cov release.eng2.with_pin_denied                  1
+4399555.04ns INFO     cocotb.pe_core                     cross coverage: 53 required bins hit
+4399555.04ns INFO     cocotb.regression                  test_core.test_random_pins passed
+4399555.04ns INFO     cocotb.regression                  running test_core.test_exec_step_enabled_bad_cmd (38/41)
+                                                            EXEC / STEP to an enabled engine (host rule violation): BAD_CMD is set and the
+4401170.04ns INFO     cocotb.pe_core                     EXEC/STEP to enabled engines: BAD_CMD set, command executes, RTL == model
+4401170.04ns INFO     cocotb.regression                  test_core.test_exec_step_enabled_bad_cmd passed
+4401170.04ns INFO     cocotb.regression                  running test_core.test_random_exec_enabled (39/41)
+                                                            Constrained random: random programs with random (fractional) dividers on all engines,
+4432495.04ns INFO     cocotb.pe_core                     exec-enabled seed 0: 3000 cycles ok
+4463825.04ns INFO     cocotb.pe_core                     exec-enabled seed 1: 3000 cycles ok
+4495155.04ns INFO     cocotb.pe_core                     exec-enabled seed 2: 3000 cycles ok
+4526485.04ns INFO     cocotb.pe_core                     exec-enabled seed 3: 3000 cycles ok
+4557815.04ns INFO     cocotb.pe_core                     exec-enabled seed 4: 3000 cycles ok
+4589145.04ns INFO     cocotb.pe_core                     exec-enabled seed 5: 3000 cycles ok
+4620475.04ns INFO     cocotb.pe_core                     exec-enabled seed 6: 3000 cycles ok
+4651805.04ns INFO     cocotb.pe_core                     exec-enabled seed 7: 3000 cycles ok
+4651805.04ns INFO     cocotb.pe_core                     random EXEC/STEP to enabled engines: 8 seeds, 25040 cycles, 0 mismatches
+4651805.04ns INFO     cocotb.regression                  test_core.test_random_exec_enabled passed
+4651805.04ns INFO     cocotb.regression                  running test_core.test_release_only_engines_0_to_2 (40/41)
+                                                            CTRL[10:8] release engines 0..2 only: with N = 4 (non-silicon build), CTRL[11] and the
+4651970.04ns INFO     cocotb.pe_core                     release limited to engines 0..2 (N = 3)
+4651970.04ns INFO     cocotb.regression                  test_core.test_release_only_engines_0_to_2 passed
+4651970.04ns INFO     cocotb.regression                  running test_core.test_push_drop_per_engine (41/41)
+                                                            PUSH_DROP for every engine: engine k (k < 3) sets only ERR[8+k]; a restart of engine k
+4657095.04ns INFO     cocotb.pe_core                     PUSH_DROP per engine ok (N = 3)
+4657095.04ns INFO     cocotb.regression                  test_core.test_push_drop_per_engine passed
+4657095.04ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                        ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *******************************************************************************************************
+                                                        ** test_core.test_uart_tx                          PASS       25125.00           0.56      44485.57  **
+                                                        ** test_core.test_spi_mode0_loopback               PASS       15115.00           0.35      43697.42  **
+                                                        ** test_core.test_crc8_smbus                       PASS        2115.00           0.05      45323.03  **
+                                                        ** test_core.test_flags_and_debug                  PASS         295.00           0.01      41723.36  **
+                                                        ** test_core.test_uart_rx                          PASS       32815.00           0.73      45102.25  **
+                                                        ** test_core.test_i2c_controller                   PASS       73215.00           1.77      41309.12  **
+                                                        ** test_core.test_spi_modes_with_cs                PASS      100795.00           2.55      39543.68  **
+                                                        ** test_core.test_jtag_idcode                      PASS        6915.00           0.19      36150.59  **
+                                                        ** test_core.test_ws2812                           PASS       40135.00           1.10      36362.21  **
+                                                        ** test_core.test_concurrent_uart_and_i2c          PASS      120405.00           3.25      37040.71  **
+                                                        ** test_core.test_swd                              PASS       60235.00           1.55      38960.04  **
+                                                        ** test_core.test_mdio                             PASS       50235.00           1.31      38297.48  **
+                                                        ** test_core.test_ps2_rx                           PASS       26625.00           0.65      40805.28  **
+                                                        ** test_core.test_onewire_read_rom                 PASS      240385.00           5.64      42611.69  **
+                                                        ** test_core.test_spi_target                       PASS        8385.00           0.21      40373.71  **
+                                                        ** test_core.test_nec_ir_loopback                  PASS      480315.00          12.33      38963.74  **
+                                                        ** test_core.test_manchester_loopback              PASS       35225.00           0.94      37288.60  **
+                                                        ** test_core.test_uart_parity_and_rs485            PASS       65005.00           1.67      38967.91  **
+                                                        ** test_core.test_smbus_pec                        PASS       42395.00           1.11      38120.28  **
+                                                        ** test_core.test_i2c_target                       PASS      300395.00           6.97      43073.46  **
+                                                        ** test_core.test_usb_ls_tx                        PASS       40345.00           0.97      41548.03  **
+                                                        ** test_core.test_can                              PASS      271495.00           6.40      42421.55  **
+                                                        ** test_core.test_linecode_usb_hdlc_manchester     PASS       62915.00           1.56      40416.39  **
+                                                        ** test_core.test_linecode_can_destuff             PASS       90455.00           2.07      43797.87  **
+                                                        ** test_core.test_fifo_edge_cases                  PASS       20535.00           0.49      42028.54  **
+                                                        ** test_core.test_phase3_protocols                 PASS      121705.00           2.90      41954.63  **
+                                                        ** test_core.test_batch_c_protocols                PASS       66255.00           1.57      42308.08  **
+                                                        ** test_core.test_random_lockstep                  PASS      375955.00          11.00      34182.33  **
+                                                        ** test_core.test_global_regs_reset_flags_levels   PASS         545.00           0.01      37750.22  **
+                                                        ** test_core.test_global_flag_priority             PASS         185.00           0.00      44781.01  **
+                                                        ** test_core.test_global_bad_cmd                   PASS         565.00           0.01      39306.02  **
+                                                        ** test_core.test_global_err_w1c_and_push_drop     PASS         985.00           0.02      44638.80  **
+                                                        ** test_core.test_random_global                    PASS      250635.00           7.73      32418.70  **
+                                                        ** test_core.test_pin_scenarios                    PASS        3775.00           0.13      28128.81  **
+                                                        ** test_core.test_ts_scenarios                     PASS     1112235.00          29.65      37509.61  **
+                                                        ** test_core.test_irq_scenarios                    PASS        4205.00           0.12      34079.70  **
+                                                        ** test_core.test_random_pins                      PASS      250635.00           8.27      30323.65  **
+                                                        ** test_core.test_exec_step_enabled_bad_cmd        PASS        1615.00           0.04      36003.48  **
+                                                        ** test_core.test_random_exec_enabled              PASS      250635.00           7.43      33749.70  **
+                                                        ** test_core.test_release_only_engines_0_to_2      PASS         165.00           0.00      34376.88  **
+                                                        ** test_core.test_push_drop_per_engine             PASS        5125.00           0.12      42506.55  **
+                                                        *******************************************************************************************************
+                                                        ** TESTS=41 PASS=41 FAIL=0 SKIP=0                           4657095.04         123.46      37721.48  **
+                                                        *******************************************************************************************************
+41 testcases, 0 failed

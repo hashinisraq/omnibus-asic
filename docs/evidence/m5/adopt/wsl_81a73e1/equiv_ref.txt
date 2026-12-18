@@ -1,0 +1,3 @@
+PASS  N=3  Of those cells 8310 are proven and 0 are unproven.
+PASS  N=4  Of those cells 10773 are proven and 0 are unproven.
+reference a8802eb43221c676ce0688cbbb75ef7aa3e4d296 (a8802eb) vs working tree with ref_imem.v, Yosys 0.33 (git sha1 2584903a060)
