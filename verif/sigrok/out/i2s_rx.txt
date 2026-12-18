@@ -1,0 +1,7 @@
+sigrok-cli -I vcd -i /home/claude/omnibus-asic/verif/sigrok/out/i2s_rx.vcd -P i2s:sck=ui4:ws=ui5:sd=ui3 -A i2s=left:right
+i2s-1: Left channel: 00001234
+i2s-1: Right channel: 0000abcd
+i2s-1: Left channel: 00008001
+i2s-1: Right channel: 00007ffe
+i2s-1: Left channel: 00000f0f
+i2s-1: Right channel: 0000f0f0

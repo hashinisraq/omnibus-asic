@@ -1085,6 +1085,111 @@ async def test_phase3_protocols(dut):
     dut._log.info(f"phase 3 protocols ok, {ls.ncycles} cycles lockstep")
 
 
+
+@cocotb.test()
+async def test_batch_c_protocols(dut):
+    """Batch C: BMC TX/RX, I2S RX, UART 9-bit multidrop TX/RX, PS/2 host-to-device,
+    SPI 3-wire, DMX512 RX, 74HC595/165 expander, Wiegand RX: lockstep plus the reference
+    models of protocols.py (same scenarios as model/test_batch_c.py, shorter)."""
+    ls = Lockstep(dut)
+
+    async def setup(loads, mask):
+        await ls.reset()
+        for eng, name, cfg in loads:
+            await ls.load(eng, prog(name), **cfg)
+        await ls.ctrl(mask, mask)
+
+    words = [0xA5C3, 0x0001, 0xFFFF]
+    await setup([(0, "bmc_tx.asm", dict(out_base=5, out_count=1, in_base=5, out_shr=1,
+                                         autopull=1, pull_thresh=16)),
+                 (1, "bmc_rx.asm", dict(in_base=5, jmp_pin=5, in_shr=1, autopush=1,
+                                         push_thresh=16))], 3)
+    lv, rx = await ls_run(ls, 0, [(0, w) for w in words], 900, rx_eng=1)
+    assert P.bmc_decode(lv_bit(lv, 0), 8, 48) == P.words_to_bits(words)
+    assert rx == words, [hex(x) for x in rx]
+
+    smp = [0x1234, 0xABCD, 0x8001, 0x7FFE]
+    await setup([(0, "i2s_rx.asm", dict(in_base=0, in_shr=0, autopush=1, push_thresh=16))], 1)
+    wave = iter(P.i2s_wave(smp, 3))
+
+    def i2s(outs):
+        b, ws, sd = next(wave, (0, 0, 0))
+        return sd | (b << 1) | (ws << 2), 0
+    _, rx = await ls_run(ls, 0, [], (4 * 16 + 10) * 6, dev=i2s, rx_eng=0)
+    assert rx == smp, [hex(x) for x in rx]
+
+    traffic = [0x105, 0x11, 0x107, 0x33, 0x105, 0x44]
+    await setup([(0, "uart9_tx.asm", dict(out_base=5, out_count=1, side_base=5, out_shr=1)),
+                 (1, "uart9_rx.asm", dict(in_base=5, jmp_pin=5, in_shr=1))], 3)
+    await ls.cycle((WR_TXF, 1, 0, 0x105))
+    lv, rx = await ls_run(ls, 0, [(0, w) for w in traffic], 750, rx_eng=1)
+    assert [b for b, _ in P.uart_frames(lv_bit(lv, 0), 8, nbits=9)] == traffic
+    assert rx == P.multidrop_filter(traffic, 5) == [0x105, 0x11, 0x105, 0x44], rx
+
+    await setup([(0, "ps2_tx.asm", dict(clkdiv_int=2, set_base=12, set_count=2, out_base=12,
+                                         out_count=1, in_base=12, out_shr=1, in_shr=1,
+                                         crc_width=1, crc_poly=1))], 1)
+    dev, drv = P.PS2Device(half=6, inhibit_min=40), [1, 1]
+
+    def ps2(outs):
+        _, uio, oe = outs
+        hd = 0 if (oe & 1) and not (uio & 1) else 1
+        hc = 0 if (oe & 2) and not (uio & 2) else 1
+        drv[0], drv[1] = dev.step(hc & drv[0], hd & drv[1])
+        return 0, (hd & drv[1]) | ((hc & drv[0]) << 1)
+    _, rx = await ls_run(ls, 0, [(0, 0xED), (0, 0x02)], 900, dev=ps2, rx_eng=0)
+    assert dev.received == [0xED, 0x02] and dev.errors == 0 and rx == [0, 0], (dev.received, rx)
+
+    await setup([(0, "spi_3wire.asm", dict(clkdiv_int=2, side_base=6, out_base=12, out_count=1,
+                                            in_base=12, set_base=12, set_count=1, out_shr=0,
+                                            in_shr=0, autopull=1, pull_thresh=16))], 1)
+    tgt, st = P.SPI3WireTarget({0x10: 0xA5}), [False, 1]
+
+    def spi3(outs):
+        uo, uio, oe = outs
+        host = (uio & 1) if oe & 1 else None
+        line = host if host is not None else (st[1] if st[0] else 1)
+        assert not (host is not None and st[0]), "SDIO driven by both sides"
+        st[0], st[1] = tgt.step((uo >> 2) & 1, (uo >> 1) & 1, line)
+        return 0, host if host is not None else (st[1] if st[0] else 1)
+    feed = P.spi3_write(0x20, [0xDE, 0xAD]) + P.spi3_read(0x10, 1) + P.spi3_read(0x20, 2)
+    _, rx = await ls_run(ls, 0, [(0, w) for w in feed], 1300, dev=spi3, rx_eng=0)
+    assert (tgt.regs[0x20], tgt.regs[0x21]) == (0xDE, 0xAD) and rx == [0xA5, 0xDE, 0xAD], rx
+
+    pk = [[0, 10, 255], [0, 7]]
+    await setup([(0, "dmx512_rx.asm", dict(in_base=0, jmp_pin=0, in_shr=1))], 1)
+    dwave = P.dmx_wave(pk, 8, brk=12, idle=4, mbb=4)
+    it = iter(dwave)
+    _, rx = await ls_run(ls, 0, [], len(dwave) + 20, dev=lambda o: (next(it, 1), 0), rx_eng=0)
+    assert rx == [0xFFFF, 0, 10, 255, 0xFFFF, 0, 7], [hex(x) for x in rx]
+
+    await setup([(0, "shift_io.asm", dict(side_base=5, out_base=6, out_count=1, in_base=0,
+                                           set_base=7, set_count=2, out_shr=0, in_shr=0))], 1)
+    o595, i165 = P.HC595Chain(2), P.HC165Chain([0x3C, 0xA1])
+
+    def sio(outs):
+        uo = outs[0]
+        o595.step(uo & 1, (uo >> 1) & 1, (uo >> 3) & 1)
+        i165.step(uo & 1, (uo >> 2) & 1)
+        return i165.qh, 0
+    _, rx = await ls_run(ls, 0, [(0, 0xC3 << 8), (0, (0x5A << 8) | 1)], 160, dev=sio, rx_eng=0)
+    assert rx == [0x3C, 0xA1] and o595.out == [0x5A, 0xC3], (rx, o595.out)
+
+    wg = [P.wiegand26(0x12, 0xBEEF)]
+    await setup([(0, "wiegand_rx.asm", dict(clkdiv_int=1, in_base=0, jmp_pin=0, in_shr=0,
+                                             out_shr=1))], 1)
+    await ls.cycle((WR_GLB, 0, G_TS_DIV, 3))
+    wwave = P.wiegand_wave(wg, 6, 40, 100)
+    it2 = iter(wwave)
+
+    def wgd(outs):
+        d0, d1 = next(it2, (1, 1))
+        return d0 | (d1 << 1), 0
+    _, rx = await ls_run(ls, 0, [], len(wwave), dev=wgd, rx_eng=0)
+    frames = P.wiegand_split(rx, 15)
+    assert frames == wg and P.wiegand26_check(frames[0]) == (0x12, 0xBEEF), frames
+    dut._log.info(f"batch C protocols ok, {ls.ncycles} cycles lockstep")
+
 def rand_word(rng, lc_heavy):
     """Random instruction; with lc_heavy, often a line-coded OUT/IN pins, 1 or lc reset.
     Step 3b: 8 % of words are `in ts, n` (random delay / side-set field and bit count)."""

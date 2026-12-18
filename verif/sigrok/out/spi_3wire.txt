@@ -1,0 +1,12 @@
+sigrok-cli -I vcd -i /home/claude/omnibus-asic/verif/sigrok/out/spi_3wire.vcd -P spi:clk=uo1:mosi=uio0:cs=uo2 -A spi=mosi-data
+spi-1: 20
+spi-1: DE
+spi-1: AD
+spi-1: BE
+spi-1: 90
+spi-1: A5
+spi-1: 3C
+spi-1: A0
+spi-1: DE
+spi-1: AD
+spi-1: BE

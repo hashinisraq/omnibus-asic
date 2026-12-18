@@ -6,6 +6,7 @@ every clock (the model is equal to the RTL cycle for cycle, proven by the lockst
 writes a VCD, decodes it with sigrok-cli and compares the decoded values with what the test
 sent or expected.        python3 verif/sigrok/run_sigrok.py      (needs sigrok-cli)
 """
+import itertools
 import os
 import re
 import subprocess
@@ -15,15 +16,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "model"))
 import sim  # noqa: E402
 import test_model as T  # noqa: E402
+import test_batch_c as C  # noqa: E402
 
 OUT = os.path.join(HERE, "out")
 REC = {}
 _orig_step = sim.Chip.step
 
 
+_IDS = itertools.count()
+
+
 def _rec_step(self, ui_in=0, uio_in=0):
     out = _orig_step(self, ui_in, uio_in)
-    REC.setdefault(id(self), []).append((ui_in, uio_in) + tuple(out))
+    # one recording per Chip object; keyed by a serial number, not id(): a freed chip's
+    # id() can be reused by the next one, which merged two recordings (spi_modes)
+    key = self.__dict__.setdefault("_rec_key", next(_IDS))
+    REC.setdefault(key, []).append((ui_in, uio_in) + tuple(out))
     return out
 
 
@@ -337,6 +345,65 @@ def rc5():
     txt = " ".join(out)
     return "5" in txt and ("53" in txt or "0x35" in txt.lower()), out
 
+
+
+# ---------------- Batch C (model/test_batch_c.py) ----------------
+@case
+def uart9_tx():
+    segs = run_test(C.test_uart9_tx_frames)
+    out = decode("uart9_tx", ["uo0"], 10, "uart:tx=uo0:baudrate=12500000:data_bits=9:format=hex",
+                 "uart=tx-data", segs)
+    got = [int(x, 16) for x in out if re.fullmatch(r"[0-9A-Fa-f]{2,3}", x)]
+    return got == C.TRAFFIC, out
+
+
+@case
+def i2s_rx_stimulus():
+    """The I2S stimulus the receiver is checked against, decoded by sigrok."""
+    segs = run_test(C.test_i2s_rx_reference_wave)
+    out = decode("i2s_rx", ["ui4", "ui5", "ui3"], 10, "i2s:sck=ui4:ws=ui5:sd=ui3",
+                 "i2s=left:right", segs[:1])
+    txt = " ".join(out).lower()
+    return all(("%04x" % v) in txt for v in C.I2S_SMP[1:5]), out
+
+
+@case
+def dmx512_rx_stimulus():
+    # with a mark between slots: this decoder version loses the slot timing when a slot
+    # follows the previous stop bits directly (legal: MTBF 0 to 1 s)
+    segs = run_test(C.test_dmx512_rx_mark_between_slots)
+    out = decode("dmx512_rx", ["ui3"], 500, "dmx512:dmx=ui3", "dmx512=data", segs)
+    vals = [int(x.split(" / ")[0]) for x in out if " / " in x]
+    if vals == [v for pk in C.DMX_PK for v in pk]:
+        return True, out
+    # same decoder limit as dmx512 above: a short packet must be the last one it decodes
+    return ("LIMIT" if vals[:6] == C.DMX_PK[0] else False), out
+
+
+@case
+def wiegand_rx_stimulus():
+    segs = run_test(C.test_wiegand_rx_reference_wave)
+    out = decode("wiegand_rx", ["ui3", "ui4"], 10000, "wiegand:d0=ui3:d1=ui4:bitwidth_ms=2",
+                 "wiegand=state", segs)
+    txt = " ".join(out).replace(" ", "")
+    return all("".join(map(str, f)) in txt for f in C.WG), out[-4:]
+
+
+@case
+def spi_3wire():
+    segs = run_test(C.test_spi_3wire_write_and_read)
+    out = decode("spi_3wire", ["uo1", "uio0", "uo2"], 10, "spi:clk=uo1:mosi=uio0:cs=uo2",
+                 "spi=mosi-data", segs)
+    return hexes(out) == [0x20, 0xDE, 0xAD, 0xBE, 0x90, 0xA5, 0x3C, 0xA0, 0xDE, 0xAD, 0xBE], out
+
+
+@case
+def shift_io():
+    segs = run_test(C.test_shift_io_595_165_chains)
+    pd = "spi:clk=uo0:mosi=uo1:miso=ui3"
+    mosi = hexes(decode("shift_io_mosi", ["uo0", "uo1", "ui3"], 10, pd, "spi=mosi-data", segs))
+    miso = hexes(decode("shift_io_miso", ["uo0", "uo1", "ui3"], 10, pd, "spi=miso-data", segs))
+    return (mosi, miso) == ([0xC3, 0x5A, 0x81], [0x3C, 0xA1, 0x0F]), (mosi, miso)
 
 def main():
     os.makedirs(OUT, exist_ok=True)
