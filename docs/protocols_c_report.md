@@ -4,8 +4,8 @@ Scope: programs, reference models and tests only. No RTL, SDC, configuration or 
 change. Based on `m4-ts` `7972a9a`. Reviewed separately from the M4 physical sign-off.
 
 Status: **reviewed (Dec 18, 2026); integration into the milestone line recommended, subject
-to the WSL N = 4 protocol-lockstep result (section 3)**. No RTL, SDC, configuration or
-physical-flow change is authorized by this review.
+to the WSL N = 4 protocol-lockstep result, which is recorded (section 3: PASS)**. No RTL,
+SDC, configuration or physical-flow change is authorized by this review.
 
 ## 1. Programs
 
@@ -47,7 +47,7 @@ Test-code fixes in `4737e44`:
 | `model/test_batch_c.py` | 17 / 17 | 17 / 17 |
 | Model pytest (all) | 117 passed | 117 passed |
 | Lockstep `test_batch_c_protocols`, N = 3 | PASS | PASS, 6,602 cycles |
-| Lockstep `test_batch_c_protocols`, N = 4 | PASS | WSL_N4_RESULT |
+| Lockstep `test_batch_c_protocols`, N = 4 | PASS | PASS, 6,602 cycles |
 | Full lockstep suite, N = 3 | 41 / 41 PASS | not run |
 | Playground cross-check, 300 random | 521 scenarios, 0 mismatches | not run |
 | Host driver tests | PASS | not run |
