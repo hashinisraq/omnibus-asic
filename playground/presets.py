@@ -43,6 +43,15 @@ PRESETS = [
      pull_thresh=16), "25, 0xBDD9, 0x3740", 5400, False, "uo0 = D0, uo1 = D1: one low pulse per bit."),
     ("DALI (line coder, bi-phase)", "dali_tx.asm", dict(clkdiv_int=1, out_base=5, set_base=5, linecode=3, **ONE),
      "0xFF90", 330, False, "Start bit then 16 bits; 1 = low then high."),
+    ("Biphase mark (S/PDIF line code)", "bmc_tx.asm", dict(out_base=5, out_count=1, in_base=5, out_shr=1,
+     autopull=1, pull_thresh=16), "0x00F5", 300, False,
+     "uo0. A transition at every cell start; a 1 adds one in the middle of the cell (16 ticks)."),
+    ("UART 9-bit multidrop", "uart9_tx.asm", dict(out_base=5, out_count=1, side_base=5, out_shr=1),
+     "0x105, 0x42, 0x107", 330, False,
+     "uo0 = TX. Bit 8 marks an address byte: node 5 is addressed, gets 0x42, then node 7 is addressed."),
+    ("74HC595 + 74HC165 expander", "shift_io.asm", dict(side_base=5, out_base=6, out_count=1, in_base=0,
+     set_base=7, set_count=2, out_shr=0, in_shr=0), "0xC300, 0x5A01", 120, False,
+     "uo0 = SCK, uo1 = DS, uo2 = PL (165 load), uo3 = RCLK (595 latch, pulses after the last byte)."),
 ]
 
 BLANK = """; Write your own protocol here. Every instruction takes 1 tick + [delay] ticks.

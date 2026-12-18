@@ -18,6 +18,8 @@ instructions per bit; everything else is software (engine program or host).
 
 ## 2. Architecture
 
+![Block diagram](images/architecture.svg)
+
 | Block | What it does | Why it is there |
 |---|---|---|
 | Engine core | 16-bit ISA, 8 opcodes (`JMP WAIT IN OUT PUSH/PULL MOV SET SYS`), X/Y scratch, 16-bit shift registers, side-set and delay fields | bit timing and framing for any protocol |

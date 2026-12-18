@@ -939,6 +939,57 @@ window.PRESETS = [
   "cycles": 330,
   "loop": false,
   "note": "Start bit then 16 bits; 1 = low then high."
+ },
+ {
+  "name": "Biphase mark (S/PDIF line code)",
+  "file": "bmc_tx.asm",
+  "src": "; Biphase-mark code (BMC) transmitter: the channel code of S/PDIF and AES3, also used by\n; USB Power Delivery. Every bit cell starts with a transition; a 1 has a second transition\n; in the middle of the cell. Half cell = 8 ticks (cell = 16 ticks).\n; Pins: TX = OUT_BASE = IN_BASE (OUT_COUNT 1): `mov pins, ~pins` toggles the line by reading\n; it back through the input synchronizer, so CLKDIV >= 1 with 8-tick halves is fine.\n; Config: OUT_SHR 1 (LSB first), AUTOPULL 1, PULL_THRESH 16. TX words: 16 bits each, sent\n; back to back while the FIFO has data; the line holds its level when the FIFO is empty.\n.wrap_target\ntop:\n    out   x, 1                    ; next bit (autopull)\n    mov   pins, ~pins  [6]        ; cell boundary transition\n    jmp   !x, zero\n    mov   pins, ~pins  [6]        ; 1: mid-cell transition\n.wrap\nzero:\n    nop                [5]        ; 0: no mid-cell transition\n    jmp   top\n",
+  "cfg": {
+   "out_base": 5,
+   "out_count": 1,
+   "in_base": 5,
+   "out_shr": 1,
+   "autopull": 1,
+   "pull_thresh": 16
+  },
+  "tx": "0x00F5",
+  "cycles": 300,
+  "loop": false,
+  "note": "uo0. A transition at every cell start; a 1 adds one in the middle of the cell (16 ticks)."
+ },
+ {
+  "name": "UART 9-bit multidrop",
+  "file": "uart9_tx.asm",
+  "src": "; UART TX, 9 data bits (multidrop / \"9-bit mode\"): bit 8 marks an address byte (1) or a\n; data byte (0), as in RS-485 multidrop buses, MDB vending machines and 8051 mode 3.\n; LSB first, 1 stop bit, 8 ticks per bit: CLKDIV = f_clk / (8 x baud).\n; Config: OUT_BASE = SIDE_BASE = TX, OUT_COUNT 1, OUT_SHR 1.\n; TX words: [8:0] = {address flag, byte}.\n.side_set 1 opt\n.wrap_target\n    pull  block      side 1 [7]   ; stop bit / idle high\n    set   x, 8       side 0 [7]   ; start bit\nbitloop:\n    out   pins, 1                 ; 9 data bits\n    jmp   x--, bitloop      [6]\n.wrap\n",
+  "cfg": {
+   "out_base": 5,
+   "out_count": 1,
+   "side_base": 5,
+   "out_shr": 1
+  },
+  "tx": "0x105, 0x42, 0x107",
+  "cycles": 330,
+  "loop": false,
+  "note": "uo0 = TX. Bit 8 marks an address byte: node 5 is addressed, gets 0x42, then node 7 is addressed."
+ },
+ {
+  "name": "74HC595 + 74HC165 expander",
+  "file": "shift_io.asm",
+  "src": "; GPIO expander over shift registers: 74HC595 (serial in, parallel out) and 74HC165\n; (parallel in, serial out) chains on one shared clock. Each byte shifts 8 output bits out\n; and 8 input bits in at the same time.\n; TX word: [15:8] byte for the 595 chain (MSB first), [0] 1 = last byte of a group:\n; latch the 595 outputs after it. The 165 chain loads its inputs at the start of a group.\n; RX word: [7:0] byte from the 165 chain (QH first = D7 of the last chip).\n; Pins: SCK = SIDE_BASE (shift clock of both chips), DS (595 data) = OUT_BASE (OUT_COUNT 1),\n; QH (165 output) = IN_BASE, PL (165 load, active low) = SET_BASE, RCLK (595 latch) =\n; SET_BASE + 1 (SET_COUNT 2). Config: OUT_SHR 0, IN_SHR 0. SCK = tick / 5.\n.side_set 1 opt\n    set   pins, 1                 ; PL high, RCLK low\n.wrap_target\n    pull  block        side 0\n    set   pins, 0      [1]        ; PL low: the 165 chain loads its inputs\n    set   pins, 1                 ; PL high\nshift:\n    set   x, 7\nbit:\n    in    pins, 1      side 0     ; QH\n    out   pins, 1      [1]        ; DS\n    jmp   x--, bit     side 1 [2] ; SCK rising: both chains shift\n    push  block        side 0\n    out   null, 7\n    out   y, 1                    ; last byte of the group?\n    jmp   !y, more\n    set   pins, 3      [1]        ; RCLK rising: 595 outputs update\n    set   pins, 1\n.wrap\nmore:\n    pull  block\n    jmp   shift\n",
+  "cfg": {
+   "side_base": 5,
+   "out_base": 6,
+   "out_count": 1,
+   "in_base": 0,
+   "set_base": 7,
+   "set_count": 2,
+   "out_shr": 0,
+   "in_shr": 0
+  },
+  "tx": "0xC300, 0x5A01",
+  "cycles": 120,
+  "loop": false,
+  "note": "uo0 = SCK, uo1 = DS, uo2 = PL (165 load), uo3 = RCLK (595 latch, pulses after the last byte)."
  }
 ];
 

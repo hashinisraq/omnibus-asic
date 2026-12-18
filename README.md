@@ -22,6 +22,8 @@ SPI - so new protocols can be added **after fabrication**.
 - Debug port: host can single-step, force-execute instructions and read PC/X/Y/OSR/ISR/CRC
 - Host interface: SPI target (mode 0), 32-bit frames; every frame also returns status
 
+![Block diagram](docs/images/architecture.svg)
+
 Full specification: [docs/isa.md](docs/isa.md). Competition write-up: [docs/writeup.md](docs/writeup.md).
 
 ## Status
