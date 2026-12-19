@@ -87,7 +87,16 @@ None of these is closed, reclassified or removed by the freeze.
 | 13 | Gate A qualification: `compat_equiv` cannot run on the latch netlist (Yosys `$dlatch`); the `compat_equiv` log of the m5-adopt WSL run was not kept | verification limitation | `m5_adopt_report.md` 3.1 |
 | 14 | Instruction memory not reset; power-up contents unknown (documented behavior) | documented behavior | `m5_r1cg_adoption_report.md` 7 |
 
-## 5. Scope after the freeze
+## 5. Post-freeze maintenance changes
+
+Each entry below was decided individually; none changes the frozen implementation, its
+identity (section 1), its evidence (sections 2 and 3) or the open items (section 4).
+
+| # | Date | Change | Checks |
+|---|---|---|---|
+| 1 | Dec 19, 2026 | Re-authoring of one commit: the merge of protocols-c into m4-ts (`f1ef12c`) had been made with an AI tool's author and committer identity, against the repository's authorship rule. It is re-authored as hashinisraq; its tree, parents' trees, dates and message are unchanged. Its 17 descendants are rewritten with the same trees, authors, dates and messages (their signatures are dropped), and the annotated tag `freeze-r1cg` is recreated with the same tagger, date and message on the rewritten copy of `6f2780c` (`8339061`). Branches `main`, `m4-ts`, `m5-adopt` and `docs-final` moved; no other commit, branch or tag changed | every rewritten commit has a tree identical to its original; the evidence-of-record commit `1636d01` (branch `grt-r1c-g`) and all M3 and M4 evidence commits are unchanged; the release assets are unchanged. Old to new map: `docs/evidence/history_rewrite/commit-map-2.txt` (18 commits, sha256 c554abd5a22cc51e...). SHAs quoted in earlier documents (for example `cbe93c8`, `cf12430`, `6f2780c`, `b7bccef`, `5ac8f16`) refer to the originals and are translated by that map |
+
+## 6. Scope after the freeze
 
 Allowed without reopening the freeze: programs, host software, documentation and tests that
 do not change `src/`, `info.yaml` design fields, the flow configuration or the GDS. Any change
