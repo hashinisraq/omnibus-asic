@@ -308,7 +308,9 @@ Details: [docs/m5_confirm_gds.md](docs/m5_confirm_gds.md), [docs/m5_headroom.md]
 | Fmax estimate (LibreLane) | slow 45.6 MHz, typical 72.2 MHz, fast 110.9 MHz |
 | Electrical warnings | max slew / cap / fanout flow warnings (232 / 70 / 61 at the worst corner), no clock nets; analysed per net in [docs/m5_headroom.md](docs/m5_headroom.md) 5.2.12, residual risk retained |
 
-Layout picture below: from an earlier run (the flip-flop memory design).
+Layout of the frozen design (from the GDS of run 50306161965; every standard cell at its placed
+position, coloured by type; `tools/render_layout.py`). The three cyan blocks are the
+instruction memories of the three engines, with their row clock gates in yellow.
 
 ![Layout](docs/layout.jpg)
 
