@@ -1,0 +1,11 @@
+# gds job logs: 155676470095 (run 50453400098, 5ac8f16) vs 154047690063 (run 49976671319), timestamps stripped
+OpenROAD [INFO]/[WARNING]/[ERROR] lines: 3678 vs 3678; equal with Runtime values, DRT-0267 memory figures and ODB-0127/0134 temp file names masked
+STAPostPNR summary table rows: 18 vs 18, equal
+Checker / Magic / KLayout / Netgen steps: 24 vs 24, same steps; 16 result lines equal apart from clock times (lint, unmapped cells, Yosys checks, routing DRC, disconnected pins, Magic DRC, illegal overlap, LVS clear; no setup / hold violations)
+Phrase counts in the whole log (whitespace removed): EST-0026 1002/1002, max slew 7/7, max cap 105/105, violation 227/227, [ERROR 0/0, Flow complete 1/1
+precheck (jobs 155714624228 vs 154105096733): passed in both
+gl_test (jobs 155714624270 vs 154105096628): TESTS=10 PASS=10 FAIL=0 SKIP=0, same test list
+viewer job: success (skipped in the record run, which ran on a branch)
+tt_submission artifact: 21,148,172 bytes vs 19,809,557 bytes (sha256:b3f4259a... vs sha256:a3606026...); contents not compared file by file
+gds_render artifact: 24,240,693 bytes in both
+run time: gds job 2 h 13 min

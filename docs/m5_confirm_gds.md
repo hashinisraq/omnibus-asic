@@ -60,6 +60,7 @@ all 27 checker steps equal. Evidence: `evidence/m5/confirm_gds/` (`submission_co
 |---|---|---|
 | 50380465569 | `cf12430` (this report, README) | success; all 3,678 OpenROAD INFO / WARNING lines and all checker results equal to run 49976671319 |
 | 50380948666 | `6f2780c` (freeze report) | success; same |
+| 50453400098 | `5ac8f16` (docs, README, playground) | success (gds, precheck, gl_test, viewer); 3,678 OpenROAD INFO / WARNING lines equal with runtimes, DRT-0267 memory and temporary file names masked; post-route STA table rows equal; the 24 checker / Magic / KLayout / Netgen steps and their results equal apart from clock times; precheck passed; gl_test TESTS=10 PASS=10, same list. tt_submission artifact 21,148,172 bytes (record 19,809,557); its contents were not compared file by file |
 
 ## 3. Expected differences (not design)
 
