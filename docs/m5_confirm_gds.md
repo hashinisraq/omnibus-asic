@@ -61,6 +61,13 @@ all 27 checker steps equal. Evidence: `evidence/m5/confirm_gds/` (`submission_co
 | 50380465569 | `cf12430` (this report, README) | success; all 3,678 OpenROAD INFO / WARNING lines and all checker results equal to run 49976671319 |
 | 50380948666 | `6f2780c` (freeze report) | success; same |
 | 50453400098 | `5ac8f16` (docs, README, playground) | success (gds, precheck, gl_test, viewer); 3,678 OpenROAD INFO / WARNING lines equal with runtimes, DRT-0267 memory and temporary file names masked; post-route STA table rows equal; the 24 checker / Magic / KLayout / Netgen steps and their results equal apart from clock times; precheck passed; gl_test TESTS=10 PASS=10, same list. tt_submission artifact 21,148,172 bytes (record 19,809,557); its contents were not compared file by file |
+| 50474419052 | `3f273c8` (after the re-authoring rewrite; docs only) | success (gds, precheck, gl_test, viewer); same comparison as above: 3,678 OpenROAD lines equal (masked), STA rows equal, the 24 checker steps and 16 results equal, the 2 lint warnings (PINMISSING VDD/VSS on `lgcp_1`, Gate C finding 3) and the warning counts equal, precheck passed, gl_test 10/10. See `docs/evidence/m5/confirm_gds/log_compare_50474419052.txt` |
+
+Note on EST-0026. OpenROAD prints at most 1,000 EST-0026 messages ("Missing route to pin") in
+`OpenROAD.ResizerTimingPostGRT`; which pins are printed varies from run to run, so these lines are
+compared by count only. The variation is not a design difference: run 50306161965, whose netlist and
+GDS were shown identical to the record file by file (section 2), also prints a different set of pins
+than the record run (73 of about 340 pin names differ).
 
 ## 3. Expected differences (not design)
 

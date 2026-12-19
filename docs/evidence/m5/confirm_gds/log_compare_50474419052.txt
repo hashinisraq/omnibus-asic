@@ -1,0 +1,11 @@
+# gds job logs: 155742496263 (run 50474419052, 3f273c8) vs 154047690063 (run 49976671319), timestamps stripped
+OpenROAD [INFO]/[WARNING]/[ERROR] lines: 3678 vs 3678; equal with Runtime values, DRT-0267 memory figures and ODB-0127/0134 temp file names masked
+STAPostPNR summary table rows: equal
+Checker / Magic / KLayout / Netgen steps: 24 vs 24, same steps; 16 result lines equal apart from clock times
+Lint: "2 Lint warnings found" in both (PINMISSING VDD and VSS on the lgcp_1 instance, src/pe_engine.v:751; Gate C finding 3); %Warning lines 5/5
+Phrase counts in the whole log (whitespace removed): EST-0026 1002/1002, max slew 7/7, max cap 105/105, violation 227/227, Warning 222/222, warning 33/33, [ERROR 0/0, Flow complete 1/1
+Console WARNING lines: 1061 vs 1061; they differ only in which EST-0026 pin names are printed under the 1,000-message limit in ResizerTimingPostGRT
+  pin-name sample vs record: 68 names differ (this run), 46 (run 50453400098), 73 (run 50306161965, file-by-file identical to the record)
+precheck (job 155778692444): passed
+gl_test (job 155778692392): TESTS=10 PASS=10 FAIL=0 SKIP=0
+viewer job: success

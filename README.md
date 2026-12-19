@@ -48,7 +48,7 @@ Full specification: [docs/isa.md](docs/isa.md). Competition write-up: [docs/writ
 | M5: physical headroom | R1c-g (latch instruction memory, clock-gated rows) adopted onto `main`; Gate A qualified pass (Yosys `$dlatch` limit on one equivalence check), Gate B pass, Gate C review with 6 findings open | [docs/m5_r1cg_adoption_report.md](docs/m5_r1cg_adoption_report.md), [docs/m5_adopt_report.md](docs/m5_adopt_report.md) |
 | Confirmation GDS on `main` | run 50306161965: same design as the approved run 49976671319 (netlist, LEF, OASIS identical; GDS identical apart from dates) | [docs/m5_confirm_gds.md](docs/m5_confirm_gds.md) |
 | Batch C protocols | 8 protocols added (programs and tests only) | [docs/protocols_c_report.md](docs/protocols_c_report.md) |
-| **Freeze** | R1c-g physical implementation frozen; evidence of record run 49976671319, confirmation run 50306161965; reproduced on main by later docs-only runs (latest 50453400098); one commit re-authored afterwards with identical trees (freeze report section 5) | [docs/freeze_report.md](docs/freeze_report.md) |
+| **Freeze** | R1c-g physical implementation frozen; evidence of record run 49976671319, confirmation run 50306161965; reproduced on main by later docs-only runs (latest 50474419052); one commit re-authored afterwards with identical trees (freeze report section 5) | [docs/freeze_report.md](docs/freeze_report.md) |
 | Release | `freeze-r1cg`: GDS, LEF, netlist, reports and evidence archives of the frozen design | [releases/freeze-r1cg](https://github.com/hashinisraq/omnibus-asic/releases/tag/freeze-r1cg) |
 
 **Physical implementation frozen** (review, Dec 19, 2026): [docs/freeze_report.md](docs/freeze_report.md), with its open items (Gate C findings, §4 / T_TS_FRAC, physical risks). Repository history was rewritten once on Dec 17, 2026;
@@ -317,7 +317,7 @@ python3 model/asm.py programs/uart_tx.asm
 
 ## Implementation results
 
-Tiny Tapeout / LibreLane run on `main` (commit `cbe93c8`, CI run 50306161965, LibreLane
+Tiny Tapeout / LibreLane run on `main` (commit `cbe93c8`, `9198afd` after the history rewrite, CI run 50306161965, LibreLane
 3.1.0rc1), the same design as the approved R1c-g run 49976671319: `gds`, `precheck` and
 gate-level tests (10/10) pass; Magic DRC, LVS and antenna checks pass.
 Details: [docs/m5_confirm_gds.md](docs/m5_confirm_gds.md), [docs/m5_headroom.md](docs/m5_headroom.md).
