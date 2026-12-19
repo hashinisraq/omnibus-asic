@@ -6,6 +6,19 @@ An open-source, general-purpose **protocol emulator** for the
 [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/),
 built on [Tiny Tapeout](https://tinytapeout.com) (IHP 130 nm CMOS5L, 8x4 tiles).
 
+**[Status](#status) · [Start here](#start-here) · [Playground](#playground) · [Protocols](#supported-protocols) ·
+[Pinout](#pinout) · [Verification](#verification) · [Results](#implementation-results) ·
+[Checklist](#competition-checklist) · [Release](https://github.com/hashinisraq/omnibus-asic/releases/tag/freeze-r1cg)**
+
+| At a glance | |
+|---|---|
+| Engines | 3 independent pin engines, 32 instructions each, 1 instruction per tick |
+| Protocols | 49 in the repository (UART, SPI, I2C, USB low speed, CAN, JTAG, SWD, PS/2, I2S, LIN, HDLC, DMX512, ...) |
+| Clock / process | 30 MHz, IHP SG13CMOS5L, 8x4 Tiny Tapeout tiles |
+| Physical | frozen; DRC, LVS, antenna clean; 0 setup / hold violations at all corners |
+| Verification | RTL vs golden model every clock, formal proofs, gate level with SDF, mutation testing, sigrok decoding |
+| Try it | [browser playground](#playground), no install |
+
 Instead of hardwired UART/SPI/I2C blocks, the chip contains small **programmable pin
 engines**. Each protocol is a short program (2-32 instructions) loaded by a host over
 SPI - so new protocols can be added **after fabrication**.
@@ -36,6 +49,7 @@ Full specification: [docs/isa.md](docs/isa.md). Competition write-up: [docs/writ
 | Confirmation GDS on `main` | run 50306161965: same design as the approved run 49976671319 (netlist, LEF, OASIS identical; GDS identical apart from dates) | [docs/m5_confirm_gds.md](docs/m5_confirm_gds.md) |
 | Batch C protocols | 8 protocols added (programs and tests only) | [docs/protocols_c_report.md](docs/protocols_c_report.md) |
 | **Freeze** | R1c-g physical implementation frozen; evidence of record run 49976671319, confirmation run 50306161965 | [docs/freeze_report.md](docs/freeze_report.md) |
+| Release | `freeze-r1cg`: GDS, LEF, netlist, reports and evidence archives of the frozen design | [releases/freeze-r1cg](https://github.com/hashinisraq/omnibus-asic/releases/tag/freeze-r1cg) |
 
 **Physical implementation frozen** (review, Dec 19, 2026): [docs/freeze_report.md](docs/freeze_report.md), with its open items (Gate C findings, §4 / T_TS_FRAC, physical risks). Repository history was rewritten once on Dec 17, 2026;
 older commit IDs in the reports map through
@@ -54,10 +68,20 @@ python3 examples/04_new_protocol.py     # a new protocol (PWM) written in 7 inst
 python3 examples/05_logic_analyzer.py   # the chip captures its own UART output and decodes it
 ```
 
-Or in a browser: **[▶ open the playground](https://raw.githack.com/hashinisraq/omnibus-asic/main/playground/dist/playground.html)**
+### Playground
+
+In a browser: **[▶ open the playground](https://raw.githack.com/hashinisraq/omnibus-asic/main/playground/dist/playground.html)**
 (no install; or open `playground/dist/playground.html` locally, it is one file and works offline).
 Write a program, press Run, see the pins. It runs a JavaScript port of the golden model that is
 checked clock by clock against the Python model (`playground/crosscheck.py`).
+
+- 18 ready examples (UART, SPI, PWM, WS2812, Manchester, USB, DMX512, Modbus, DShot, I2S,
+  Wiegand, DALI, biphase mark, 9-bit UART, 595/165 expander, LIN, HDLC) or your own program
+- pin waveforms with a cycle and time cursor (30 MHz), zoom, RX FIFO and assembled words
+- **Copy link** saves the program, config and TX words in the URL; **Download VCD** opens in
+  GTKWave or PulseView; instruction set quick reference built in
+
+![Playground](docs/images/playground.jpg)
 
 ```python
 from protoemu import ProtoEmu, SimTransport      # real chip: SpiTransport(xfer)
@@ -225,7 +249,8 @@ section 9.6.
 | `test/` | Tiny Tapeout full-chip tests over SPI (also run as gate-level tests) |
 | `host/` | host driver `protoemu.py` (simulator or real SPI), protocol drivers `drivers.py`, MicroPython program export, driver tests |
 | `examples/` | runnable examples (UART, I2C, three protocols at once, a new protocol, logic analyzer) |
-| `playground/` | browser playground: `emu.js` (JavaScript port of assembler and model), `index.html`, cross-check against the Python model |
+| `playground/` | browser playground: `emu.js` (JavaScript port of assembler and model), `index.html`, `presets.py` (examples), `dist/playground.html` (single file), cross-check against the Python model |
+| `tools/` | `render_layout.py`: layout picture from the GDS |
 | `docs/` | `writeup.md` competition write-up, `isa.md` specification, `verification.md`, `user_guide.md`, `flexibility_trial.md`, `info.md` datasheet page, `ppa_plan.md` area/timing plan and measured deltas |
 
 ## Verification
@@ -326,7 +351,7 @@ instruction memories of the three engines, with their row clock gates in yellow.
 | Gate-level simulation (recommended) | CI `gl_test` 10/10, plus routed SDF simulation at 3 corners ([docs/verification.md](docs/verification.md)) |
 | Architecture and instruction set documentation | [docs/isa.md](docs/isa.md), block diagram above |
 | Reprogrammable after fabrication, with the software side | programs are loaded over SPI; assembler `model/asm.py`, host library `host/`, browser playground `playground/` |
-| Example programs | `programs/` (54 programs), `examples/` (runnable scripts), playground presets |
+| Example programs | `programs/` (54 programs), `examples/` (runnable scripts), 18 playground examples |
 | Write-up of the verification approach | [docs/writeup.md](docs/writeup.md), [docs/verification.md](docs/verification.md) |
 | Description of AI tools used and how | [docs/writeup.md](docs/writeup.md) section 9 |
 
@@ -337,4 +362,4 @@ instruction memories of the three engines, with their row clock gates in yellow.
   device; it is not included in this repository.
 - Architecture inspired by RP2040 PIO and TI PRU (see the competition brief).
 
-Author: Hashin Israq - Apache-2.0.
+Author: [Hashin Israq](https://hashinisraq.com) - Apache-2.0.

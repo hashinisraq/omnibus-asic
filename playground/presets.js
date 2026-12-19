@@ -267,5 +267,42 @@ window.PRESETS = [
   "cycles": 120,
   "loop": false,
   "note": "uo0 = SCK, uo1 = DS, uo2 = PL (165 load), uo3 = RCLK (595 latch, pulses after the last byte)."
+ },
+ {
+  "name": "LIN 2.x master frame",
+  "file": "lin_master.asm",
+  "src": "; LIN master: break + delimiter, then UART bytes 8N1 LSB first (sync 0x55, protected ID,\n; data, checksum - the host builds the frame, including PID parity and the checksum).\n; 8 ticks per bit: CLKDIV = f_clk / (8 x baud) (19200 baud at 30 MHz: 195.3125).\n; Pins: TX = OUT_BASE = SET_BASE (counts 1) to a LIN transceiver. Config: OUT_SHR 1.\n; TX words: [8:1] byte, [0] 1 = send BREAK + delimiter first (header start).\n    set   pins, 1                 ; recessive\n.wrap_target\n    pull  block\n    out   y, 1\n    jmp   !y, byte\n    set   pins, 0      [31]       ; BREAK: 13 bits dominant (104 ticks)\n    nop                [31]\n    nop                [31]\n    nop                [7]\n    set   pins, 1      [7]        ; break delimiter: 1 bit\nbyte:\n    set   pins, 0      [6]        ; start bit\n    set   x, 7\nbits:\n    out   pins, 1      [6]\n    jmp   x--, bits               ; 8 ticks per bit\n    set   pins, 1      [7]        ; stop bit\n.wrap\n",
+  "cfg": {
+   "clkdiv_int": 1,
+   "out_base": 5,
+   "out_count": 1,
+   "set_base": 5,
+   "set_count": 1,
+   "out_shr": 1
+  },
+  "tx": "0xAB, 0xA0, 0xAA, 0x126, 0x1CA, 0x1C0",
+  "cycles": 1100,
+  "loop": false,
+  "note": "uo0 = LIN TX (8 ticks per bit). Break, sync 0x55, protected ID 0x50 for ID 0x10, 3 data bytes, enhanced checksum."
+ },
+ {
+  "name": "HDLC / SDLC TX (zero insertion)",
+  "file": "hdlc_tx.asm",
+  "src": "; HDLC / SDLC transmitter: flags, zero insertion after five 1s (line coder), mark idle.\n; 8 ticks per bit: CLKDIV = f_clk / (8 x bitrate). Pin: TXD = OUT_BASE = SET_BASE.\n; Config: LINECODE 1 (NRZ; 2 for NRZI), STUFF_N 5, OUT_SHR 1, AUTOPULL 1, PULL_THRESH 8.\n; TX words: frame bytes LSB first (address, control, information, FCS from the host).\n; Flags (0x7E) are sent with SET, so they are never stuffed. The frame ends when the\n; FIFO is empty at a byte boundary.\n    set   pins, 1                 ; idle: marking\nidle:\n    mov   x, status\n    jmp   !x, frame\n    jmp   idle\nframe:\n    set   pins, 0      [7]        ; opening flag 0x7E, LSB first: 0\n    set   pins, 1      [31]       ; 1 1 1 1\n    set   pins, 1      [15]       ; 1 1\n    set   pins, 0      [6]        ; 0\n    lc    reset 0                 ; zero-insertion counter starts at the first data bit\nbit:\n    out   pins, 1      [4]        ; data bit or inserted 0\n    jmp   !osre, more\n    mov   x, status\n    jmp   !x, bit\n    set   pins, 0      [7]        ; closing flag\n    set   pins, 1      [31]\n    set   pins, 1      [15]\n    set   pins, 0      [7]\n    set   pins, 1                 ; back to marking\n    jmp   idle\nmore:\n    nop\n    jmp   bit\n",
+  "cfg": {
+   "clkdiv_int": 2,
+   "out_base": 5,
+   "set_base": 5,
+   "set_count": 1,
+   "out_shr": 1,
+   "autopull": 1,
+   "pull_thresh": 8,
+   "linecode": 1,
+   "stuff_n": 5
+  },
+  "tx": "0xFF, 0x03, 0x7E, 0x01, 0x35, 0xAD",
+  "cycles": 1500,
+  "loop": false,
+  "note": "uo0 = TXD. Flags 0x7E around the frame; the line coder inserts a 0 after five 1s (see the 0xFF and 0x7E bytes). FCS-16 from the host."
  }
 ];

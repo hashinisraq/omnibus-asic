@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Protocol Emulator Playground</title>
+<title>Omnibus Playground: programmable protocol emulator ASIC</title>
 <style>
   :root { --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e6e9ef; --muted:#8b93a7;
           --accent:#5ec4ff; --hi:#7ee787; --oe:#f0b35a; --err:#ff7b72; }
@@ -39,15 +39,43 @@
   h2 { font-size:13px; margin:0 0 6px; color:var(--muted); font-weight:600; text-transform:none; }
   .zoom { display:flex; gap:8px; align-items:center; color:var(--muted); font-size:12.5px; }
   .zoom input { width:180px; }
+  header .top { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 18px; }
+  header nav { display:flex; flex-wrap:wrap; gap:14px; font-size:13px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .facts { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; }
+  .facts span { border:1px solid var(--line); border-radius:999px; padding:2px 10px; font-size:12px; color:var(--muted); }
+  .facts b { color:var(--text); font-weight:600; }
+  .btns { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:8px; }
+  #cursor { color:var(--muted); font:12px ui-monospace, Menlo, monospace; min-height:18px; margin:6px 2px 0; }
+  details { margin-top:12px; } summary { cursor:pointer; color:var(--muted); font-size:13px; }
+  table.ref { border-collapse:collapse; font-size:12px; margin-top:8px; width:100%; }
+  table.ref td { border-top:1px solid var(--line); padding:3px 6px; vertical-align:top; }
+  table.ref td:first-child { font-family:ui-monospace, Menlo, monospace; white-space:nowrap; color:var(--text); }
+  table.ref td:last-child { color:var(--muted); }
+  footer { color:var(--muted); font-size:12px; padding:0 22px 22px; }
+  kbd { border:1px solid var(--line); border-radius:4px; padding:0 4px; font-size:11px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Protocol Emulator Playground</h1>
+  <div class="top">
+    <h1>Omnibus Playground</h1>
+    <nav>
+      <a href="https://github.com/hashinisraq/omnibus-asic">Repository</a>
+      <a href="https://github.com/hashinisraq/omnibus-asic/blob/main/docs/isa.md">ISA specification</a>
+      <a href="https://github.com/hashinisraq/omnibus-asic/tree/main/programs">All programs</a>
+      <a href="https://github.com/hashinisraq/omnibus-asic/blob/main/docs/writeup.md">Write-up</a>
+    </nav>
+  </div>
   <p>Write a protocol as a program, run it on the cycle-exact model of the chip, and see the
-  pins. The simulator here is a JavaScript port of the golden model that the RTL is checked
-  against every clock (cross-checked clock by clock against it). Pick an example or write a
-  protocol nobody planned for.</p>
+  pins. The simulator is a JavaScript port of the golden model that the RTL is checked against
+  every clock, and it is cross-checked clock by clock against that model. Pick an example or
+  write a protocol nobody planned for.</p>
+  <div class="facts">
+    <span><b>3</b> engines</span><span><b>32</b> instructions each</span><span>16-bit ISA, <b>8</b> opcodes</span>
+    <span>CRC unit, line coder, timestamp</span><span><b>30 MHz</b> on IHP SG13CMOS5L</span>
+    <span><b>49</b> protocols in the repository</span>
+  </div>
 </header>
 <main>
   <section class="panel">
@@ -65,14 +93,36 @@
       <label class="inline"><input id="loop" type="checkbox"> loop uo0 to ui3</label>
     </div>
     <div class="row" style="margin-top:12px">
-      <button id="run">Run</button>
+      <button id="run">Run (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>)</button>
+    </div>
+    <div class="btns">
+      <button id="link" class="secondary">Copy link</button>
       <button id="share" class="secondary">Copy program</button>
+      <button id="vcd" class="secondary">Download VCD</button>
     </div>
     <div id="msg"></div>
+    <details>
+      <summary>Instruction set quick reference</summary>
+      <table class="ref">
+        <tr><td>jmp [cond] label</td><td>cond: !x, x--, !y, y--, x!=y, pin, !osre (none = always)</td></tr>
+        <tr><td>wait pol pin|gpio|flag n</td><td>stall until IN_BASE + n, absolute pin n, or flag n equals pol</td></tr>
+        <tr><td>in src, n</td><td>shift n bits (1-16) into ISR from pins, x, y, null, isr, osr, crc, ts</td></tr>
+        <tr><td>out dst, n</td><td>shift n bits from OSR to pins, x, y, null, pindirs, pc, isr</td></tr>
+        <tr><td>push / pull [iffull|ifempty] [block|noblock]</td><td>ISR to RX FIFO / TX FIFO to OSR</td></tr>
+        <tr><td>mov dst, [~|::]src</td><td>copy, invert or bit-reverse; src: pins, x, y, null, status, isr, osr, crc</td></tr>
+        <tr><td>set dst, v</td><td>5-bit immediate to pins, x, y or pindirs</td></tr>
+        <tr><td>flag set|clr n, crc reset|on|off, irq, lc reset [0|1]</td><td>cross-engine flags, CRC unit, host interrupt, line coder</td></tr>
+        <tr><td>side v &nbsp; [d]</td><td>side-set pins with the instruction; d extra ticks of delay</td></tr>
+        <tr><td>.wrap_target / .wrap</td><td>loop with no jump instruction</td></tr>
+      </table>
+      <p id="note2" style="color:var(--muted);font-size:12px">Pins: 0-4 = ui3-ui7 (inputs), 5-11 = uo0-uo6, 12-19 = uio0-uio7.
+      Full details in <a href="https://github.com/hashinisraq/omnibus-asic/blob/main/docs/isa.md">docs/isa.md</a>.</p>
+    </details>
   </section>
   <section class="panel">
-    <div class="zoom"><span>Zoom</span><input id="zoom" type="range" min="1" max="12" value="4"><span id="zl"></span></div>
+    <div class="zoom"><span>Zoom</span><input id="zoom" type="range" min="1" max="40" value="1"><span id="zl"></span></div>
     <canvas id="wave" height="300"></canvas>
+    <div id="cursor">Move the mouse over the waveform to read a cycle.</div>
     <div class="stats" id="stats"></div>
     <div class="grid2">
       <div><h2>RX FIFO words (read by the host)</h2><pre id="rx">-</pre></div>
@@ -80,6 +130,9 @@
     </div>
   </section>
 </main>
+<footer>The JavaScript model is cross-checked against the Python golden model
+(521 scenarios, 445,021 clocks, 0 mismatches); the RTL is checked against the same model every clock.
+Omnibus by Hashin Israq, Apache-2.0.</footer>
 <script>
 // SPDX-FileCopyrightText: © 2026 Hashin Israq
 // SPDX-License-Identifier: Apache-2.0
@@ -990,6 +1043,43 @@ window.PRESETS = [
   "cycles": 120,
   "loop": false,
   "note": "uo0 = SCK, uo1 = DS, uo2 = PL (165 load), uo3 = RCLK (595 latch, pulses after the last byte)."
+ },
+ {
+  "name": "LIN 2.x master frame",
+  "file": "lin_master.asm",
+  "src": "; LIN master: break + delimiter, then UART bytes 8N1 LSB first (sync 0x55, protected ID,\n; data, checksum - the host builds the frame, including PID parity and the checksum).\n; 8 ticks per bit: CLKDIV = f_clk / (8 x baud) (19200 baud at 30 MHz: 195.3125).\n; Pins: TX = OUT_BASE = SET_BASE (counts 1) to a LIN transceiver. Config: OUT_SHR 1.\n; TX words: [8:1] byte, [0] 1 = send BREAK + delimiter first (header start).\n    set   pins, 1                 ; recessive\n.wrap_target\n    pull  block\n    out   y, 1\n    jmp   !y, byte\n    set   pins, 0      [31]       ; BREAK: 13 bits dominant (104 ticks)\n    nop                [31]\n    nop                [31]\n    nop                [7]\n    set   pins, 1      [7]        ; break delimiter: 1 bit\nbyte:\n    set   pins, 0      [6]        ; start bit\n    set   x, 7\nbits:\n    out   pins, 1      [6]\n    jmp   x--, bits               ; 8 ticks per bit\n    set   pins, 1      [7]        ; stop bit\n.wrap\n",
+  "cfg": {
+   "clkdiv_int": 1,
+   "out_base": 5,
+   "out_count": 1,
+   "set_base": 5,
+   "set_count": 1,
+   "out_shr": 1
+  },
+  "tx": "0xAB, 0xA0, 0xAA, 0x126, 0x1CA, 0x1C0",
+  "cycles": 1100,
+  "loop": false,
+  "note": "uo0 = LIN TX (8 ticks per bit). Break, sync 0x55, protected ID 0x50 for ID 0x10, 3 data bytes, enhanced checksum."
+ },
+ {
+  "name": "HDLC / SDLC TX (zero insertion)",
+  "file": "hdlc_tx.asm",
+  "src": "; HDLC / SDLC transmitter: flags, zero insertion after five 1s (line coder), mark idle.\n; 8 ticks per bit: CLKDIV = f_clk / (8 x bitrate). Pin: TXD = OUT_BASE = SET_BASE.\n; Config: LINECODE 1 (NRZ; 2 for NRZI), STUFF_N 5, OUT_SHR 1, AUTOPULL 1, PULL_THRESH 8.\n; TX words: frame bytes LSB first (address, control, information, FCS from the host).\n; Flags (0x7E) are sent with SET, so they are never stuffed. The frame ends when the\n; FIFO is empty at a byte boundary.\n    set   pins, 1                 ; idle: marking\nidle:\n    mov   x, status\n    jmp   !x, frame\n    jmp   idle\nframe:\n    set   pins, 0      [7]        ; opening flag 0x7E, LSB first: 0\n    set   pins, 1      [31]       ; 1 1 1 1\n    set   pins, 1      [15]       ; 1 1\n    set   pins, 0      [6]        ; 0\n    lc    reset 0                 ; zero-insertion counter starts at the first data bit\nbit:\n    out   pins, 1      [4]        ; data bit or inserted 0\n    jmp   !osre, more\n    mov   x, status\n    jmp   !x, bit\n    set   pins, 0      [7]        ; closing flag\n    set   pins, 1      [31]\n    set   pins, 1      [15]\n    set   pins, 0      [7]\n    set   pins, 1                 ; back to marking\n    jmp   idle\nmore:\n    nop\n    jmp   bit\n",
+  "cfg": {
+   "clkdiv_int": 2,
+   "out_base": 5,
+   "set_base": 5,
+   "set_count": 1,
+   "out_shr": 1,
+   "autopull": 1,
+   "pull_thresh": 8,
+   "linecode": 1,
+   "stuff_n": 5
+  },
+  "tx": "0xFF, 0x03, 0x7E, 0x01, 0x35, 0xAD",
+  "cycles": 1500,
+  "loop": false,
+  "note": "uo0 = TXD. Flags 0x7E around the frame; the line coder inserts a 0 after five 1s (see the 0xFF and 0x7E bytes). FCS-16 from the host."
  }
 ];
 
@@ -1051,19 +1141,21 @@ window.PRESETS = [
     const cv = $("wave"), css = getComputedStyle(document.documentElement);
     const col = n => css.getPropertyValue(n).trim();
     const sig = [];
-    for (let b = 0; b < 7; b++) sig.push(["uo" + b, r => (r[0] >> b) & 1]);
-    for (let b = 0; b < 8; b++) sig.push(["uio" + b, r => (r[1] >> b) & 1, r => (r[2] >> b) & 1]);
+    for (let b = 0; b < 7; b++) sig.push(["uo" + b, r => (r[0] >> b) & 1, null, 5 + b]);
+    for (let b = 0; b < 8; b++) sig.push(["uio" + b, r => (r[1] >> b) & 1, r => (r[2] >> b) & 1, 12 + b]);
     const used = sig.filter(s => trace.rows.some(r => s[1](r) || (s[2] && s[2](r))));
     const show = used.length ? used : sig.slice(0, 3);
-    const zoom = +$("zoom").value, lane = 34, left = 54;
+    trace.show = show;
+    const zoom = +$("zoom").value, lane = 34, left = 64;
     const w = Math.max(cv.parentElement.clientWidth - 24, 300);
     const dpr = window.devicePixelRatio || 1;
     cv.style.width = w + "px"; cv.style.height = (show.length * lane + 26) + "px";
     cv.width = w * dpr; cv.height = (show.length * lane + 26) * dpr;
     const g = cv.getContext("2d"); g.scale(dpr, dpr);
     g.clearRect(0, 0, w, show.length * lane + 26);
-    const n = trace.rows.length, px = zoom / 4, span = Math.min(n, Math.floor((w - left - 6) / px));
-    $("zl").textContent = `${span} of ${n} cycles shown`;
+    const n = trace.rows.length, px = Math.max(zoom / 4, (w - left - 6) / n), span = Math.min(n, Math.floor((w - left - 6) / px));
+    trace.px = px; trace.left = left; trace.span = span; trace.lane = lane;
+    $("zl").textContent = `${span} of ${n} cycles shown (${us(span)} at 30 MHz)`;
     g.font = "12px ui-monospace, Menlo, monospace";
     g.strokeStyle = col("--line"); g.lineWidth = 1;
     const step = Math.pow(10, Math.ceil(Math.log10(span / 8)));
@@ -1075,7 +1167,8 @@ window.PRESETS = [
     }
     show.forEach((s, i) => {
       const y0 = i * lane + 8, hgt = lane - 16;
-      g.fillStyle = col("--text"); g.fillText(s[0], 6, y0 + hgt / 2 + 4);
+      g.fillStyle = col("--text"); g.fillText(s[0], 6, y0 + hgt / 2);
+      g.fillStyle = col("--muted"); g.fillText("pin " + s[3], 6, y0 + hgt / 2 + 13);
       if (s[2]) {                                   // output enable shading for uio pins
         g.fillStyle = col("--oe"); g.globalAlpha = 0.18;
         for (let c = 0; c < span; c++) if (s[2](trace.rows[c])) g.fillRect(left + c * px, y0 - 3, px + 0.5, hgt + 6);
@@ -1090,8 +1183,69 @@ window.PRESETS = [
       }
       g.stroke();
     });
+    if (trace.hover != null && trace.hover < span) {
+      const x = left + trace.hover * px + px / 2;
+      g.strokeStyle = col("--accent"); g.lineWidth = 1; g.setLineDash([3, 3]);
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, show.length * lane); g.stroke(); g.setLineDash([]);
+    }
+  }
+  const us = c => (c / 30).toFixed(c < 300 ? 2 : 1) + " µs";
+  $("wave").addEventListener("mousemove", ev => {
+    if (!trace || !trace.px) return;
+    const r = ev.target.getBoundingClientRect();
+    const c = Math.floor((ev.clientX - r.left - trace.left) / trace.px);
+    if (c < 0 || c >= trace.span) { trace.hover = null; draw(); return; }
+    trace.hover = c;
+    const row = trace.rows[c];
+    $("cursor").textContent = `cycle ${c}   t = ${us(c)}   ` +
+      trace.show.map(s => s[0] + "=" + s[1](row) + (s[2] && !s[2](row) ? "z" : "")).join("  ");
+    draw();
+  });
+  $("wave").addEventListener("mouseleave", () => { if (trace) { trace.hover = null; draw(); } });
+  function vcd() {
+    if (!trace) return;
+    const ids = "!\"#$%&'()*+,-./0123456789:;<=>?@", sh = trace.show;
+    let t = "$date today $end\n$version Omnibus playground $end\n$timescale 33333 ps $end\n$scope module omnibus $end\n";
+    sh.forEach((s, i) => { t += `$var wire 1 ${ids[i]} ${s[0]} $end\n`; });
+    t += "$upscope $end\n$enddefinitions $end\n";
+    let prev = sh.map(() => null);
+    trace.rows.forEach((row, c) => {
+      let line = "";
+      sh.forEach((s, i) => {
+        const v = s[2] && !s[2](row) ? "z" : String(s[1](row));
+        if (v !== prev[i]) { line += v + ids[i] + "\n"; prev[i] = v; }
+      });
+      if (line) t += "#" + c + "\n" + line;
+    });
+    t += "#" + trace.rows.length + "\n";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([t], { type: "text/plain" }));
+    a.download = "omnibus_playground.vcd"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function state() {
+    return { src: $("src").value, cfg: $("cfg").value, tx: $("tx").value, cycles: $("cycles").value, loop: $("loop").checked };
+  }
+  function fromHash() {
+    if (!location.hash.startsWith("#p=")) return false;
+    try {
+      const st = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
+      $("src").value = st.src; $("cfg").value = st.cfg; $("tx").value = st.tx;
+      $("cycles").value = st.cycles; $("loop").checked = !!st.loop;
+      sel.value = 0; $("note").textContent = "Loaded from a shared link.";
+      run(); return true;
+    } catch (e) { return false; }
   }
   $("run").addEventListener("click", run);
+  $("vcd").addEventListener("click", vcd);
+  document.addEventListener("keydown", ev => { if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") { ev.preventDefault(); run(); } });
+  $("link").addEventListener("click", () => {
+    const h = "#p=" + btoa(unescape(encodeURIComponent(JSON.stringify(state()))));
+    history.replaceState(null, "", h);
+    const url = location.href;
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { $("msg").textContent = "Link copied: it opens this program, config and TX words."; },
+      () => { $("msg").textContent = "Copy failed; the link is in the address bar."; });
+  });
   $("zoom").addEventListener("input", draw);
   window.addEventListener("resize", draw);
   $("share").addEventListener("click", () => {
@@ -1099,7 +1253,7 @@ window.PRESETS = [
     if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { $("msg").textContent = "Program copied."; },
       () => { $("msg").textContent = "Copy failed; select the text instead."; });
   });
-  loadPreset(1);
+  if (!fromHash()) loadPreset(1);
 })();
 </script>
 </body>

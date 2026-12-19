@@ -52,6 +52,12 @@ PRESETS = [
     ("74HC595 + 74HC165 expander", "shift_io.asm", dict(side_base=5, out_base=6, out_count=1, in_base=0,
      set_base=7, set_count=2, out_shr=0, in_shr=0), "0xC300, 0x5A01", 120, False,
      "uo0 = SCK, uo1 = DS, uo2 = PL (165 load), uo3 = RCLK (595 latch, pulses after the last byte)."),
+    ("LIN 2.x master frame", "lin_master.asm", dict(clkdiv_int=1, out_base=5, out_count=1, set_base=5,
+     set_count=1, out_shr=1), "0xAB, 0xA0, 0xAA, 0x126, 0x1CA, 0x1C0", 1100, False,
+     "uo0 = LIN TX (8 ticks per bit). Break, sync 0x55, protected ID 0x50 for ID 0x10, 3 data bytes, enhanced checksum."),
+    ("HDLC / SDLC TX (zero insertion)", "hdlc_tx.asm", dict(clkdiv_int=2, out_base=5, set_base=5, set_count=1,
+     out_shr=1, autopull=1, pull_thresh=8, linecode=1, stuff_n=5), "0xFF, 0x03, 0x7E, 0x01, 0x35, 0xAD", 1500, False,
+     "uo0 = TXD. Flags 0x7E around the frame; the line coder inserts a 0 after five 1s (see the 0xFF and 0x7E bytes). FCS-16 from the host."),
 ]
 
 BLANK = """; Write your own protocol here. Every instruction takes 1 tick + [delay] ticks.
