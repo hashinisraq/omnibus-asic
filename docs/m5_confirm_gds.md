@@ -54,6 +54,13 @@ lines equal except memory figures and temporary file names; the post-route STA t
 all 27 checker steps equal. Evidence: `evidence/m5/confirm_gds/` (`submission_compare.txt`,
 `log_compare.txt`, both `metrics.csv`); tool: `verif/physical/compare_submission.py`.
 
+## 2.1 Further reproductions on main (docs-only commits)
+
+| Run | Commit | Result |
+|---|---|---|
+| 50380465569 | `cf12430` (this report, README) | success; all 3,678 OpenROAD INFO / WARNING lines and all checker results equal to run 49976671319 |
+| 50380948666 | `6f2780c` (freeze report) | success; same |
+
 ## 3. Expected differences (not design)
 
 - GDS and SPEF dates; commit, repository and run in `commit_id.json`; the repository path in
