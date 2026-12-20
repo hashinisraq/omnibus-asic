@@ -48,7 +48,9 @@ SWAPS = [(" == ", " != "), (" != ", " == "), (" && ", " || "), (" || ", " && "),
 FAST_TESTS = ["test_random_lockstep", "test_flags_and_debug", "test_i2c_controller",
               "test_spi_modes_with_cs", "test_usb_ls_tx", "test_can", "test_fifo_edge_cases",
               "test_linecode_usb_hdlc_manchester", "test_linecode_can_destuff",
-              "test_onewire_read_rom", "test_crc8_smbus"]
+              "test_onewire_read_rom", "test_crc8_smbus", "test_linecode_can_tx_stuff",
+              "test_pin_index_wraps_mod20"]
+KNOWN_FORMAL_FAILS = {"compat_equiv"}
 CHANGED_TESTS = ["test_global_regs_reset_flags_levels", "test_global_flag_priority",
                  "test_global_bad_cmd", "test_global_err_w1c_and_push_drop",
                  "test_random_global", "test_pin_scenarios", "test_random_pins",
@@ -163,12 +165,34 @@ def run_suite(m, d, seeds, timeout):
             cmd.append("TESTCASE=" + ",".join(
                 (["test_random_lockstep", "test_flags_and_debug"] + CHANGED_TESTS)
                 if CHANGED_REF else FAST_TESTS))
+        else:
+            # test_random_pins asserts cross-coverage closure, which holds at its default
+            # seeds and cycles but not at SEEDS=40 CYCLES=2000 (it fails there on the
+            # unmutated design too): run it separately with its defaults.
+            cmd.append("TESTCASE=" + ",".join(t for t in all_tests() if t != "test_random_pins"))
+            r1 = _run(cmd, cwd, d, timeout)
+            if r1[0] != "survived":
+                return r1
+            r2 = _run(["make", "-s", "SRC_DIR=" + d, "SIM_BUILD=" + build, "N=3",
+                       "TESTCASE=test_random_pins",
+                       "COCOTB_RESULTS_FILE=" + os.path.join(d, "results.xml")], cwd, d, timeout)
+            return r2[0], r2[1], r1[2] + r2[2]
+    return _run(cmd, cwd, d, timeout)
+
+
+def all_tests():
+    return re.findall(r"async def (test_\w+)", open(os.path.join(ROOT, "verif", "test_core.py")).read())
+
+
+def _run(cmd, cwd, d, timeout):
     env = dict(os.environ, COCOTB_RESULTS_FILE=os.path.join(d, "results.xml"), PWD=cwd)
     t0 = time.time()
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env,
                            cwd=cwd)
     except subprocess.TimeoutExpired:
+        if not os.path.exists(os.path.join(d, "build", "sim.vvp")):
+            return "invalid", "does not elaborate (compile did not finish)", time.time() - t0
         return "killed", "timeout (hang)", time.time() - t0
     out = p.stdout + p.stderr
     if "error" in out.lower() and "TESTS=" not in out:
@@ -189,6 +213,10 @@ def run_one(m, seeds=6, timeout=150):
     shutil.rmtree(d, ignore_errors=True)
     m["mutated_line"] = make_src(m, d)
     status, why, secs = run_suite(m, d, seeds, timeout)
+    if why.startswith("timeout"):            # slow machine or a real hang: retry longer
+        shutil.rmtree(os.path.join(d, "build"), ignore_errors=True)
+        status, why, secs2 = run_suite(m, d, seeds, max(900, 4 * timeout))
+        secs += secs2
     shutil.rmtree(d, ignore_errors=True)
     return dict(m, status=status, detail=why, seconds=round(secs, 1), seeds=seeds)
 
@@ -253,10 +281,13 @@ def main():
         p = subprocess.run(["bash", os.path.join(ROOT, "verif", "formal", "run_formal.sh")],
                            capture_output=True, text=True, timeout=3600,
                            env=dict(os.environ, SRC=d, OUT=os.path.join(d, "fb")))
-        r["formal"] = "fails" if p.returncode else "passes"
-        if p.returncode:
-            r["status"], r["detail"] = "killed", "formal proof fails: " + " ".join(
-                ln.split()[1] for ln in p.stdout.splitlines() if ln.startswith("FAIL"))
+        fails = [ln.split()[1] for ln in p.stdout.splitlines() if ln.startswith("FAIL")]
+        # compat_equiv fails on the unmutated R1c-g design too (Yosys has no SAT model for
+        # the $dlatch instruction memory; Gate A qualification): it cannot kill a mutant.
+        real = [f for f in fails if f not in KNOWN_FORMAL_FAILS]
+        r["formal"] = "fails" if real else "passes"
+        if real:
+            r["status"], r["detail"] = "killed", "formal proof fails: " + " ".join(real)
         print("%-30s formal %s" % (r["id"], r["formal"]), flush=True)
         shutil.rmtree(d, ignore_errors=True)
         save()

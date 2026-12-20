@@ -914,6 +914,62 @@ async def test_linecode_usb_hdlc_manchester(dut):
 
 
 @cocotb.test()
+async def test_linecode_can_tx_stuff(dut):
+    """Hardware CAN-style bit stuffing on OUT (linecode 1, stuff_any): after 5 equal bits
+    of either value the line coder drives the opposite bit. Checked against the reference
+    stuffer (protocols.can_stuff) and, every clock, against the model."""
+    ls = Lockstep(dut)
+    tx = assemble("""
+    set   pins, 1
+    lc    reset 1
+.wrap_target
+    out   pins, 1      [7]
+.wrap
+""")
+    frames = [can_frame_bits(0x0F0, [0x00, 0x00, 0xFF, 0xFF, 0x55]),
+              can_frame_bits(0x7FF, [0xFF, 0xFF, 0x00, 0x00]),
+              [0] * 23 + [1] * 23 + [0, 1] * 4 + [1, 1, 1, 1, 0, 0, 0, 0, 0]]
+    for bits in frames:
+        await ls.reset()
+        await ls.load(0, tx, out_base=5, set_base=5, set_count=1, out_shr=1, autopull=1, pull_thresh=16,
+                      linecode=1, stuff_n=5, stuff_any=1)
+        raw = bits + [1] * (-len(bits) % 16)
+        words = [sum(b << k for k, b in enumerate(raw[i:i + 16])) for i in range(0, len(raw), 16)]
+        await ls.ctrl(0b0001, 0b0001)
+        want = can_stuff(bits)
+        levels, _ = await ls_loop(ls, {0: [(0, w) for w in words]}, 40 + 8 * (len(raw) + len(raw) // 4),
+                                  rx_engines=())
+        line = [v & 1 for v in levels]
+        sof = line.index(0)
+        got = [line[sof + 8 * k + 4] for k in range(len(want))]
+        assert got == want, (bits, got, want)
+    dut._log.info(f"line coder: CAN TX hardware stuffing ok ({len(frames)} frames), {ls.ncycles} cycles lockstep")
+
+
+@cocotb.test()
+async def test_pin_index_wraps_mod20(dut):
+    """Pin indices are taken modulo 20, also for out-of-range bases: with IN_BASE 31,
+    `wait 1 pin 9` (31 + 9 = 40) and `wait 1 pin 29` (31 + 29 = 60) both wait on pin 0."""
+    ls = Lockstep(dut)
+    for idx in (9, 29):
+        await ls.reset()
+        await ls.load(0, assemble(f"""
+    set   pins, 0
+    wait  1 pin {idx}
+    set   pins, 1
+idle:
+    jmp   idle
+"""), in_base=31, set_base=5, set_count=1)
+        await ls.ctrl(0b0001, 0b0001)
+        outs = []
+        for c in range(80):
+            o, _ = await ls.cycle(None, 1 if c >= 40 else 0, 0)
+            outs.append(o[0] & 1)
+        assert outs[5:40] == [0] * 35 and outs[-1] == 1, (idx, outs)
+    dut._log.info("pin index modulo 20 with IN_BASE 31: wait pin 9 and 29 both on pin 0")
+
+
+@cocotb.test()
 async def test_linecode_can_destuff(dut):
     from collections import deque
     ls = Lockstep(dut)
