@@ -51,6 +51,7 @@ FAST_TESTS = ["test_random_lockstep", "test_flags_and_debug", "test_i2c_controll
               "test_onewire_read_rom", "test_crc8_smbus", "test_linecode_can_tx_stuff",
               "test_pin_index_wraps_mod20"]
 KNOWN_FORMAL_FAILS = {"compat_equiv"}
+FORMAL_TIMEOUT = int(os.environ.get("MUT_FORMAL_TIMEOUT", "10800"))
 CHANGED_TESTS = ["test_global_regs_reset_flags_levels", "test_global_flag_priority",
                  "test_global_bad_cmd", "test_global_err_w1c_and_push_drop",
                  "test_random_global", "test_pin_scenarios", "test_random_pins",
@@ -273,24 +274,36 @@ def main():
             done[r["id"]] = r
             print("%-30s %-8s %s (40 seeds)" % (r["id"], r["status"], r["detail"]), flush=True)
             save()
-    # third check: do the formal proofs catch the remaining survivors?
-    for r in [x for x in done.values() if x["status"] == "survived" and "formal" not in x]:
+    # third check: do the formal proofs catch the remaining survivors? (parallel; a proof
+    # run that exceeds FORMAL_TIMEOUT is recorded as inconclusive, not as a kill)
+    def formal_one(r):
         d = os.path.join(WORK, "formal_" + re.sub(r"[^\w]", "_", r["id"]))
         shutil.rmtree(d, ignore_errors=True)
         make_src(r, d)
-        p = subprocess.run(["bash", os.path.join(ROOT, "verif", "formal", "run_formal.sh")],
-                           capture_output=True, text=True, timeout=3600,
-                           env=dict(os.environ, SRC=d, OUT=os.path.join(d, "fb")))
+        try:
+            p = subprocess.run(["bash", os.path.join(ROOT, "verif", "formal", "run_formal.sh")],
+                               capture_output=True, text=True, timeout=FORMAL_TIMEOUT,
+                               env=dict(os.environ, SRC=d, OUT=os.path.join(d, "fb")))
+        except subprocess.TimeoutExpired:
+            shutil.rmtree(d, ignore_errors=True)
+            return r, "timeout", []
         fails = [ln.split()[1] for ln in p.stdout.splitlines() if ln.startswith("FAIL")]
+        shutil.rmtree(d, ignore_errors=True)
         # compat_equiv fails on the unmutated R1c-g design too (Yosys has no SAT model for
         # the $dlatch instruction memory; Gate A qualification): it cannot kill a mutant.
         real = [f for f in fails if f not in KNOWN_FORMAL_FAILS]
-        r["formal"] = "fails" if real else "passes"
-        if real:
-            r["status"], r["detail"] = "killed", "formal proof fails: " + " ".join(real)
-        print("%-30s formal %s" % (r["id"], r["formal"]), flush=True)
-        shutil.rmtree(d, ignore_errors=True)
-        save()
+        return r, ("fails" if real else "passes"), real
+
+    todo_f = [x for x in done.values() if x["status"] == "survived"
+              and x.get("formal") in (None, "timeout")]
+    with ThreadPoolExecutor(a.j) as ex:
+        for fut in as_completed([ex.submit(formal_one, r) for r in todo_f]):
+            r, verdict, real = fut.result()
+            r["formal"] = verdict
+            if real:
+                r["status"], r["detail"] = "killed", "formal proof fails: " + " ".join(real)
+            print("%-30s formal %s" % (r["id"], verdict), flush=True)
+            save()
     report()
 
 
@@ -310,7 +323,7 @@ def report():
         print("\nKill rate (valid mutants): %.1f %%" % (100.0 * tot[1] / valid))
     for x in rs:
         if x["status"] == "survived":
-            print("SURVIVED %s  %s" % (x["id"], x.get("mutated_line", "")))
+            print("SURVIVED %s  formal %s  %s" % (x["id"], x.get("formal", "-"), x.get("mutated_line", "")))
 
 
 if __name__ == "__main__":
