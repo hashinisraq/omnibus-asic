@@ -7,7 +7,7 @@ pins the test toggles, under their protocol names; open it in GTKWave and take a
     python3 tools/gtkwave_shots.py                 # all tests (needs iverilog, cocotb, gtkwave,
                                                    # Xvfb and ImageMagick `import` for the shots)
     python3 tools/gtkwave_shots.py --no-shots      # only the FST and .gtkw files, then open
-                                                   # them yourself: gtkwave build/gtkwave/<test>.gtkw
+                                                   # them yourself: cd build/gtkwave && gtkwave <test>.gtkw
 
 Output: build/gtkwave/<test>.fst and .gtkw (not committed), docs/images/gtkwave/<test>.png.
 """
@@ -55,7 +55,8 @@ PIN = (["ui%d" % (3 + k) for k in range(5)] + ["uo%d" % k for k in range(7)]
 
 
 def run_test(test):
-    fst = os.path.join(BUILD, test + ".fst")
+    fst = os.path.join(BUILD, "omnibus", test + ".fst")
+    os.makedirs(os.path.dirname(fst), exist_ok=True)
     sb = os.path.join(BUILD, "sim_" + test)
     shutil.rmtree(sb, ignore_errors=True)
     p = subprocess.run(["make", "-s", "N=3", "WAVES=1", "SIM_BUILD=" + sb, "TESTCASE=" + test,
@@ -64,7 +65,13 @@ def run_test(test):
                        cwd=os.path.join(ROOT, "verif"), capture_output=True, text=True,
                        env=dict(os.environ, PWD=os.path.join(ROOT, "verif")))
     m = re.search(r"TESTS=(\d+) PASS=(\d+) FAIL=(\d+)", p.stdout + p.stderr)
-    shutil.move(os.path.join(sb, "pe_core.fst"), fst)
+    # Display only: the dump's top scope (the simulated top, pe_core) is named "omnibus" so
+    # that GTKWave shows the project name in its hierarchy; signal names are unchanged.
+    vcd = subprocess.run(["fst2vcd", os.path.join(sb, "pe_core.fst")], capture_output=True, text=True).stdout
+    vcd = vcd.replace("$scope module pe_core $end", "$scope module omnibus $end", 1)
+    with open(os.path.join(sb, "omnibus.vcd"), "w") as f:
+        f.write(vcd)
+    subprocess.run(["vcd2fst", os.path.join(sb, "omnibus.vcd"), fst], capture_output=True)
     shutil.rmtree(sb, ignore_errors=True)
     return fst, m.group(0) if m else "no result"
 
@@ -92,19 +99,19 @@ def toggling_pins(fst):
 
 
 def gtkw(test, title, fst, pins, names):
-    lines = [f"[*] {title}", f'[dumpfile] "{fst}"', "[size] 1600 760", "[sst_width] 1",
-             "[signals_width] 190", "[sst_expanded] 0", "@200", f"-{title}", "@28"]
+    lines = [f"[*] {title}", f'[dumpfile] "omnibus/{os.path.basename(fst)}"', "[size] 1600 760",
+             "[sst_width] 200", "[signals_width] 190", "[sst_expanded] 1", "@200", f"-{title}", "@28"]
     for p in pins:
         label = f"{names[p]} ({PIN[p]})" if p in names else PIN[p]
         if p < 5:
-            lines.append(f"+{{{label}}} ({4 - p})pe_core.pin_in_lo[4:0]")
+            lines.append(f"+{{{label}}} ({4 - p})omnibus.pin_in_lo[4:0]")
         elif p < 12:
-            lines.append(f"+{{{label}}} ({6 - (p - 5)})pe_core.uo_pins[6:0]")
+            lines.append(f"+{{{label}}} ({6 - (p - 5)})omnibus.uo_pins[6:0]")
         else:
             k = p - 12
-            lines.append(f"+{{{label} drive}} ({7 - k})pe_core.uio_oe[7:0]")
-            lines.append(f"+{{{label} line}} ({7 - k})pe_core.uio_in[7:0]")
-    lines += ["@22", "pe_core.h_cmd[3:0]", "@28", "pe_core.rst_n"]
+            lines.append(f"+{{{label} drive}} ({7 - k})omnibus.uio_oe[7:0]")
+            lines.append(f"+{{{label} line}} ({7 - k})omnibus.uio_in[7:0]")
+    lines += ["@22", "omnibus.h_cmd[3:0]", "@28", "omnibus.rst_n"]
     path = os.path.join(BUILD, test + ".gtkw")
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
@@ -120,7 +127,7 @@ def shot(gtkw_path, png):
     with open(tcl, "w") as f:
         f.write("gtkwave::/Time/Zoom/Zoom_Full\n")
     env = dict(os.environ, DISPLAY=disp)
-    gw = subprocess.Popen(["gtkwave", "-S", tcl, gtkw_path], env=env, stdout=subprocess.DEVNULL,
+    gw = subprocess.Popen(["gtkwave", "-S", tcl, os.path.basename(gtkw_path)], env=env, cwd=BUILD, stdout=subprocess.DEVNULL,
                           stderr=subprocess.DEVNULL)
     time.sleep(6)
     subprocess.run(["import", "-window", "root", png], env=env)
