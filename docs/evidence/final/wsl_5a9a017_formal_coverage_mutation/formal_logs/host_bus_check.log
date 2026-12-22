@@ -1,0 +1,6 @@
+PASS  A1 top: all 34 host-bus bits of u_core driven only by the u_spi outputs
+PASS  A2 pe_host_spi: every host-bus output bit is a flip-flop Q ($sdff, $sdffe)
+PASS  B1 synth: ui_in[0] reaches only the D input of ['u_spi.sck_s[0]'] (endpoints 1, outputs [])
+PASS  B1 synth: ui_in[1] reaches only the D input of ['u_spi.cs_s[0]'] (endpoints 1, outputs [])
+PASS  B1 synth: ui_in[2] reaches only the D input of ['u_spi.mosi_s[0]'] (endpoints 1, outputs [])
+structural host-bus check: PASS

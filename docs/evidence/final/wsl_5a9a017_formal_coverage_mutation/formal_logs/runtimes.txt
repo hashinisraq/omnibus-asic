@@ -1,0 +1,13 @@
+host_spi bmc=0s induction=0s
+engine bmc=2s induction=13s
+core bmc=6s induction=789s
+engine_exec_any bmc=4s induction=12s
+core_exec_any bmc=6s induction=980s
+cover_engine total=289s
+cover_core total=31s
+cover_irq total=38s
+cover_ts total=120s
+compat_equiv total=124s
+ts_same_structural total=1s
+ts_fanout_structural total=0s
+host_bus_structural total=35s

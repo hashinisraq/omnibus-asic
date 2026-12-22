@@ -1,0 +1,10 @@
+# gds job logs of the final builds vs evidence-of-record run 49976671319 (gds job 154047690063), timestamps stripped
+# method as in log_compare_50474419052.txt: OpenROAD [INFO]/[WARNING]/[ERROR] lines with Runtime values, DRT-0267 memory and
+# ODB-0127/0134 temp file names masked; the 16 checker / DRC / LVS / timing result lines with clock times removed; phrase counts
+# in the whole log (whitespace removed). EST-0026 pin names are compared by count only (1,000-message limit, see m5_confirm_gds.md).
+run 50495310645  commit e411379  gds job 155806660795  jobs gds, precheck, gl_test, viewer: success
+  OpenROAD lines 3678 / 3678 equal; results 16 / 16 equal; EST-0026 1002/1002, max slew 7/7, max cap 105/105, 2 Lint warnings found 2/2, [ERROR 0/0; gl_test TESTS=10 PASS=10
+run 50646823034  commit 5a9a017  gds job 156279203557  jobs gds, precheck, gl_test, viewer: success
+  OpenROAD lines 3678 / 3678 equal; results 16 / 16 equal; EST-0026 1002/1002, max slew 7/7, max cap 105/105, 2 Lint warnings found 2/2, [ERROR 0/0
+run 50720909895  commit 3f52833  gds job 156512697756  jobs gds, precheck, gl_test, viewer: success
+  OpenROAD lines 3678 / 3678 equal; results 16 / 16 equal; EST-0026 1002/1002, max slew 7/7, max cap 105/105, 2 Lint warnings found 2/2, violation 227/227, [ERROR 0/0, Flow complete 1/1; gl_test TESTS=10 PASS=10 FAIL=0 SKIP=0

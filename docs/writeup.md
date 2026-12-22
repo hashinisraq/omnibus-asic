@@ -68,17 +68,17 @@ itself checked against references that share no code with it.
 | Layer | Result |
 |---|---|
 | Golden model vs independent reference devices | 46 tests plus 17 Batch C protocol tests |
-| RTL vs model in lockstep, every register and pin compared every clock | 34 directed tests, 0 mismatches (41 tests with the random runs, at 3 and 4 engines) |
+| RTL vs model in lockstep, every register and pin compared every clock | 43 tests including the random runs, 0 mismatches (at 3 and 4 engines) |
 | Constrained random lockstep (random programs, configs, pins, host traffic) | 100 seeds x 4,000 clocks, 0 mismatches |
 | Full chip over the SPI host port, RTL and gate level | 10 tests |
 | Formal proofs (k-induction, unbounded): host frame decode, FIFOs, line-coder stuffing, pin ownership, flags, interrupts, timestamp | all proved (formal suite 13 of 14: one equivalence check cannot run on the latch memory, a Yosys `$dlatch` limit, covered by a compensating proof with the memory substituted) |
 | Latch instruction memory | phase-accurate proof (BMC and k-induction), 10 of 10 negative controls caught, equivalence with the flip-flop design, routed SDF simulation at 3 corners |
-| Code coverage | line 99-100 %, branch 97-100 %, toggle 90-95 % |
-| Mutation testing | 180 of 194 valid mutants killed; the 14 survivors checked by hand, none has a visible effect |
+| Code coverage | line 99.1-100 %, branch 100 %, toggle 92.6-95.6 % (final RTL) |
+| Mutation testing | final RTL: 183 of 198 valid mutants killed (92.4 %); the 15 survivors pass every formal proof and have no visible effect; 2 test gaps found and closed |
 | Independent decoders (sigrok) | 28 of 31 cases; 3 are decoder limits, documented |
 | Browser model vs Python model | 521 scenarios (300 random, 100 random host-command, 121 directed), 0 mismatches |
 
-Details: [verification.md](verification.md).
+Details: [verification.md](verification.md); the final run of every check on the final commit: [final_validation.md](final_validation.md).
 
 ## 5. Silicon results
 

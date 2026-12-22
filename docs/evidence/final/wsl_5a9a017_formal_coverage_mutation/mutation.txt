@@ -1,0 +1,257 @@
+200 mutants, 200 to run
+pe_engine.v:84:38              killed   failed: test_i2c_controller,test_onewire_read_rom,test_random_lockstep
+pe_engine.v:92:23              killed   failed: test_can,test_i2c_controller,test_linecode_can_destuff
+pe_engine.v:72:16              killed   failed: test_pin_index_wraps_mod20,test_random_lockstep
+pe_engine.v:72:32              killed   failed: test_pin_index_wraps_mod20,test_random_lockstep
+pe_engine.v:168:23             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:71:11              killed   failed: test_pin_index_wraps_mod20
+pe_engine.v:194:35             killed   failed: test_fifo_edge_cases,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:168:38             survived all tests pass
+pe_engine.v:194:43             killed   failed: test_random_lockstep
+pe_engine.v:194:66             killed   failed: test_random_lockstep
+pe_engine.v:195:43             killed   failed: test_random_lockstep
+pe_engine.v:195:66             killed   failed: test_random_lockstep
+pe_engine.v:200:54             survived all tests pass
+pe_engine.v:200:39             killed   failed: test_random_lockstep
+pe_engine.v:200:66             killed   failed: test_random_lockstep
+pe_engine.v:235:33             killed   failed: test_can,test_fifo_edge_cases,test_i2c_controller
+pe_engine.v:255:48             killed   failed: test_can,test_i2c_controller,test_linecode_can_destuff
+pe_engine.v:310:29             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:312:12             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:205:37             killed   failed: test_crc8_smbus,test_onewire_read_rom,test_random_lockstep
+pe_engine.v:311:14             killed   failed: test_random_lockstep
+pe_engine.v:313:47             survived all tests pass
+pe_engine.v:326:33             killed   failed: test_can,test_i2c_controller,test_linecode_can_destuff
+pe_engine.v:318:13             survived all tests pass
+pe_engine.v:329:17             killed   failed: test_i2c_controller,test_random_lockstep,test_spi_modes_with_cs
+pe_engine.v:319:11             survived all tests pass
+pe_engine.v:329:26             killed   failed: test_i2c_controller,test_random_lockstep,test_spi_modes_with_cs
+pe_engine.v:330:30             killed   failed: test_can,test_linecode_can_destuff,test_random_lockstep
+pe_engine.v:341:30             killed   failed: test_i2c_controller,test_random_lockstep
+pe_engine.v:342:29             killed   failed: test_i2c_controller,test_random_lockstep
+pe_engine.v:354:12             killed   failed: test_can,test_fifo_edge_cases,test_i2c_controller
+pe_engine.v:344:35             killed   failed: test_random_lockstep,test_spi_modes_with_cs
+pe_engine.v:355:12             killed   failed: test_can,test_fifo_edge_cases,test_i2c_controller
+pe_engine.v:354:27             killed   failed: test_i2c_controller,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:357:27             killed   failed: test_can,test_linecode_can_destuff,test_onewire_read_rom
+pe_engine.v:362:27             killed   failed: test_can,test_fifo_edge_cases,test_i2c_controller
+pe_engine.v:363:40             killed   failed: test_can,test_linecode_can_destuff,test_onewire_read_rom
+pe_engine.v:360:43             killed   failed: test_linecode_usb_hdlc_manchester,test_random_lockstep,test_usb_ls_tx
+pe_engine.v:368:8              killed   failed: test_can,test_fifo_edge_cases,test_flags_and_debug
+pe_engine.v:360:72             killed   failed: test_linecode_usb_hdlc_manchester
+pe_engine.v:371:12             killed   failed: test_flags_and_debug,test_i2c_controller,test_random_lockstep
+pe_engine.v:377:32             killed   failed: test_flags_and_debug,test_random_lockstep
+pe_engine.v:384:32             killed   failed: test_linecode_can_destuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:384:55             killed   failed: test_linecode_can_destuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:388:42             killed   failed: test_can,test_fifo_edge_cases,test_linecode_can_destuff
+pe_engine.v:384:70             killed   failed: test_linecode_can_destuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:388:60             killed   failed: test_can,test_fifo_edge_cases,test_linecode_can_destuff
+pe_engine.v:391:23             killed   failed: test_linecode_can_destuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:392:42             killed   failed: test_random_lockstep
+pe_engine.v:394:50             killed   failed: test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:396:23             killed   failed: test_linecode_can_destuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:402:20             killed   failed: test_fifo_edge_cases,test_random_lockstep
+pe_engine.v:407:14             killed   failed: test_can,test_fifo_edge_cases,test_random_lockstep
+pe_engine.v:408:14             killed   failed: test_random_lockstep
+pe_engine.v:410:14             killed   failed: test_random_lockstep
+pe_engine.v:416:25             killed   failed: test_linecode_can_destuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:417:28             killed   failed: test_random_lockstep
+pe_engine.v:420:100            killed   failed: test_linecode_can_destuff,test_random_lockstep
+pe_engine.v:420:83             survived all tests pass
+pe_engine.v:421:57             killed   failed: test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:421:70             survived all tests pass
+pe_engine.v:421:61             survived all tests pass
+pe_engine.v:423:35             killed   failed: test_linecode_can_destuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:426:17             killed   failed: test_can,test_fifo_edge_cases,test_i2c_controller
+pe_engine.v:427:42             killed   failed: test_can,test_linecode_can_destuff,test_linecode_usb_hdlc_manchester
+pe_engine.v:423:47             killed   failed: test_linecode_can_destuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:423:73             killed   failed: test_linecode_can_destuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:429:31             killed   failed: test_can,test_fifo_edge_cases,test_i2c_controller
+pe_engine.v:427:52             killed   failed: test_can,test_linecode_can_destuff,test_linecode_usb_hdlc_manchester
+pe_engine.v:431:21             killed   failed: test_onewire_read_rom,test_random_lockstep
+pe_engine.v:430:22             killed   failed: test_random_lockstep
+pe_engine.v:437:37             killed   failed: test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:440:37             killed   failed: test_random_lockstep
+pe_engine.v:441:21             killed   failed: test_random_lockstep
+pe_engine.v:448:65             killed   failed: test_linecode_can_tx_stuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:448:59             killed   failed: test_can,test_i2c_controller,test_linecode_can_destuff
+pe_engine.v:448:27             killed   failed: test_linecode_can_tx_stuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:448:36             killed   failed: test_random_lockstep,test_spi_modes_with_cs
+pe_engine.v:448:54             killed   failed: test_linecode_can_tx_stuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:449:35             killed   failed: test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:451:22             killed   failed: test_linecode_can_tx_stuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:451:40             killed   failed: test_linecode_can_tx_stuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:458:58             killed   failed: test_can,test_linecode_can_destuff,test_linecode_can_tx_stuff
+pe_engine.v:464:29             killed   failed: test_can,test_linecode_can_destuff,test_linecode_can_tx_stuff
+pe_engine.v:453:81             killed   failed: test_linecode_usb_hdlc_manchester
+pe_engine.v:453:74             killed   failed: test_linecode_can_tx_stuff
+pe_engine.v:473:22             killed   failed: test_onewire_read_rom,test_random_lockstep
+pe_engine.v:478:33             killed   failed: test_linecode_can_tx_stuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:480:26             survived all tests pass
+pe_engine.v:484:41             killed   failed: test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:487:74             survived all tests pass
+pe_engine.v:487:83             survived all tests pass
+pe_engine.v:488:84             killed   failed: test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:490:47             killed   failed: test_linecode_can_tx_stuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:494:14             killed   failed: test_can,test_fifo_edge_cases,test_i2c_controller
+pe_engine.v:490:73             killed   failed: test_linecode_can_tx_stuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:493:37             killed   failed: test_random_lockstep,test_spi_modes_with_cs
+pe_engine.v:496:53             killed   failed: test_i2c_controller,test_onewire_read_rom,test_random_lockstep
+pe_engine.v:498:14             killed   failed: test_random_lockstep
+pe_engine.v:505:28             killed   failed: test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:505:67             killed   failed: test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:507:23             killed   failed: test_linecode_can_tx_stuff,test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:515:23             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:518:23             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:508:29             killed   failed: test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:528:77             killed   failed: test_can,test_fifo_edge_cases,test_i2c_controller
+pe_engine.v:539:8              killed   failed: test_can,test_fifo_edge_cases,test_flags_and_debug
+pe_engine.v:515:34             killed   failed: test_fifo_edge_cases,test_random_lockstep
+pe_engine.v:543:12             killed   failed: test_can,test_fifo_edge_cases,test_i2c_controller
+pe_engine.v:522:37             killed   failed: test_fifo_edge_cases,test_random_lockstep
+pe_engine.v:553:35             killed   failed: test_can,test_linecode_can_destuff,test_random_lockstep
+pe_engine.v:546:12             killed   failed: test_fifo_edge_cases,test_i2c_controller,test_random_lockstep
+pe_engine.v:553:12             killed   failed: test_can,test_linecode_can_destuff,test_linecode_usb_hdlc_manchester
+pe_engine.v:555:12             killed   failed: test_fifo_edge_cases,test_random_lockstep
+pe_engine.v:556:51             killed   failed: test_random_lockstep
+pe_engine.v:556:12             killed   failed: test_random_lockstep
+pe_engine.v:567:35             killed   failed: test_can,test_i2c_controller,test_linecode_can_destuff
+pe_engine.v:567:12             killed   failed: test_can,test_fifo_edge_cases,test_flags_and_debug
+pe_engine.v:558:12             killed   failed: test_can,test_fifo_edge_cases,test_linecode_can_destuff
+pe_engine.v:568:12             killed   failed: test_can,test_fifo_edge_cases,test_flags_and_debug
+pe_engine.v:558:31             killed   failed: test_random_lockstep
+pe_engine.v:570:12             killed   failed: test_i2c_controller,test_onewire_read_rom,test_random_lockstep
+pe_engine.v:570:116            killed   failed: test_random_lockstep
+pe_engine.v:583:12             killed   failed: test_linecode_can_destuff,test_linecode_can_tx_stuff,test_linecode_usb_hdlc_manchester
+pe_engine.v:586:27             killed   failed: test_linecode_can_destuff,test_linecode_can_tx_stuff,test_linecode_usb_hdlc_manchester
+pe_engine.v:598:35             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:611:34             killed   failed: test_can,test_i2c_controller,test_linecode_can_destuff
+pe_engine.v:621:19             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:601:33             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:622:44             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:630:28             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:630:42             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:632:28             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:649:31             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:635:40             killed   failed: test_can,test_i2c_controller,test_linecode_can_destuff
+pe_engine.v:586:61             survived all tests pass
+pe_engine.v:654:31             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:652:51             killed   failed: test_random_lockstep
+pe_engine.v:652:68             killed   failed: test_linecode_usb_hdlc_manchester,test_random_lockstep
+pe_engine.v:665:34             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:666:35             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:667:22             killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_engine.v:654:46             survived all tests pass
+pe_engine.v:672:22             killed   failed: test_can,test_fifo_edge_cases,test_i2c_controller
+pe_engine.v:670:31             killed   failed: test_fifo_edge_cases,test_random_lockstep
+pe_engine.v:671:38             killed   failed: test_fifo_edge_cases,test_random_lockstep
+pe_engine.v:677:19             survived all tests pass
+pe_engine.v:722:33             invalid  does not elaborate (compile did not finish)
+pe_engine.v:121:31             killed   timeout (hang)
+pe_core.v:88:17                invalid  does not compile
+pe_core.v:118:33               killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_core.v:65:79                killed   failed: test_crc8_smbus,test_flags_and_debug,test_random_lockstep
+pe_core.v:172:37               killed   failed: test_random_lockstep
+pe_engine.v:722:19             survived all tests pass
+pe_core.v:191:35               survived all tests pass
+pe_core.v:247:80               killed   failed: test_random_lockstep
+pe_core.v:207:39               survived all tests pass
+pe_core.v:254:14               killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_core.v:247:71               killed   failed: test_random_lockstep
+pe_core.v:248:22               survived all tests pass
+pe_core.v:248:30               survived all tests pass
+pe_core.v:257:28               survived all tests pass
+pe_core.v:258:70               survived all tests pass
+pe_core.v:259:35               survived all tests pass
+pe_core.v:261:36               survived all tests pass
+pe_core.v:271:16               survived all tests pass
+pe_core.v:329:26               killed   failed: test_can,test_crc8_smbus,test_fifo_edge_cases
+pe_core.v:288:40               survived all tests pass
+pe_core.v:305:19               survived all tests pass
+pe_core.v:309:52               killed   failed: test_random_lockstep
+pe_core.v:366:15               killed   failed: test_crc8_smbus,test_flags_and_debug,test_random_lockstep
+pe_core.v:350:17               survived all tests pass
+pe_core.v:377:12               killed   failed: test_flags_and_debug,test_random_lockstep
+pe_host_spi.v:45:30            killed   failed: test_concurrent_three_engines_via_spi,test_global_regs_via_spi,test_host_readback
+pe_host_spi.v:45:27            killed   failed: test_concurrent_three_engines_via_spi,test_global_regs_via_spi,test_host_readback
+pe_host_spi.v:46:19            killed   failed: test_concurrent_three_engines_via_spi,test_global_regs_via_spi,test_host_readback
+pe_host_spi.v:46:28            killed   failed: test_concurrent_three_engines_via_spi,test_global_regs_via_spi,test_host_readback
+pe_core.v:381:12               killed   failed: test_crc8_smbus,test_random_lockstep
+pe_core.v:382:12               killed   failed: test_crc8_smbus,test_random_lockstep
+pe_host_spi.v:47:19            killed   failed: test_concurrent_three_engines_via_spi,test_global_regs_via_spi,test_host_readback
+pe_host_spi.v:48:27            killed   failed: test_concurrent_three_engines_via_spi,test_global_regs_via_spi,test_host_readback
+pe_host_spi.v:48:19            survived all tests pass
+pe_host_spi.v:49:26            killed   failed: test_global_regs_via_spi,test_host_readback,test_irq_via_spi
+pe_host_spi.v:54:48            survived all tests pass
+pe_host_spi.v:55:37            killed   failed: test_global_regs_via_spi,test_host_readback,test_irq_via_spi
+pe_host_spi.v:61:17            killed   failed: test_concurrent_three_engines_via_spi,test_irq_pin11_diag_via_spi,test_spi_controller_loopback_via_spi
+pe_host_spi.v:56:17            survived all tests pass
+pe_host_spi.v:62:54            killed   failed: test_global_regs_via_spi,test_host_readback,test_irq_via_spi
+pe_host_spi.v:62:36            killed   failed: test_global_regs_via_spi
+pe_host_spi.v:62:26            killed   failed: test_global_regs_via_spi,test_host_readback,test_irq_via_spi
+pe_host_spi.v:62:44            killed   failed: test_global_regs_via_spi,test_host_readback,test_irq_via_spi
+pe_host_spi.v:62:58            killed   failed: test_global_regs_via_spi,test_host_readback,test_irq_via_spi
+pe_host_spi.v:62:40            survived all tests pass
+pe_host_spi.v:68:20            killed   failed: test_concurrent_three_engines_via_spi,test_global_regs_via_spi,test_host_readback
+pe_host_spi.v:72:30            killed   failed: test_concurrent_three_engines_via_spi,test_global_regs_via_spi,test_host_readback
+pe_host_spi.v:72:20            killed   failed: test_concurrent_three_engines_via_spi,test_global_regs_via_spi,test_host_readback
+pe_host_spi.v:74:26            killed   failed: test_concurrent_three_engines_via_spi,test_global_regs_via_spi,test_host_readback
+pe_host_spi.v:76:23            killed   failed: test_concurrent_three_engines_via_spi,test_global_regs_via_spi,test_host_readback
+pe_host_spi.v:72:34            survived all tests pass
+pe_host_spi.v:81:36            survived all tests pass
+pe_engine.v:168:38             killed   failed: test_irq_scenarios,test_pin_scenarios (40 seeds)
+pe_engine.v:313:47             survived all tests pass (40 seeds)
+pe_engine.v:200:54             survived all tests pass (40 seeds)
+pe_engine.v:318:13             survived all tests pass (40 seeds)
+pe_engine.v:319:11             survived all tests pass (40 seeds)
+pe_engine.v:421:70             survived all tests pass (40 seeds)
+pe_engine.v:420:83             survived all tests pass (40 seeds)
+pe_engine.v:421:61             survived all tests pass (40 seeds)
+pe_engine.v:586:61             killed   failed: test_random_lockstep (40 seeds)
+pe_engine.v:480:26             survived all tests pass (40 seeds)
+pe_engine.v:487:83             survived all tests pass (40 seeds)
+pe_engine.v:487:74             survived all tests pass (40 seeds)
+pe_engine.v:654:46             survived all tests pass (40 seeds)
+pe_core.v:191:35               killed   failed: test_irq_scenarios,test_random_global (40 seeds)
+pe_engine.v:677:19             survived all tests pass (40 seeds)
+pe_engine.v:722:19             survived all tests pass (40 seeds)
+pe_core.v:248:22               killed   failed: test_global_bad_cmd,test_random_global,test_random_lockstep (40 seeds)
+pe_core.v:248:30               killed   failed: test_global_bad_cmd,test_random_global,test_random_lockstep (40 seeds)
+pe_core.v:257:28               killed   failed: test_global_bad_cmd,test_random_global,test_random_lockstep (40 seeds)
+pe_core.v:207:39               survived all tests pass (40 seeds)
+pe_core.v:261:36               killed   failed: test_batch_c_protocols,test_exec_step_enabled_bad_cmd,test_global_bad_cmd (40 seeds)
+pe_core.v:271:16               killed   failed: test_irq_scenarios,test_pin_scenarios,test_push_drop_per_engine (40 seeds)
+pe_core.v:259:35               killed   failed: test_global_bad_cmd,test_random_global (40 seeds)
+pe_core.v:258:70               killed   failed: test_global_bad_cmd (40 seeds)
+pe_core.v:288:40               killed   failed: test_irq_scenarios,test_pin_scenarios,test_random_global (40 seeds)
+pe_core.v:350:17               killed   failed: test_global_regs_reset_flags_levels,test_random_global (40 seeds)
+pe_core.v:305:19               survived all tests pass (40 seeds)
+pe_engine.v:200:54             formal passes
+pe_engine.v:313:47             formal passes
+pe_engine.v:318:13             formal passes
+pe_engine.v:319:11             formal passes
+pe_engine.v:420:83             formal passes
+pe_engine.v:421:70             formal passes
+pe_engine.v:421:61             formal passes
+pe_engine.v:480:26             formal passes
+pe_engine.v:487:74             formal passes
+pe_engine.v:487:83             formal passes
+pe_engine.v:654:46             formal passes
+Traceback (most recent call last):
+  File "/home/hashinisraq/tmp.9NvEI7JN0W/fx/verif/mutation/mutate.py", line 317, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/hashinisraq/tmp.9NvEI7JN0W/fx/verif/mutation/mutate.py", line 281, in main
+    p = subprocess.run(["bash", os.path.join(ROOT, "verif", "formal", "run_formal.sh")],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/usr/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['bash', '/home/hashinisraq/tmp.9NvEI7JN0W/fx/verif/formal/run_formal.sh']' timed out after 3600 seconds

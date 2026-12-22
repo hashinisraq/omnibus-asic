@@ -43,7 +43,7 @@ Reference point for every later change. Nothing in `src/`, `model/sim.py`, `mode
 One command for all of the above: `bash verif/baseline/run_baseline.sh` (`RUN_COVERAGE=1 RUN_SIGROK=1` for the slow ones; plain `COVERAGE` would switch on cocotb's Python coverage).
 
 Not re-run in Step 0:
-- **Mutation testing** (`verif/mutation/mutate.py`, several hours on 2 cores). Committed result: 180 of 194 valid mutants killed (92.8 %), `verif/mutation/results.json`. Re-run at the end of implementation (regression stage R2).
+- **Mutation testing** (`verif/mutation/mutate.py`, several hours on 2 cores). Committed result: 180 of 194 valid mutants killed (92.8 %), `verif/mutation/results.json`. Re-run at the end of implementation (regression stage R2). Done: final run on the frozen R1c-g RTL, 183 of 198 valid mutants killed (92.4 %), `verif/mutation/results_final.json`; see [docs/final_validation.md](../../docs/final_validation.md).
 - **Third-party I2C RTL check** (`verif/i2c_rtl`): not reproducible from the repository. Only its `Makefile` is tracked; `tb_i2c.v` and `test_i2c_rtl.py` are missing, and the OpenCores sources are deliberately not redistributed.
 
 ## Implementation (CI run 47978502356, LibreLane 3.1.0.dev8)

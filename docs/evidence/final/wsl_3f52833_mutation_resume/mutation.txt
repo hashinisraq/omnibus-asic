@@ -1,0 +1,35 @@
+200 mutants, 0 to run
+pe_core.v:207:39               formal passes
+pe_engine.v:722:19             formal passes
+pe_core.v:305:19               formal passes
+pe_host_spi.v:48:19            formal fails
+pe_engine.v:677:19             formal passes
+pe_host_spi.v:54:48            formal fails
+pe_host_spi.v:56:17            formal fails
+pe_host_spi.v:62:40            formal fails
+pe_host_spi.v:72:34            formal fails
+pe_host_spi.v:81:36            formal fails
+
+| File | Mutants | Killed | Survived | Invalid |
+|---|---|---|---|---|
+| pe_engine.v | 150 | 136 | 13 | 1 |
+| pe_core.v | 25 | 22 | 2 | 1 |
+| pe_host_spi.v | 25 | 25 | 0 | 0 |
+| **total** | 200 | 183 | 15 | 2 |
+
+Kill rate (valid mutants): 92.4 %
+SURVIVED pe_core.v:207:39  formal passes  wire       glb_rd  = h_valid && h_cmd != RD_GLB;
+SURVIVED pe_core.v:305:19  formal passes  for (iq = 0; iq <= N; iq = iq + 1)
+SURVIVED pe_engine.v:200:54  formal passes  wire [4:0] crc_w       = (r9[4:0] == 5'd0 || r9[4:0] >= 5'd16) ? 5'd16 : r9[4:0];
+SURVIVED pe_engine.v:313:47  formal passes  ed_valid = 1'b0; ed_dirs = 1'b0; ed_base = 5'd1; ed_cnt = 5'd0; ed_val = 16'h0;
+SURVIVED pe_engine.v:318:13  formal passes  lc_act = 1'b1; lc_hold = 1'b0; lc_b = 1'b0; lc_s = 1'b0; lc_raw = 1'b0;
+SURVIVED pe_engine.v:319:11  formal passes  lc_l = 1'b1; lc_emit_v = 1'b0;
+SURVIVED pe_engine.v:420:83  formal passes  if (stuff_any) n_lc_run = (lc_b == lc_last) ? ((lc_run == 4'd15) ? 4'd14 : lc_run + 4'd1) : 4'd1;
+SURVIVED pe_engine.v:421:61  formal passes  else           n_lc_run = lc_b ? ((lc_run == 4'd14) ? 4'd15 : lc_run + 4'd1) : 4'd0;
+SURVIVED pe_engine.v:421:70  formal passes  else           n_lc_run = lc_b ? ((lc_run == 4'd15) ? 4'd14 : lc_run + 4'd1) : 4'd0;
+SURVIVED pe_engine.v:480:26  formal passes  lc_hold = 1'b0;
+SURVIVED pe_engine.v:487:74  formal passes  if (stuff_any) n_lc_run = (lc_b == lc_last) ? ((lc_run == 4'd14) ? 4'd15 : lc_run + 4'd1) : 4'd1;
+SURVIVED pe_engine.v:487:83  formal passes  if (stuff_any) n_lc_run = (lc_b == lc_last) ? ((lc_run == 4'd15) ? 4'd14 : lc_run + 4'd1) : 4'd1;
+SURVIVED pe_engine.v:654:46  formal passes  tx_rd <= 2'd0; tx_cnt <= 3'd0; rx_rd <= 2'd1; rx_cnt <= 3'd0;
+SURVIVED pe_engine.v:677:19  formal passes  wire _unused = &{1'b1, r1[15:8], r2[15], r4[15:10], r5[15:10], r6[15:10],
+SURVIVED pe_engine.v:722:19  formal passes  for (gw = 0; gw <= 32; gw = gw + 1) begin : g_row

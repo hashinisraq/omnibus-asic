@@ -1,0 +1,10 @@
+mutation resume  2026-12-21T14:19:24Z  host HASHIN-ISRAQ  jobs 4
+HEAD 3f528331ae977cc3b0995b4afae177e9fbd8cacd  tree 991cbe169533ca154ba1e0624c2ab19bb3fa4453
+input /home/hashinisraq/mutation_input.json  sha256 96ccd6ed25e9efc53a73d58860c25157b5a09e308aeee0da2ffc34eb52a3f613
+11c8de1eb18dbe435d0885bcf9f78935268b219f53e19cf0aab1740acb640ea1  src/pe_core.v
+e034ce23bc417baa130cf96f8217fdd624fc43c8c30479236b00fef47841a81e  src/pe_engine.v
+927c664a3e79078758a50607c96f32963cd08da9c01eb97a6ab83537105df19d  src/pe_host_spi.v
+e8abcee80247c79d09026031a2229f7f0f422c49ffdf11b49e462682dda47945  src/project.v
+b5f464231a574b1f32f76210d671aec3775abca1a47e7ae2fdd47475b4fc65fd  verif/mutation/mutate.py
+--- steps (exit code, seconds, command)
+rc=0     6546s  mutation

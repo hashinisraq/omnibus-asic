@@ -2,21 +2,22 @@
 
 How the chip was checked, layer by layer. Each layer catches a kind of mistake the layer
 before it cannot. Every number here comes from a script in this repository; the command to
-reproduce it is given in each section and collected in §10.
+reproduce it is given in each section and collected in §10. The final run of every layer on
+the final commit is summarised in [final_validation.md](final_validation.md).
 
 ## 1. Summary
 
 | Layer | Question it answers | Result |
 |---|---|---|
 | Golden model | Does a program do what the spec says, against an independent device model? | 46 protocol and feature tests |
-| RTL lockstep | Does the RTL do exactly what the model does, every clock? | 34 directed tests, 0 mismatches |
+| RTL lockstep | Does the RTL do exactly what the model does, every clock? | 43 tests (directed and random), 0 mismatches, with 3 and with 4 engines |
 | Constrained random | ... also on random programs, configs, pins and host traffic? | 100 seeds x 4,000 cycles, plus global-register and pin-ownership random runs (8 seeds x 3,000 cycles each), 0 mismatches |
 | Full chip over SPI | Does it work through the real host port, also as a gate netlist? | 10 tests, RTL and gate level |
 | Host driver | Does the host library drive the chip correctly? | 10 tests on the model behind the SPI frame protocol |
 | Third-party RTL | Does the I2C program talk to RTL nobody on the project wrote? | OpenCores `i2cSlave`, passes (local check) |
 | Formal proofs | Do key properties hold for every input, not only tested ones? | 3 block proofs plus the illegal-EXEC variants, unbounded (k-induction); unbounded equivalence with the approved Step 1 core (spec 6.1); structural host-bus check |
-| Code coverage | How much of the RTL do the tests reach? | line 99-100 %, branch 97-100 %, toggle 90-95 % (§6) |
-| Mutation testing | If a bug is inserted on purpose, does a test notice? | baseline: 180 of 194 valid mutants killed (92.8 %); the 14 survivors have no visible effect. Step 3c IRQ lines: 41 of 41 killed (100 %) |
+| Code coverage | How much of the RTL do the tests reach? | line 99.1-100 %, branch 100 %, toggle 92.6-95.6 % (§6) |
+| Mutation testing | If a bug is inserted on purpose, does a test notice? | final R1c-g RTL: 183 of 198 valid mutants killed (92.4 %); the 15 survivors pass every formal proof and have no visible effect; 2 gaps found and closed with new tests. Step 3c IRQ lines: 41 of 41 killed (100 %) |
 | Independent decoding | Does an outside decoder agree with the waveforms? | sigrok: 28 of 31 cases, 3 decoder limits (protocols_c_report.md 4) |
 | Physical sign-off | Does the layout meet timing and the shuttle rules? | frozen R1c-g implementation: gds, precheck, DRC, LVS, antenna pass, gate-level 10/10; formal suite 13/14 with the latch-memory qualification (freeze_report.md) |
 
@@ -35,8 +36,12 @@ node with arbitration, HDLC decoder, Manchester decoder, WS2812 decoder.
 and compares, every clock: all output pins and enables, the shared flags, every host read,
 and each engine's PC, X, Y, OSR, ISR, shift counters, delay, FIFO levels and CRC.
 
-- 26 directed tests: every protocol program, multi-engine concurrency, the line coder,
-  FIFO edge cases (blocking and non-blocking PUSH / PULL at full and empty FIFOs).
+- 43 tests in all (the directed tests and the random tests below): every protocol program,
+  multi-engine concurrency, the line coder, FIFO edge cases (blocking and non-blocking
+  PUSH / PULL at full and empty FIFOs). Run with 3 and with 4 engines.
+- Added by the final mutation run (§7): `test_linecode_can_tx_stuff` (CAN-style bit stuffing
+  by the line coder on TX, 3 frames against the reference stuffer `protocols.can_stuff`) and
+  `test_pin_index_wraps_mod20` (pin indices modulo 20 with IN_BASE 31).
 - Every clock the lockstep also compares PIN_CONFLICT and each engine's raw pin state (value
   and OE ownership, stored values), so raw ownership is checked independently of what the
   ALLOW mask lets through to the pins.
@@ -119,12 +124,16 @@ and PIN_DENIED suppressed by restart / release each make a proof fail.
 
 `verif/coverage/run_coverage.sh`: the whole lockstep suite (40 random seeds) records its
 stimulus; a Verilator build of `pe_core` with line, branch and toggle coverage replays it.
+Final run on the frozen R1c-g RTL (commit `5a9a017`, [final_validation.md](final_validation.md)):
 
 | Module | Line | Branch | Toggle |
 |---|---|---|---|
-| `pe_core` | 21 / 21 (100 %) | 18 / 18 (100 %) | 664 / 687 (96.7 %) |
-| `pe_engine` (3 instances merged) | 107 / 108 (99.1 %) | 86 / 86 (100 %) | 1558 / 1641 (94.9 %) |
+| `pe_core` | 58 / 58 (100 %) | 46 / 46 (100 %) | 1194 / 1290 (92.6 %) |
+| `pe_engine` (3 instances merged) | 111 / 112 (99.1 %) | 90 / 90 (100 %) | 1713 / 1792 (95.6 %) |
 | `pe_engine` debug port | | | 123 / 128 (96.1 %) |
+
+(The earlier figures, `pe_core` 21 / 21 lines and 96.7 % toggle, were measured on the RTL
+before the latch instruction memory; the counts changed with the R1c-g RTL.)
 
 The host port `pe_host_spi` is not in this replay (the lockstep suite drives `pe_core`
 directly); it is covered by the full-chip tests and fully proved formally (§5).
@@ -143,40 +152,49 @@ Notes on the gaps:
 
 ## 7. Mutation testing
 
-`verif/mutation/mutate.py`: 196 mutants, each one change to one line of the RTL (operator
+`verif/mutation/mutate.py`: 200 mutants, each one change to one line of the RTL (operator
 swap such as `==` / `!=`, `&&` / `||`, `+` / `-`, `<` / `<=`; a constant changed by one; a
 `1'b0` / `1'b1` swap; an inversion removed). Sites are sampled with a fixed seed from all
 sites in `pe_engine.v` (150), `pe_core.v` (25) and `pe_host_spi.v` (25). Engine and core
-mutants run the lockstep suite with 6 random seeds; host-port mutants run the full-chip
-suite. Survivors are run again with 40 random seeds, then checked by hand and against the
-formal proofs.
+mutants run a fast subset of the lockstep suite with 6 random seeds, then the whole suite with
+40 random seeds; host-port mutants run the full-chip suite. Every survivor is then run through
+the whole formal suite and checked by hand.
+
+Final run on the frozen R1c-g RTL (`5a9a017`, formal stage resumed on `3f52833`; results
+`verif/mutation/results_final.json`):
 
 | File | Mutants | Killed | Survived | Invalid |
 |---|---|---|---|---|
-| `pe_engine.v` | 150 | 139 | 11 | 0 |
-| `pe_core.v` | 25 | 21 | 2 | 2 |
-| `pe_host_spi.v` | 21 (all its sites) | 20 | 1 | 0 |
-| **total** | 196 | 180 | 14 | 2 |
+| `pe_engine.v` | 150 | 136 | 13 | 1 |
+| `pe_core.v` | 25 | 22 | 2 | 1 |
+| `pe_host_spi.v` | 25 | 25 | 0 | 0 |
+| **total** | 200 | 183 | 15 | 2 |
 
-Kill rate over the 194 valid mutants: **92.8 %**. 171 were killed by the first simulation
-pass, 4 more by the whole suite with 40 random seeds, and 5 host-port mutants passed every
-simulation and were caught only by the formal proofs.
+Kill rate over the 198 valid mutants: **92.4 %**. 165 were killed by the first simulation pass
+(one by a simulation hang), 12 by the whole suite with 40 random seeds, and 6 host-port mutants
+passed every simulation and were caught only by the formal proof of `pe_host_spi`.
 
-All 14 survivors were checked by hand (`verif/mutation/survivors.md`): none changes
-anything visible outside its module. Examples: a clamp `> 16` changed to `>= 16` (16 maps to
-16 either way), a default value that is always overwritten before it is read, the RX FIFO
-read pointer reset to 1 instead of 0 (a circular FIFO; order is proved formally), a run
-counter saturating at 14 instead of 15 (the formal stuffing proof shows it never gets there
-while stuffing is on). The 2 invalid mutants change the `generate` loop that creates the
-engines and do not elaborate.
+All 15 survivors pass every formal proof and were checked by hand
+(`verif/mutation/survivors.md`): none changes anything visible outside its module. Examples: a
+clamp `> 16` changed to `>= 16` (16 maps to 16 either way), unused wires, a default value that
+is always overwritten before it is read, a dead store, the RX FIFO read pointer reset to 1
+instead of 0 (a circular FIFO; order is proved formally), a run counter that differs only above
+STUFF_N (the formal stuffing property). The 2 invalid mutants change `generate` loops and do not
+elaborate.
 
-What the 5 formal-only kills show: the full-chip tests send well-formed SPI frames, so host
+Two mutants first survived and were not equivalent: no test drove hardware CAN-style stuffing on
+TX, or a pin index of exactly 60 (IN_BASE 31). The RTL was correct in both cases; the two
+directed tests of §3 now kill them. The run also found three faults in the mutation tool itself
+(a stage-2 test that fails at 40 seeds on the unmutated design, timeouts counted as hangs,
+`compat_equiv` counted as a kill); they are fixed and described in `survivors.md`.
+
+What the 6 formal-only kills show: the full-chip tests send well-formed SPI frames, so host
 port mutants that only misbehave on unusual waveforms (more than 32 clock edges in a frame,
 MISO after the 32nd bit or before the first frame, the CS-fall detector) pass every
-simulation. The formal proof covers every waveform and catches them. One of the 5 (the bit
-counter's reset value) does not change any pin, because every frame starts by clearing the
-counter; it is caught by an internal invariant of the proof, so counted strictly the kill
-rate is 179 of 193 (92.7 %).
+simulation. The formal proof covers every waveform and catches them.
+
+The earlier run on the pre-R1c-g RTL (196 mutants, 180 of 194 killed, 92.8 %) is kept in
+`verif/mutation/survivors_pre_r1cg.md`.
 
 ### Step 3c (IRQ) lines
 
@@ -258,7 +276,9 @@ cd test && make                                            # full chip over SPI
 python3 host/test_host.py                                  # host driver
 verif/formal/run_formal.sh                                 # formal proofs (yosys, z3)
 verif/coverage/run_coverage.sh                             # code coverage (verilator)
-python3 verif/mutation/mutate.py -j 2                      # mutation testing (long)
+python3 verif/mutation/mutate.py -j 4 --results results_final.json   # mutation testing (hours)
+bash verif/baseline/run_final.sh <commit>                  # final regression of one commit
+bash verif/baseline/run_final_extra.sh <commit>            # formal, coverage, mutation of one commit
 python3 verif/sigrok/run_sigrok.py                         # sigrok decoding (sigrok-cli)
 cd verif/i2c_rtl && make                                   # needs the OpenCores i2cSlave
 ```

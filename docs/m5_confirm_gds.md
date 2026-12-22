@@ -62,6 +62,9 @@ all 27 checker steps equal. Evidence: `evidence/m5/confirm_gds/` (`submission_co
 | 50380948666 | `6f2780c` (freeze report) | success; same |
 | 50453400098 | `5ac8f16` (docs, README, playground) | success (gds, precheck, gl_test, viewer); 3,678 OpenROAD INFO / WARNING lines equal with runtimes, DRT-0267 memory and temporary file names masked; post-route STA table rows equal; the 24 checker / Magic / KLayout / Netgen steps and their results equal apart from clock times; precheck passed; gl_test TESTS=10 PASS=10, same list. tt_submission artifact 21,148,172 bytes (record 19,809,557); its contents were not compared file by file |
 | 50474419052 | `3f273c8` (after the re-authoring rewrite; docs only) | success (gds, precheck, gl_test, viewer); same comparison as above: 3,678 OpenROAD lines equal (masked), STA rows equal, the 24 checker steps and 16 results equal, the 2 lint warnings (PINMISSING VDD/VSS on `lgcp_1`, Gate C finding 3) and the warning counts equal, precheck passed, gl_test 10/10. See `docs/evidence/m5/confirm_gds/log_compare_50474419052.txt` |
+| 50495310645 | `e411379` (docs) | success; same comparison, all equal; see `docs/evidence/m5/confirm_gds/log_compare_final_runs.txt` |
+| 50646823034 | `5a9a017` (two lockstep tests, mutation tool fixes, final validation scripts; no design input changed) | success; all equal (same file) |
+| 50720909895 | `3f52833` (mutation tool; final validation commit for the regression results) | success; all equal, gl_test 10/10 (same file) |
 
 Note on EST-0026. OpenROAD prints at most 1,000 EST-0026 messages ("Missing route to pin") in
 `OpenROAD.ResizerTimingPostGRT`; which pins are printed varies from run to run, so these lines are

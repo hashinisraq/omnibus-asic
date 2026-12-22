@@ -1,0 +1,10 @@
+N=3: ts_q bits are flip-flop outputs: True
+N=3: g_eng[0].u_eng.ts == ts_q bit for bit: True
+N=3: g_eng[1].u_eng.ts == ts_q bit for bit: True
+N=3: g_eng[2].u_eng.ts == ts_q bit for bit: True
+N=4: ts_q bits are flip-flop outputs: True
+N=4: g_eng[0].u_eng.ts == ts_q bit for bit: True
+N=4: g_eng[1].u_eng.ts == ts_q bit for bit: True
+N=4: g_eng[2].u_eng.ts == ts_q bit for bit: True
+N=4: g_eng[3].u_eng.ts == ts_q bit for bit: True
+RESULT: PASS

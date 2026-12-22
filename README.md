@@ -48,7 +48,8 @@ Full specification: [docs/isa.md](docs/isa.md). Competition write-up: [docs/writ
 | M5: physical headroom | R1c-g (latch instruction memory, clock-gated rows) adopted onto `main`; Gate A qualified pass (Yosys `$dlatch` limit on one equivalence check), Gate B pass, Gate C review with 6 findings open | [docs/m5_r1cg_adoption_report.md](docs/m5_r1cg_adoption_report.md), [docs/m5_adopt_report.md](docs/m5_adopt_report.md) |
 | Confirmation GDS on `main` | run 50306161965: same design as the approved run 49976671319 (netlist, LEF, OASIS identical; GDS identical apart from dates) | [docs/m5_confirm_gds.md](docs/m5_confirm_gds.md) |
 | Batch C protocols | 8 protocols added (programs and tests only) | [docs/protocols_c_report.md](docs/protocols_c_report.md) |
-| **Freeze** | R1c-g physical implementation frozen; evidence of record run 49976671319, confirmation run 50306161965; reproduced on main by later docs-only runs (latest 50474419052); one commit re-authored afterwards with identical trees (freeze report section 5) | [docs/freeze_report.md](docs/freeze_report.md) |
+| **Freeze** | R1c-g physical implementation frozen; evidence of record run 49976671319, confirmation run 50306161965; reproduced on main by every later run (latest 50720909895); one commit re-authored afterwards with identical trees (freeze report section 5) | [docs/freeze_report.md](docs/freeze_report.md) |
+| **Final validation** | whole regression, formal, coverage and mutation re-run on the final commit (`5a9a017` / `3f52833`); final CI builds 50646823034 and 50720909895 reproduce the record run | [docs/final_validation.md](docs/final_validation.md) |
 | Release | `freeze-r1cg`: GDS, LEF, netlist, reports and evidence archives of the frozen design | [releases/freeze-r1cg](https://github.com/hashinisraq/omnibus-asic/releases/tag/freeze-r1cg) |
 
 **Physical implementation frozen** (review, Dec 19, 2026): [docs/freeze_report.md](docs/freeze_report.md), with its open items (Gate C findings, §4 / T_TS_FRAC, physical risks). Repository history was rewritten once on Dec 17, 2026;
@@ -260,14 +261,14 @@ Full write-up: [docs/verification.md](docs/verification.md).
 | Layer | Result |
 |---|---|
 | Golden model (`model/sim.py`) vs independent reference devices (`model/protocols.py`) | 46 protocol and feature tests plus 17 Batch C protocol tests (`model/test_batch_c.py`), 13 global-register tests, 15 pin-ownership tests, 11 IRQ tests, 11 timestamp tests, golden program manifest (54 programs, 684 words) |
-| RTL lockstep: pins, flags, ERR, PIN_CONFLICT, raw pin ownership of every engine, IRQ state, timestamp state, host reads and every engine register compared **every clock** | 34 directed tests (three replay all 15 pin-ownership, 11 IRQ and 11 timestamp scenarios), 0 mismatches |
+| RTL lockstep: pins, flags, ERR, PIN_CONFLICT, raw pin ownership of every engine, IRQ state, timestamp state, host reads and every engine register compared **every clock** | 43 tests with 3 and with 4 engines (three replay all 15 pin-ownership, 11 IRQ and 11 timestamp scenarios), 0 mismatches |
 | Constrained random lockstep (random programs, configs, pins, host traffic, line coder) | 100 seeds x 4,000 cycles, plus 8 seeds x 3,000 cycles with global-register traffic, invalid commands and SPI aborts, plus 8 seeds x 3,000 cycles with random ALLOW, releases and conflict / error clears; 0 mismatches |
 | Full chip over the SPI host port, RTL and **gate level** | 10 tests incl. 3 protocols on 3 engines at once, the global registers, pin ownership, IRQ, the timestamp, the pin-11 handover (safe sequence) and diagnostic handovers |
 | Gate level **with post-route SDF delays** at the fast, typical and slow corners, glitch monitor on all outputs | pin-handover tests pass at all 3 corners, 0 glitches |
 | SPI host-port timing at the documented bounds (random clock phase), below-bound sensitivity; on-die T_IO share from post-route data | pass; on-die T_IO 0.7 to 1.8 ns (physical T_IO measured at bring-up) |
 | **Formal proofs** (Yosys + Z3, k-induction, unbounded): host port frame decode and abort, host-bus stability and exclusivity, FIFO order and limits, line-coder stuffing, pin ownership (ALLOW masking, release, PIN_CONFLICT, PIN_DENIED, raw readback), flags, ERR / BAD_CMD / global register reads, interrupts, the timestamp (next state, tick gap, prescaler, `in ts` capture, divider phase) and a structural check that every engine reads the one TS; plus unbounded equivalence with the approved Step 1 core under the compatibility constraints, with the engines' timestamp value tied off (IN source 7 now returns TS; scope in docs/m4_report.md), and a structural check of the host bus | all proved |
-| **Code coverage** (Verilator, whole lockstep suite) | line 99-100 %, branch 97-100 %, toggle 90-95 % (uncovered: BAD_CMD for EXEC/STEP to a running engine, tested at the SPI level; bits that are constant by design, such as ownership of the input-only pins 0..4 and ERR bits 11 and 15) |
-| **Mutation testing**: one bug inserted at a time, do the tests notice? | 180 of 194 valid mutants killed (92.8 %); all 14 survivors checked by hand: no visible effect |
+| **Code coverage** (Verilator, whole lockstep suite) | line 99.1-100 %, branch 100 %, toggle 92.6-95.6 % on the final RTL (one line reported unreached is attributed elsewhere by Verilator, its branch is taken; untoggled bits are high divider bits and bits constant by design; [docs/verification.md](docs/verification.md) 6) |
+| **Mutation testing**: one bug inserted at a time, do the tests notice? | final RTL: 183 of 198 valid mutants killed (92.4 %); all 15 survivors pass every formal proof and were checked by hand: no visible effect; 2 test gaps found and closed |
 | **Independent decoding** with sigrok (shares no code with this project) | 28 of 31 cases, 3 decoder limits (listed in [docs/protocols_c_report.md](docs/protocols_c_report.md)) |
 | Third-party RTL: I2C program vs OpenCores `i2cSlave` over host SPI | passes (local check, source not redistributed) |
 | Host driver (`host/`) on the model behind the SPI frame protocol | 10 tests incl. all examples, the IRQ API and the timestamp API |
@@ -304,7 +305,8 @@ python3 playground/crosscheck.py 300
 # formal proofs, coverage, mutation testing, sigrok decoding (see docs/verification.md)
 verif/formal/run_formal.sh               # needs yosys, yosys-smtbmc, z3
 verif/coverage/run_coverage.sh           # needs verilator
-python3 verif/mutation/mutate.py -j 2    # long
+python3 verif/mutation/mutate.py -j 4 --results results_final.json   # hours
+bash verif/baseline/run_final.sh <commit>   # final regression of one commit (also run_final_extra.sh)
 python3 verif/sigrok/run_sigrok.py       # needs sigrok-cli
 
 # regression baseline: golden manifest of all assembled programs, then the whole local suite

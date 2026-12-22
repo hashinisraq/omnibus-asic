@@ -1,0 +1,553 @@
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Running command `read_verilog -formal -D FORMAL -I. ../../src/pe_host_spi.v fv_host_spi.v; prep -top fv_host_spi;         async2sync; dffunmap; write_smt2 -wires build/host_spi.smt2' --
+
+1. Executing Verilog-2005 frontend: ../../src/pe_host_spi.v
+Parsing formal Verilog input from `../../src/pe_host_spi.v' to AST representation.
+Generating RTLIL representation for module `\pe_host_spi'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: fv_host_spi.v
+Parsing formal Verilog input from `fv_host_spi.v' to AST representation.
+Generating RTLIL representation for module `\fv_host_spi'.
+Successfully finished Verilog frontend.
+
+3. Executing PREP pass.
+
+3.1. Executing HIERARCHY pass (managing design hierarchy).
+
+3.1.1. Analyzing design hierarchy..
+Top module:  \fv_host_spi
+Used module:     \pe_host_spi
+
+3.1.2. Analyzing design hierarchy..
+Top module:  \fv_host_spi
+Used module:     \pe_host_spi
+Removed 0 unused modules.
+Module fv_host_spi directly or indirectly contains formal properties -> setting "keep" attribute.
+Module pe_host_spi directly or indirectly contains formal properties -> setting "keep" attribute.
+
+3.2. Executing PROC pass (convert processes to netlists).
+
+3.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 3 switch rules as full_case in process $proc$fv_host_spi_props.vh:28$59 in module pe_host_spi.
+Marked 2 switch rules as full_case in process $proc$../../src/pe_host_spi.v:51$35 in module pe_host_spi.
+Removed a total of 0 dead cases.
+
+3.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 8 redundant assignments.
+Promoted 26 assignments to connections.
+
+3.2.4. Executing PROC_INIT pass (extract init attributes).
+Found init rule in `\pe_host_spi.$proc$fv_host_spi_props.vh:0$190'.
+  Set init value: $formal$fv_host_spi_props.vh:82$25_EN = 1'0
+Found init rule in `\pe_host_spi.$proc$fv_host_spi_props.vh:0$188'.
+  Set init value: $formal$fv_host_spi_props.vh:80$24_EN = 1'0
+Found init rule in `\pe_host_spi.$proc$fv_host_spi_props.vh:0$186'.
+  Set init value: $formal$fv_host_spi_props.vh:79$23_EN = 1'0
+Found init rule in `\pe_host_spi.$proc$fv_host_spi_props.vh:0$184'.
+  Set init value: $formal$fv_host_spi_props.vh:78$22_EN = 1'0
+Found init rule in `\pe_host_spi.$proc$fv_host_spi_props.vh:0$182'.
+  Set init value: $formal$fv_host_spi_props.vh:77$21_EN = 1'0
+Found init rule in `\pe_host_spi.$proc$fv_host_spi_props.vh:0$180'.
+  Set init value: $formal$fv_host_spi_props.vh:76$20_EN = 1'0
+Found init rule in `\pe_host_spi.$proc$fv_host_spi_props.vh:0$178'.
+  Set init value: $formal$fv_host_spi_props.vh:70$19_EN = 1'0
+Found init rule in `\pe_host_spi.$proc$fv_host_spi_props.vh:0$176'.
+  Set init value: $formal$fv_host_spi_props.vh:70$18_EN = 1'0
+Found init rule in `\pe_host_spi.$proc$fv_host_spi_props.vh:0$174'.
+  Set init value: $formal$fv_host_spi_props.vh:67$17_EN = 1'0
+Found init rule in `\pe_host_spi.$proc$fv_host_spi_props.vh:0$172'.
+  Set init value: $formal$fv_host_spi_props.vh:61$16_EN = 1'0
+Found init rule in `\pe_host_spi.$proc$fv_host_spi_props.vh:0$170'.
+  Set init value: $formal$fv_host_spi_props.vh:58$15_EN = 1'0
+Found init rule in `\pe_host_spi.$proc$fv_host_spi_props.vh:0$168'.
+  Set init value: $formal$fv_host_spi_props.vh:56$14_EN = 1'0
+Found init rule in `\pe_host_spi.$proc$fv_host_spi_props.vh:0$166'.
+  Set init value: $formal$fv_host_spi_props.vh:52$13_EN = 1'0
+Found init rule in `\pe_host_spi.$proc$fv_host_spi_props.vh:8$165'.
+  Set init value: \init = 1'1
+
+3.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~24 debug messages>
+
+3.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:0$190'.
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:0$188'.
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:0$186'.
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:0$184'.
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:0$182'.
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:0$180'.
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:0$178'.
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:0$176'.
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:0$174'.
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:0$172'.
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:0$170'.
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:0$168'.
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:0$166'.
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:8$165'.
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+     1/12: $0$formal$fv_host_spi_props.vh:76$20_EN[0:0]$118
+     2/12: $0$formal$fv_host_spi_props.vh:76$20_CHECK[0:0]$117
+     3/12: $0$formal$fv_host_spi_props.vh:77$21_EN[0:0]$120
+     4/12: $0$formal$fv_host_spi_props.vh:77$21_CHECK[0:0]$119
+     5/12: $0$formal$fv_host_spi_props.vh:78$22_EN[0:0]$122
+     6/12: $0$formal$fv_host_spi_props.vh:78$22_CHECK[0:0]$121
+     7/12: $0$formal$fv_host_spi_props.vh:79$23_EN[0:0]$124
+     8/12: $0$formal$fv_host_spi_props.vh:79$23_CHECK[0:0]$123
+     9/12: $0$formal$fv_host_spi_props.vh:80$24_EN[0:0]$126
+    10/12: $0$formal$fv_host_spi_props.vh:80$24_CHECK[0:0]$125
+    11/12: $0$formal$fv_host_spi_props.vh:82$25_EN[0:0]$128
+    12/12: $0$formal$fv_host_spi_props.vh:82$25_CHECK[0:0]$127
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+     1/14: $0$formal$fv_host_spi_props.vh:52$13_EN[0:0]$79
+     2/14: $0$formal$fv_host_spi_props.vh:52$13_CHECK[0:0]$78
+     3/14: $0$formal$fv_host_spi_props.vh:56$14_EN[0:0]$81
+     4/14: $0$formal$fv_host_spi_props.vh:56$14_CHECK[0:0]$80
+     5/14: $0$formal$fv_host_spi_props.vh:58$15_EN[0:0]$83
+     6/14: $0$formal$fv_host_spi_props.vh:58$15_CHECK[0:0]$82
+     7/14: $0$formal$fv_host_spi_props.vh:61$16_EN[0:0]$85
+     8/14: $0$formal$fv_host_spi_props.vh:61$16_CHECK[0:0]$84
+     9/14: $0$formal$fv_host_spi_props.vh:67$17_EN[0:0]$87
+    10/14: $0$formal$fv_host_spi_props.vh:67$17_CHECK[0:0]$86
+    11/14: $0$formal$fv_host_spi_props.vh:70$18_EN[0:0]$89
+    12/14: $0$formal$fv_host_spi_props.vh:70$18_CHECK[0:0]$88
+    13/14: $0$formal$fv_host_spi_props.vh:70$19_EN[0:0]$91
+    14/14: $0$formal$fv_host_spi_props.vh:70$19_CHECK[0:0]$90
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:28$59'.
+     1/9: $0\s_mosi[1:0]
+     2/9: $0\s_cs[2:0]
+     3/9: $0\s_sck[2:0]
+     4/9: $0\s_seen[0:0]
+     5/9: $0\s_rd[15:0]
+     6/9: $0\s_f[5:0]
+     7/9: $0\s_out[31:0]
+     8/9: $0\s_n[5:0]
+     9/9: $0\s_word[31:0]
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:10$46'.
+     1/2: $0$formal$fv_host_spi_props.vh:10$12_EN[0:0]$48
+     2/2: $0$formal$fv_host_spi_props.vh:10$12_CHECK[0:0]$47
+Creating decoders for process `\pe_host_spi.$proc$fv_host_spi_props.vh:9$45'.
+Creating decoders for process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+     1/14: $0\h_cmd[3:0]
+     2/14: $0\spi_abort[0:0]
+     3/14: $0\mosi_s[1:0]
+     4/14: $0\cs_s[2:0]
+     5/14: $0\sck_s[2:0]
+     6/14: $0\rd_latch[15:0]
+     7/14: $0\bitcnt[5:0]
+     8/14: $0\tx_sr[30:0]
+     9/14: $0\rx_sr[30:0]
+    10/14: $0\h_valid[0:0]
+    11/14: $0\h_data[15:0]
+    12/14: $0\h_addr[7:0]
+    13/14: $0\h_eng[3:0]
+    14/14: $0\spi_miso[0:0]
+
+3.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:10$12_CHECK' from process `\pe_host_spi.$proc$fv_host_spi_props.vh:10$46'.
+No latch inferred for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:10$12_EN' from process `\pe_host_spi.$proc$fv_host_spi_props.vh:10$46'.
+
+3.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\pe_host_spi.$past$fv_host_spi_props.vh:76$11$0' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+  created $dff cell `$procdff$447' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:76$20_CHECK' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+  created $dff cell `$procdff$448' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:76$20_EN' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+  created $dff cell `$procdff$449' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:77$21_CHECK' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+  created $dff cell `$procdff$450' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:77$21_EN' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+  created $dff cell `$procdff$451' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:78$22_CHECK' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+  created $dff cell `$procdff$452' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:78$22_EN' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+  created $dff cell `$procdff$453' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:79$23_CHECK' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+  created $dff cell `$procdff$454' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:79$23_EN' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+  created $dff cell `$procdff$455' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:80$24_CHECK' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+  created $dff cell `$procdff$456' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:80$24_EN' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+  created $dff cell `$procdff$457' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:82$25_CHECK' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+  created $dff cell `$procdff$458' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:82$25_EN' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+  created $dff cell `$procdff$459' with positive edge clock.
+Creating register for signal `\pe_host_spi.$past$fv_host_spi_props.vh:52$1$0' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$460' with positive edge clock.
+Creating register for signal `\pe_host_spi.$past$fv_host_spi_props.vh:54$2$0' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$461' with positive edge clock.
+Creating register for signal `\pe_host_spi.$past$fv_host_spi_props.vh:54$3$0' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$462' with positive edge clock.
+Creating register for signal `\pe_host_spi.$past$fv_host_spi_props.vh:54$4$0' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$463' with positive edge clock.
+Creating register for signal `\pe_host_spi.$past$fv_host_spi_props.vh:54$5$0' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$464' with positive edge clock.
+Creating register for signal `\pe_host_spi.$past$fv_host_spi_props.vh:58$6$0' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$465' with positive edge clock.
+Creating register for signal `\pe_host_spi.$past$fv_host_spi_props.vh:70$7$0' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$466' with positive edge clock.
+Creating register for signal `\pe_host_spi.$past$fv_host_spi_props.vh:72$8$0' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$467' with positive edge clock.
+Creating register for signal `\pe_host_spi.$past$fv_host_spi_props.vh:72$9$0' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$468' with positive edge clock.
+Creating register for signal `\pe_host_spi.$past$fv_host_spi_props.vh:72$10$0' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$469' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:52$13_CHECK' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$470' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:52$13_EN' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$471' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:56$14_CHECK' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$472' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:56$14_EN' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$473' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:58$15_CHECK' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$474' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:58$15_EN' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$475' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:61$16_CHECK' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$476' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:61$16_EN' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$477' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:67$17_CHECK' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$478' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:67$17_EN' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$479' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:70$18_CHECK' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$480' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:70$18_EN' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$481' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:70$19_CHECK' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$482' with positive edge clock.
+Creating register for signal `\pe_host_spi.$formal$fv_host_spi_props.vh:70$19_EN' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+  created $dff cell `$procdff$483' with positive edge clock.
+Creating register for signal `\pe_host_spi.\s_sck' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:28$59'.
+  created $dff cell `$procdff$484' with positive edge clock.
+Creating register for signal `\pe_host_spi.\s_cs' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:28$59'.
+  created $dff cell `$procdff$485' with positive edge clock.
+Creating register for signal `\pe_host_spi.\s_mosi' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:28$59'.
+  created $dff cell `$procdff$486' with positive edge clock.
+Creating register for signal `\pe_host_spi.\s_word' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:28$59'.
+  created $dff cell `$procdff$487' with positive edge clock.
+Creating register for signal `\pe_host_spi.\s_n' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:28$59'.
+  created $dff cell `$procdff$488' with positive edge clock.
+Creating register for signal `\pe_host_spi.\s_out' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:28$59'.
+  created $dff cell `$procdff$489' with positive edge clock.
+Creating register for signal `\pe_host_spi.\s_f' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:28$59'.
+  created $dff cell `$procdff$490' with positive edge clock.
+Creating register for signal `\pe_host_spi.\s_rd' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:28$59'.
+  created $dff cell `$procdff$491' with positive edge clock.
+Creating register for signal `\pe_host_spi.\s_seen' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:28$59'.
+  created $dff cell `$procdff$492' with positive edge clock.
+Creating register for signal `\pe_host_spi.\init' using process `\pe_host_spi.$proc$fv_host_spi_props.vh:9$45'.
+  created $dff cell `$procdff$493' with positive edge clock.
+Creating register for signal `\pe_host_spi.\spi_miso' using process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+  created $dff cell `$procdff$494' with positive edge clock.
+Creating register for signal `\pe_host_spi.\h_valid' using process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+  created $dff cell `$procdff$495' with positive edge clock.
+Creating register for signal `\pe_host_spi.\h_cmd' using process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+  created $dff cell `$procdff$496' with positive edge clock.
+Creating register for signal `\pe_host_spi.\h_eng' using process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+  created $dff cell `$procdff$497' with positive edge clock.
+Creating register for signal `\pe_host_spi.\h_addr' using process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+  created $dff cell `$procdff$498' with positive edge clock.
+Creating register for signal `\pe_host_spi.\h_data' using process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+  created $dff cell `$procdff$499' with positive edge clock.
+Creating register for signal `\pe_host_spi.\spi_abort' using process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+  created $dff cell `$procdff$500' with positive edge clock.
+Creating register for signal `\pe_host_spi.\sck_s' using process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+  created $dff cell `$procdff$501' with positive edge clock.
+Creating register for signal `\pe_host_spi.\cs_s' using process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+  created $dff cell `$procdff$502' with positive edge clock.
+Creating register for signal `\pe_host_spi.\mosi_s' using process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+  created $dff cell `$procdff$503' with positive edge clock.
+Creating register for signal `\pe_host_spi.\rx_sr' using process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+  created $dff cell `$procdff$504' with positive edge clock.
+Creating register for signal `\pe_host_spi.\tx_sr' using process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+  created $dff cell `$procdff$505' with positive edge clock.
+Creating register for signal `\pe_host_spi.\bitcnt' using process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+  created $dff cell `$procdff$506' with positive edge clock.
+Creating register for signal `\pe_host_spi.\rd_latch' using process `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+  created $dff cell `$procdff$507' with positive edge clock.
+
+3.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:0$190'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:0$188'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:0$186'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:0$184'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:0$182'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:0$180'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:0$178'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:0$176'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:0$174'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:0$172'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:0$170'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:0$168'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:0$166'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:8$165'.
+Found and cleaned up 2 empty switches in `\pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:76$115'.
+Found and cleaned up 6 empty switches in `\pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:52$67'.
+Found and cleaned up 8 empty switches in `\pe_host_spi.$proc$fv_host_spi_props.vh:28$59'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:28$59'.
+Found and cleaned up 1 empty switch in `\pe_host_spi.$proc$fv_host_spi_props.vh:10$46'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:10$46'.
+Removing empty process `pe_host_spi.$proc$fv_host_spi_props.vh:9$45'.
+Found and cleaned up 7 empty switches in `\pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+Removing empty process `pe_host_spi.$proc$../../src/pe_host_spi.v:51$35'.
+Cleaned up 24 empty switches.
+
+3.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module fv_host_spi.
+Optimizing module pe_host_spi.
+<suppressed ~39 debug messages>
+
+3.3. Executing OPT_EXPR pass (perform const folding).
+Optimizing module fv_host_spi.
+Optimizing module pe_host_spi.
+
+3.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \fv_host_spi..
+Finding unused cells or wires in module \pe_host_spi..
+Removed 4 unused cells and 202 unused wires.
+<suppressed ~6 debug messages>
+
+3.5. Executing CHECK pass (checking for obvious problems).
+Checking module fv_host_spi...
+Checking module pe_host_spi...
+Found and reported 0 problems.
+
+3.6. Executing OPT pass (performing simple optimizations).
+
+3.6.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module fv_host_spi.
+Optimizing module pe_host_spi.
+
+3.6.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\fv_host_spi'.
+Finding identical cells in module `\pe_host_spi'.
+<suppressed ~21 debug messages>
+Removed a total of 7 cells.
+
+3.6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \fv_host_spi..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \pe_host_spi..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~51 debug messages>
+
+3.6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \fv_host_spi.
+  Optimizing cells in module \pe_host_spi.
+Performed a total of 0 changes.
+
+3.6.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\fv_host_spi'.
+Finding identical cells in module `\pe_host_spi'.
+<suppressed ~42 debug messages>
+Removed a total of 14 cells.
+
+3.6.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \fv_host_spi..
+Finding unused cells or wires in module \pe_host_spi..
+Removed 0 unused cells and 21 unused wires.
+<suppressed ~1 debug messages>
+
+3.6.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module fv_host_spi.
+Optimizing module pe_host_spi.
+
+3.6.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+3.6.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \fv_host_spi..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \pe_host_spi..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~46 debug messages>
+
+3.6.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \fv_host_spi.
+  Optimizing cells in module \pe_host_spi.
+Performed a total of 0 changes.
+
+3.6.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\fv_host_spi'.
+Finding identical cells in module `\pe_host_spi'.
+Removed a total of 0 cells.
+
+3.6.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \fv_host_spi..
+Finding unused cells or wires in module \pe_host_spi..
+
+3.6.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module fv_host_spi.
+Optimizing module pe_host_spi.
+
+3.6.14. Finished OPT passes. (There is nothing left to do.)
+
+3.7. Executing WREDUCE pass (reducing word size of cells).
+Removed top 5 bits (of 6) from port B of cell pe_host_spi.$add$../../src/pe_host_spi.v:74$43 ($add).
+Removed top 1 bits (of 6) from port B of cell pe_host_spi.$eq$../../src/pe_host_spi.v:75$44 ($eq).
+Removed top 5 bits (of 6) from port B of cell pe_host_spi.$add$fv_host_spi_props.vh:45$63 ($add).
+Removed top 5 bits (of 6) from port B of cell pe_host_spi.$add$fv_host_spi_props.vh:47$66 ($add).
+Removed top 1 bits (of 6) from port B of cell pe_host_spi.$eq$fv_host_spi_props.vh:54$98 ($eq).
+Removed top 1 bits (of 6) from port A of cell pe_host_spi.$sub$fv_host_spi_props.vh:61$104 ($sub).
+
+3.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \fv_host_spi..
+Finding unused cells or wires in module \pe_host_spi..
+
+3.9. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+3.10. Executing OPT pass (performing simple optimizations).
+
+3.10.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module fv_host_spi.
+Optimizing module pe_host_spi.
+
+3.10.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\fv_host_spi'.
+Finding identical cells in module `\pe_host_spi'.
+Removed a total of 0 cells.
+
+3.10.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \fv_host_spi..
+Finding unused cells or wires in module \pe_host_spi..
+
+3.10.4. Finished fast OPT passes.
+
+3.11. Printing statistics.
+
+=== fv_host_spi ===
+
+   Number of wires:                 13
+   Number of wire bits:             71
+   Number of public wires:          13
+   Number of public wire bits:      71
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  1
+     pe_host_spi                     1
+
+=== pe_host_spi ===
+
+   Number of wires:                232
+   Number of wire bits:           1259
+   Number of public wires:          40
+   Number of public wire bits:     275
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                239
+     $add                            3
+     $and                            8
+     $assert                        13
+     $assume                         1
+     $dff                           55
+     $eq                            16
+     $le                             2
+     $logic_and                     18
+     $logic_not                      5
+     $lt                             1
+     $mux                          101
+     $ne                             3
+     $not                            8
+     $reduce_bool                    2
+     $shiftx                         1
+     $shl                            1
+     $sub                            1
+
+=== design hierarchy ===
+
+   fv_host_spi                       1
+     pe_host_spi                     1
+
+   Number of wires:                245
+   Number of wire bits:           1330
+   Number of public wires:          53
+   Number of public wire bits:     346
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                239
+     $add                            3
+     $and                            8
+     $assert                        13
+     $assume                         1
+     $dff                           55
+     $eq                            16
+     $le                             2
+     $logic_and                     18
+     $logic_not                      5
+     $lt                             1
+     $mux                          101
+     $ne                             3
+     $not                            8
+     $reduce_bool                    2
+     $shiftx                         1
+     $shl                            1
+     $sub                            1
+
+3.12. Executing CHECK pass (checking for obvious problems).
+Checking module fv_host_spi...
+Checking module pe_host_spi...
+Found and reported 0 problems.
+
+4. Executing ASYNC2SYNC pass.
+
+5. Executing DFFUNMAP pass (unmap clock enable and synchronous reset from FFs).
+
+6. Executing SMT2 backend.
+
+6.1. Executing BMUXMAP pass.
+
+6.2. Executing DEMUXMAP pass.
+Creating SMT-LIBv2 representation of module pe_host_spi.
+Creating SMT-LIBv2 representation of module fv_host_spi.
+
+End of script. Logfile hash: 895e2d7262, CPU: user 0.06s system 0.00s, MEM: 13.23 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 20% 5x opt_clean (0 sec), 19% 6x opt_expr (0 sec), ...

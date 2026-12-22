@@ -1,0 +1,118 @@
+final validation  2026-12-20T15:56:19Z  host HASHIN-ISRAQ  kernel 6.18.58.1-microsoft-standard-WSL2
+HEAD 5a9a01708e1866331e41cc65eed8788731de680c  tree b7c423a2531d2f4e5088eac00c7dae64a4a1dcc7
+--- tools
+Yosys 0.33 (git sha1 2584903a060)
+Z3 version 5.5.0 - 64 bit
+Icarus Verilog version 12.0 (stable) ()
+Verilator 5.020 2024-01-01 rev (Debian 5.020-1)
+Python 3.12.3
+cocotb 2.1.0
+v18.19.1
+sigrok-cli 0.7.2
+--- source identity against grt-r1c-g 1636d011d79571afdfd92e3f0f7010f0d2b789b9
+MATCH src tree 7816e5f4705ea82aaa9c9dfc7fc1f9469b209fd8
+MATCH verif/formal/r1c tree d7979ba86875ec7479a8a69f42876f9000be1b6b
+MATCH verif/gl_r1c tree 69027b80738adb115ebff2a1824762e07bd0b4a1
+11c8de1eb18dbe435d0885bcf9f78935268b219f53e19cf0aab1740acb640ea1  src/pe_core.v
+e034ce23bc417baa130cf96f8217fdd624fc43c8c30479236b00fef47841a81e  src/pe_engine.v
+927c664a3e79078758a50607c96f32963cd08da9c01eb97a6ab83537105df19d  src/pe_host_spi.v
+e8abcee80247c79d09026031a2229f7f0f422c49ffdf11b49e462682dda47945  src/project.v
+7e3b528eac615d8b756daedd092d822def206fe2029f7610c95db343cbd57fdc  src/config.json
+--- source identity against the freeze tag freeze-r1cg 83390612b0675f4cdd555dca63fd344199523f2e
+MATCH src
+MATCH test
+MATCH info.yaml
+DIFF verif
+MATCH model
+MATCH programs
+--- steps (exit code, seconds, command)
+rc=1    3080s  baseline         env OUT=/home/hashinisraq/final_results/baseline_logs RUN_SIGROK=1 bash verif/baseline/run_baseline.sh
+rc=0       3s  batch_c_model    bash -c cd model && python3 test_batch_c.py
+rc=0       8s  imem_proof       bash verif/formal/r1c/run_r1c_formal.sh 8
+rc=0       5s  neg_controls     bash verif/formal/r1c/neg_controls.sh 8
+rc=0     560s  equiv_ref        bash verif/formal/r1c/equiv_engine_ref.sh a8802eb43221c676ce0688cbbb75ef7aa3e4d296
+rc=0     195s  compat_r1cref    bash verif/formal/r1c/compat_r1cref.sh
+--- post-run tree (sigrok rewrites only the path line of verif/sigrok/out/*.txt)
+ M verif/sigrok/out/can.txt
+ M verif/sigrok/out/dali.txt
+ M verif/sigrok/out/dmx512.txt
+ M verif/sigrok/out/dmx512_rx.txt
+ M verif/sigrok/out/i2c.txt
+ M verif/sigrok/out/i2s.txt
+ M verif/sigrok/out/i2s_rx.txt
+ M verif/sigrok/out/jtag.txt
+ M verif/sigrok/out/lin.txt
+ M verif/sigrok/out/mdio.txt
+ M verif/sigrok/out/microwire_cmd.txt
+ M verif/sigrok/out/microwire_data.txt
+ M verif/sigrok/out/midi.txt
+ M verif/sigrok/out/modbus.txt
+ M verif/sigrok/out/nec.txt
+ M verif/sigrok/out/onewire.txt
+ M verif/sigrok/out/ps2.txt
+ M verif/sigrok/out/pwm.txt
+ M verif/sigrok/out/rc5.txt
+ M verif/sigrok/out/shift_io_miso.txt
+ M verif/sigrok/out/shift_io_mosi.txt
+ M verif/sigrok/out/spi_3wire.txt
+ M verif/sigrok/out/spi_mode0_miso.txt
+ M verif/sigrok/out/spi_mode0_mosi.txt
+ M verif/sigrok/out/spi_mode1_miso.txt
+ M verif/sigrok/out/spi_mode1_mosi.txt
+ M verif/sigrok/out/spi_mode2_miso.txt
+ M verif/sigrok/out/spi_mode2_mosi.txt
+ M verif/sigrok/out/spi_mode3_miso.txt
+ M verif/sigrok/out/spi_mode3_mosi.txt
+ M verif/sigrok/out/swd.txt
+ M verif/sigrok/out/uart9_tx.txt
+ M verif/sigrok/out/uart_parity_even.txt
+ M verif/sigrok/out/uart_parity_odd.txt
+ M verif/sigrok/out/uart_rx.txt
+ M verif/sigrok/out/uart_tx.txt
+ M verif/sigrok/out/usb_ls.txt
+ M verif/sigrok/out/usb_ls_lc.txt
+ M verif/sigrok/out/wiegand.txt
+ M verif/sigrok/out/wiegand_rx.txt
+ M verif/sigrok/out/ws2812.txt
+ verif/sigrok/out/can.txt              | 2 +-
+ verif/sigrok/out/dali.txt             | 2 +-
+ verif/sigrok/out/dmx512.txt           | 2 +-
+ verif/sigrok/out/dmx512_rx.txt        | 2 +-
+ verif/sigrok/out/i2c.txt              | 2 +-
+ verif/sigrok/out/i2s.txt              | 2 +-
+ verif/sigrok/out/i2s_rx.txt           | 2 +-
+ verif/sigrok/out/jtag.txt             | 2 +-
+ verif/sigrok/out/lin.txt              | 2 +-
+ verif/sigrok/out/mdio.txt             | 2 +-
+ verif/sigrok/out/microwire_cmd.txt    | 2 +-
+ verif/sigrok/out/microwire_data.txt   | 2 +-
+ verif/sigrok/out/midi.txt             | 2 +-
+ verif/sigrok/out/modbus.txt           | 2 +-
+ verif/sigrok/out/nec.txt              | 2 +-
+ verif/sigrok/out/onewire.txt          | 2 +-
+ verif/sigrok/out/ps2.txt              | 2 +-
+ verif/sigrok/out/pwm.txt              | 2 +-
+ verif/sigrok/out/rc5.txt              | 2 +-
+ verif/sigrok/out/shift_io_miso.txt    | 2 +-
+ verif/sigrok/out/shift_io_mosi.txt    | 2 +-
+ verif/sigrok/out/spi_3wire.txt        | 2 +-
+ verif/sigrok/out/spi_mode0_miso.txt   | 2 +-
+ verif/sigrok/out/spi_mode0_mosi.txt   | 2 +-
+ verif/sigrok/out/spi_mode1_miso.txt   | 2 +-
+ verif/sigrok/out/spi_mode1_mosi.txt   | 2 +-
+ verif/sigrok/out/spi_mode2_miso.txt   | 2 +-
+ verif/sigrok/out/spi_mode2_mosi.txt   | 2 +-
+ verif/sigrok/out/spi_mode3_miso.txt   | 2 +-
+ verif/sigrok/out/spi_mode3_mosi.txt   | 2 +-
+ verif/sigrok/out/swd.txt              | 2 +-
+ verif/sigrok/out/uart9_tx.txt         | 2 +-
+ verif/sigrok/out/uart_parity_even.txt | 2 +-
+ verif/sigrok/out/uart_parity_odd.txt  | 2 +-
+ verif/sigrok/out/uart_rx.txt          | 2 +-
+ verif/sigrok/out/uart_tx.txt          | 2 +-
+ verif/sigrok/out/usb_ls.txt           | 2 +-
+ verif/sigrok/out/usb_ls_lc.txt        | 2 +-
+ verif/sigrok/out/wiegand.txt          | 2 +-
+ verif/sigrok/out/wiegand_rx.txt       | 2 +-
+ verif/sigrok/out/ws2812.txt           | 2 +-
+ 41 files changed, 41 insertions(+), 41 deletions(-)
