@@ -100,6 +100,7 @@ API, the ready-made drivers and how to add a protocol that does not exist yet.
 ## Supported protocols
 
 A pin waveform of every protocol below, recorded clock by clock from the golden model in the test that verifies it: **[docs/waveforms.md](docs/waveforms.md)**.
+The same protocols on the **RTL**, as GTKWave screenshots of the passing lockstep tests: **[docs/gtkwave.md](docs/gtkwave.md)**.
 
 ![UART TX 8N1](docs/images/waves/uart_tx_8n1.svg)
 ![I2C controller](docs/images/waves/i2c_controller_write_then_read_with_repeated_start.svg)
@@ -257,7 +258,7 @@ section 9.6.
 | `host/` | host driver `protoemu.py` (simulator or real SPI), protocol drivers `drivers.py`, MicroPython program export, driver tests |
 | `examples/` | runnable examples (UART, I2C, three protocols at once, a new protocol, logic analyzer) |
 | `playground/` | browser playground: `emu.js` (JavaScript port of assembler and model), `index.html`, `presets.py` (examples), `dist/playground.html` (single file), cross-check against the Python model |
-| `tools/` | `render_layout.py`: layout picture from the GDS; `render_waves.py`: the protocol waveforms in `docs/waveforms.md` |
+| `tools/` | `render_layout.py`: layout picture from the GDS; `render_waves.py`: the protocol waveforms in `docs/waveforms.md`; `gtkwave_shots.py`: RTL waveforms in GTKWave, `docs/gtkwave.md` |
 | `docs/` | `writeup.md` competition write-up, `isa.md` specification, `verification.md`, `user_guide.md`, `flexibility_trial.md`, `info.md` datasheet page, `ppa_plan.md` area/timing plan and measured deltas |
 
 ## Verification
