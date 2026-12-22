@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 90" width="1100" height="90" font-family="Helvetica, Arial, sans-serif">
+<rect width="1100" height="90" fill="#ffffff"/>
+<text x="12" y="20" font-size="14" font-weight="bold" fill="#1f2328">UART TX 8N1</text>
+<text x="12" y="48" font-size="12" fill="#1f2328">TX</text>
+<text x="12" y="60" font-size="9" fill="#656d76">uo0</text>
+<line x1="92" y1="62" x2="1088" y2="62" stroke="#eaeef2" stroke-width="1"/>
+<polyline fill="none" stroke="#0969da" stroke-width="1.4" points="92.0,56 93.8,56 93.8,36 113.2,36 113.2,56 132.6,56 132.6,36 152.0,36 152.0,56 171.4,56 171.4,36 190.8,36 190.8,56 210.1,56 210.1,36 229.5,36 229.5,56 248.9,56 248.9,36 268.3,36 268.3,56 287.7,56 287.7,36 307.1,36 307.1,56 326.5,56 326.5,36 365.2,36 365.2,56 423.4,56 423.4,36 442.8,36 442.8,56 462.2,56 462.2,36 500.9,36 500.9,56 675.4,56 675.4,36 694.8,36 694.8,56 714.2,56 714.2,36 888.7,36 888.7,56 908.1,56 908.1,36 985.6,36 985.6,56 1063.2,56 1063.2,36 1088.0,36"/>
+<text x="92" y="78" font-size="10" fill="#656d76">cycle 0</text>
+<text x="1088" y="78" font-size="10" fill="#656d76" text-anchor="end">cycle 1644  (1,644 clocks = 54.8 us at 30 MHz)</text>
+</svg>

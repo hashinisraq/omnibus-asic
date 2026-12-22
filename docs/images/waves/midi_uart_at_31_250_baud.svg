@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 90" width="1100" height="90" font-family="Helvetica, Arial, sans-serif">
+<rect width="1100" height="90" fill="#ffffff"/>
+<text x="12" y="20" font-size="14" font-weight="bold" fill="#1f2328">MIDI (UART at 31,250 baud)</text>
+<text x="12" y="48" font-size="12" fill="#1f2328">MIDI OUT</text>
+<text x="12" y="60" font-size="9" fill="#656d76">uo0</text>
+<line x1="92" y1="62" x2="1088" y2="62" stroke="#eaeef2" stroke-width="1"/>
+<polyline fill="none" stroke="#0969da" stroke-width="1.4" points="92.0,36 108.2,36 108.2,56 189.2,56 189.2,36 205.4,36 205.4,56 237.8,56 237.8,36 270.1,36 270.1,56 318.7,56 318.7,36 383.5,36 383.5,56 415.9,56 415.9,36 432.1,36 432.1,56 448.3,56 448.3,36 561.7,36 561.7,56 577.9,56 577.9,36 594.0,36 594.0,56 723.6,56 723.6,36 756.0,36 756.0,56 804.6,56 804.6,36 869.4,36 869.4,56 901.8,56 901.8,36 918.0,36 918.0,56 1063.7,56 1063.7,36 1088.0,36"/>
+<text x="92" y="78" font-size="10" fill="#656d76">cycle 0</text>
+<text x="1088" y="78" font-size="10" fill="#656d76" text-anchor="end">cycle 492  (492 clocks = 16.4 us at 30 MHz)</text>
+</svg>

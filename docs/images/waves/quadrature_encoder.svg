@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 124" width="1100" height="124" font-family="Helvetica, Arial, sans-serif">
+<rect width="1100" height="124" fill="#ffffff"/>
+<text x="12" y="20" font-size="14" font-weight="bold" fill="#1f2328">Quadrature encoder</text>
+<text x="12" y="48" font-size="12" fill="#1f2328">A</text>
+<text x="12" y="60" font-size="9" fill="#656d76">ui3</text>
+<line x1="92" y1="62" x2="1088" y2="62" stroke="#eaeef2" stroke-width="1"/>
+<polyline fill="none" stroke="#1a7f37" stroke-width="1.4" points="92.0,56 121.0,56 121.0,36 202.3,36 202.3,56 283.7,56 283.7,36 365.0,36 365.0,56 446.3,56 446.3,36 486.9,36 486.9,56 568.2,56 568.2,36 771.5,36 771.5,56 812.1,56 812.1,36 893.4,36 893.4,56 974.8,56 974.8,36 1056.1,36 1056.1,56 1088.0,56"/>
+<text x="12" y="82" font-size="12" fill="#1f2328">B</text>
+<text x="12" y="94" font-size="9" fill="#656d76">ui4</text>
+<line x1="92" y1="96" x2="1088" y2="96" stroke="#eaeef2" stroke-width="1"/>
+<polyline fill="none" stroke="#1a7f37" stroke-width="1.4" points="92.0,90 161.7,90 161.7,70 243.0,70 243.0,90 324.3,90 324.3,70 405.6,70 405.6,90 527.6,90 527.6,70 608.9,70 608.9,90 649.5,90 649.5,70 690.2,70 690.2,90 730.8,90 730.8,70 852.8,70 852.8,90 934.1,90 934.1,70 1015.4,70 1015.4,90 1088.0,90"/>
+<text x="92" y="112" font-size="10" fill="#656d76">cycle 4</text>
+<text x="1088" y="112" font-size="10" fill="#656d76" text-anchor="end">cycle 347  (343 clocks = 11.4 us at 30 MHz)</text>
+</svg>

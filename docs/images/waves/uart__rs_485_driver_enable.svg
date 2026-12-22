@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 124" width="1100" height="124" font-family="Helvetica, Arial, sans-serif">
+<rect width="1100" height="124" fill="#ffffff"/>
+<text x="12" y="20" font-size="14" font-weight="bold" fill="#1f2328">UART + RS-485 driver enable</text>
+<text x="12" y="48" font-size="12" fill="#1f2328">TX</text>
+<text x="12" y="60" font-size="9" fill="#656d76">uo0</text>
+<line x1="92" y1="62" x2="1088" y2="62" stroke="#eaeef2" stroke-width="1"/>
+<polyline fill="none" stroke="#0969da" stroke-width="1.4" points="92.0,56 94.8,56 94.8,36 109.4,36 109.4,56 122.4,56 122.4,36 135.3,36 135.3,56 174.2,56 174.2,36 187.2,36 187.2,56 226.1,56 226.1,36 245.5,36 245.5,56 271.4,56 271.4,36 284.4,36 284.4,56 323.3,56 323.3,36 336.2,36 336.2,56 362.2,56 362.2,36 381.6,36 381.6,56 394.6,56 394.6,36 420.5,36 420.5,56 446.4,56 446.4,36 472.3,36 472.3,56 498.3,56 498.3,36 917.9,36 917.9,56 956.8,56 956.8,36 969.7,36 969.7,56 1008.6,56 1008.6,36 1021.6,36 1021.6,56 1034.5,56 1034.5,36 1088.0,36"/>
+<text x="12" y="82" font-size="12" fill="#1f2328">DE</text>
+<text x="12" y="94" font-size="9" fill="#656d76">uo1</text>
+<line x1="92" y1="96" x2="1088" y2="96" stroke="#eaeef2" stroke-width="1"/>
+<polyline fill="none" stroke="#0969da" stroke-width="1.4" points="92.0,90 96.5,90 96.5,70 527.4,70 527.4,90 904.9,90 904.9,70 1063.7,70 1063.7,90 1088.0,90"/>
+<text x="92" y="112" font-size="10" fill="#656d76">cycle 0</text>
+<text x="1088" y="112" font-size="10" fill="#656d76" text-anchor="end">cycle 2459  (2,459 clocks = 82.0 us at 30 MHz)</text>
+</svg>

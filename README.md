@@ -50,6 +50,7 @@ Full specification: [docs/isa.md](docs/isa.md). Competition write-up: [docs/writ
 | Batch C protocols | 8 protocols added (programs and tests only) | [docs/protocols_c_report.md](docs/protocols_c_report.md) |
 | **Freeze** | R1c-g physical implementation frozen; evidence of record run 49976671319, confirmation run 50306161965; reproduced on main by every later run (latest 50720909895); one commit re-authored afterwards with identical trees (freeze report section 5) | [docs/freeze_report.md](docs/freeze_report.md) |
 | **Final validation** | whole regression, formal, coverage and mutation re-run on the final commit (`5a9a017` / `3f52833`); final CI builds 50646823034 and 50720909895 reproduce the record run | [docs/final_validation.md](docs/final_validation.md) |
+| **Release `v1.0`** | final release on `41ca631`: CI artifacts of the final build (run 51065049898) and the final validation archives | [releases/v1.0](https://github.com/hashinisraq/omnibus-asic/releases/tag/v1.0) |
 | Release | `freeze-r1cg`: GDS, LEF, netlist, reports and evidence archives of the frozen design | [releases/freeze-r1cg](https://github.com/hashinisraq/omnibus-asic/releases/tag/freeze-r1cg) |
 
 **Physical implementation frozen** (review, Dec 19, 2026): [docs/freeze_report.md](docs/freeze_report.md), with its open items (Gate C findings, §4 / T_TS_FRAC, physical risks). Repository history was rewritten once on Dec 17, 2026;
@@ -97,6 +98,11 @@ The [user guide](docs/user_guide.md) covers the demo board (RP2350, MicroPython)
 API, the ready-made drivers and how to add a protocol that does not exist yet.
 
 ## Supported protocols
+
+A pin waveform of every protocol below, recorded clock by clock from the golden model in the test that verifies it: **[docs/waveforms.md](docs/waveforms.md)**.
+
+![UART TX 8N1](docs/images/waves/uart_tx_8n1.svg)
+![I2C controller](docs/images/waves/i2c_controller_write_then_read_with_repeated_start.svg)
 
 | Protocol | Program | Instr. | Verified against |
 |---|---|---|---|
@@ -251,7 +257,7 @@ section 9.6.
 | `host/` | host driver `protoemu.py` (simulator or real SPI), protocol drivers `drivers.py`, MicroPython program export, driver tests |
 | `examples/` | runnable examples (UART, I2C, three protocols at once, a new protocol, logic analyzer) |
 | `playground/` | browser playground: `emu.js` (JavaScript port of assembler and model), `index.html`, `presets.py` (examples), `dist/playground.html` (single file), cross-check against the Python model |
-| `tools/` | `render_layout.py`: layout picture from the GDS |
+| `tools/` | `render_layout.py`: layout picture from the GDS; `render_waves.py`: the protocol waveforms in `docs/waveforms.md` |
 | `docs/` | `writeup.md` competition write-up, `isa.md` specification, `verification.md`, `user_guide.md`, `flexibility_trial.md`, `info.md` datasheet page, `ppa_plan.md` area/timing plan and measured deltas |
 
 ## Verification
@@ -349,13 +355,18 @@ instruction memories of the three engines, with their row clock gates in yellow.
 | IHP CMOS5L via Tiny Tapeout, 8x4 tiles, `rst_n` to a known state | `info.yaml`, `src/project.v` |
 | RTL | `src/` |
 | Tests | `test/` (full chip over SPI, also gate level), `verif/` (lockstep, random, formal, coverage, mutation, sigrok, SDF), `model/` |
-| Passing GDS and precheck from the Tiny Tapeout flow | CI run 49976671319 (evidence of record), confirmed on `main` by run 50306161965; [docs/freeze_report.md](docs/freeze_report.md) |
+| Passing GDS and precheck from the Tiny Tapeout flow | final build: CI run 51065049898 on `41ca631` (release `v1.0`), the same design as the freeze evidence of record, run 49976671319; [docs/final_validation.md](docs/final_validation.md), [docs/freeze_report.md](docs/freeze_report.md) |
 | Gate-level simulation (recommended) | CI `gl_test` 10/10, plus routed SDF simulation at 3 corners ([docs/verification.md](docs/verification.md)) |
 | Architecture and instruction set documentation | [docs/isa.md](docs/isa.md), block diagram above |
 | Reprogrammable after fabrication, with the software side | programs are loaded over SPI; assembler `model/asm.py`, host library `host/`, browser playground `playground/` |
+| Protocols: UART, SPI, I2C; stretch goals low-speed USB and 10 Mbit Ethernet; suggested JTAG, SWD, PS/2, CAN | UART, SPI (modes 0-3), I2C (100 / 400 kHz) supported; low-speed USB supported; 10 Mbit Ethernet **not supported** (reasons in [Not supported, and why](#not-supported-and-why)); JTAG, SWD, PS/2, CAN supported; 49 protocols in all, with a waveform of each one that drives pins: [docs/waveforms.md](docs/waveforms.md) |
 | Example programs | `programs/` (54 programs), `examples/` (runnable scripts), 18 playground examples |
 | Write-up of the verification approach | [docs/writeup.md](docs/writeup.md), [docs/verification.md](docs/verification.md) |
 | Description of AI tools used and how | [docs/writeup.md](docs/writeup.md) section 9 |
+| Program loading by the demo board's microcontroller | MicroPython host library on the RP2350 over the SPI host port: [docs/user_guide.md](docs/user_guide.md) section 4 |
+| External parts documented | pull-ups for open-drain protocols (I2C, 1-Wire, PS/2) and bus transceivers (CAN, RS-485, USB): [docs/info.md](docs/info.md) |
+| Video or demo (optional) | browser playground; no video |
+| Submission form | to be filed when the organizers publish it (deadline Jan 18, 2027, 23:59 AoE) |
 
 ## Credits
 

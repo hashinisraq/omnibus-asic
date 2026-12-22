@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 90" width="1100" height="90" font-family="Helvetica, Arial, sans-serif">
+<rect width="1100" height="90" fill="#ffffff"/>
+<text x="12" y="20" font-size="14" font-weight="bold" fill="#1f2328">PWM / servo</text>
+<text x="12" y="48" font-size="12" fill="#1f2328">PWM</text>
+<text x="12" y="60" font-size="9" fill="#656d76">uo0</text>
+<line x1="92" y1="62" x2="1088" y2="62" stroke="#eaeef2" stroke-width="1"/>
+<polyline fill="none" stroke="#0969da" stroke-width="1.4" points="92.0,56 108.6,56 108.6,36 233.1,36 233.1,56 523.6,56 523.6,36 938.6,36 938.6,56 1021.6,56 1021.6,36 1042.4,36 1042.4,56 1088.0,56"/>
+<text x="92" y="78" font-size="10" fill="#656d76">cycle 0</text>
+<text x="1088" y="78" font-size="10" fill="#656d76" text-anchor="end">cycle 240  (240 clocks = 8.0 us at 30 MHz)</text>
+</svg>
