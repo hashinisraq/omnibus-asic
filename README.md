@@ -8,7 +8,8 @@ built on [Tiny Tapeout](https://tinytapeout.com) (IHP 130 nm CMOS5L, 8x4 tiles).
 
 **[Status](#status) · [Start here](#start-here) · [Playground](#playground) · [Protocols](#supported-protocols) ·
 [Pinout](#pinout) · [Verification](#verification) · [Results](#implementation-results) ·
-[Checklist](#competition-checklist) · [Release](https://github.com/hashinisraq/omnibus-asic/releases/tag/freeze-r1cg)**
+[Checklist](#competition-checklist) · [Release](https://github.com/hashinisraq/omnibus-asic/releases/tag/freeze-r1cg) ·
+[Project page](https://hashinisraq.com/competitions/omnibus)**
 
 | At a glance | |
 |---|---|
@@ -18,6 +19,7 @@ built on [Tiny Tapeout](https://tinytapeout.com) (IHP 130 nm CMOS5L, 8x4 tiles).
 | Physical | frozen; DRC, LVS, antenna clean; 0 setup / hold violations at all corners |
 | Verification | RTL vs golden model every clock, formal proofs, gate level with SDF, mutation testing, sigrok decoding |
 | Try it | [browser playground](#playground), no install |
+| Project page | [hashinisraq.com/competitions/omnibus](https://hashinisraq.com/competitions/omnibus): 3-minute explainer video, interactive 3D layout, diagrams |
 
 Instead of hardwired UART/SPI/I2C blocks, the chip contains small **programmable pin
 engines**. Each protocol is a short program (2-32 instructions) loaded by a host over
@@ -37,7 +39,8 @@ SPI - so new protocols can be added **after fabrication**.
 
 ![Block diagram](docs/images/architecture.svg)
 
-Full specification: [docs/isa.md](docs/isa.md). Competition write-up: [docs/writeup.md](docs/writeup.md).
+Full specification: [docs/isa.md](docs/isa.md). State machines and data paths as diagrams: [docs/state_machines.md](docs/state_machines.md).
+Competition write-up: [docs/writeup.md](docs/writeup.md).
 
 ## Status
 
@@ -259,7 +262,7 @@ section 9.6.
 | `examples/` | runnable examples (UART, I2C, three protocols at once, a new protocol, logic analyzer) |
 | `playground/` | browser playground: `emu.js` (JavaScript port of assembler and model), `index.html`, `presets.py` (examples), `dist/playground.html` (single file), cross-check against the Python model |
 | `tools/` | `render_layout.py`: layout picture from the GDS; `render_waves.py`: the protocol waveforms in `docs/waveforms.md`; `gtkwave_shots.py`: RTL waveforms in GTKWave, `docs/gtkwave.md` |
-| `docs/` | `writeup.md` competition write-up, `isa.md` specification, `verification.md`, `user_guide.md`, `flexibility_trial.md`, `info.md` datasheet page, `ppa_plan.md` area/timing plan and measured deltas |
+| `docs/` | `writeup.md` competition write-up, `isa.md` specification, `state_machines.md` diagrams, `verification.md`, `user_guide.md`, `flexibility_trial.md`, `info.md` datasheet page, `ppa_plan.md` area/timing plan and measured deltas |
 
 ## Verification
 
@@ -358,7 +361,7 @@ instruction memories of the three engines, with their row clock gates in yellow.
 | Tests | `test/` (full chip over SPI, also gate level), `verif/` (lockstep, random, formal, coverage, mutation, sigrok, SDF), `model/` |
 | Passing GDS and precheck from the Tiny Tapeout flow | final build: CI run 51065049898 on `41ca631` (release `v1.0`), the same design as the freeze evidence of record, run 49976671319; [docs/final_validation.md](docs/final_validation.md), [docs/freeze_report.md](docs/freeze_report.md) |
 | Gate-level simulation (recommended) | CI `gl_test` 10/10, plus routed SDF simulation at 3 corners ([docs/verification.md](docs/verification.md)) |
-| Architecture and instruction set documentation | [docs/isa.md](docs/isa.md), block diagram above |
+| Architecture and instruction set documentation | [docs/isa.md](docs/isa.md), block diagram above, state machines and data paths in [docs/state_machines.md](docs/state_machines.md) |
 | Reprogrammable after fabrication, with the software side | programs are loaded over SPI; assembler `model/asm.py`, host library `host/`, browser playground `playground/` |
 | Protocols: UART, SPI, I2C; stretch goals low-speed USB and 10 Mbit Ethernet; suggested JTAG, SWD, PS/2, CAN | UART, SPI (modes 0-3), I2C (100 / 400 kHz) supported; low-speed USB supported; 10 Mbit Ethernet **not supported** (reasons in [Not supported, and why](#not-supported-and-why)); JTAG, SWD, PS/2, CAN supported; 49 protocols in all, with a waveform of each one that drives pins: [docs/waveforms.md](docs/waveforms.md) |
 | Example programs | `programs/` (54 programs), `examples/` (runnable scripts), 18 playground examples |
@@ -366,7 +369,7 @@ instruction memories of the three engines, with their row clock gates in yellow.
 | Description of AI tools used and how | [docs/writeup.md](docs/writeup.md) section 9 |
 | Program loading by the demo board's microcontroller | MicroPython host library on the RP2350 over the SPI host port: [docs/user_guide.md](docs/user_guide.md) section 4 |
 | External parts documented | pull-ups for open-drain protocols (I2C, 1-Wire, PS/2) and bus transceivers (CAN, RS-485, USB): [docs/info.md](docs/info.md) |
-| Video or demo (optional) | browser playground; no video |
+| Video or demo (optional) | browser playground; 3-minute explainer video and interactive 3D layout on the [project page](https://hashinisraq.com/competitions/omnibus) |
 | Submission form | to be filed when the organizers publish it (deadline Jan 18, 2027, 23:59 AoE) |
 
 ## Credits
