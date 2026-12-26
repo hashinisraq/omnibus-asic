@@ -4,7 +4,7 @@ Screenshots of GTKWave showing the **RTL** (`pe_core` with its engines, simulate
 Verilog) during the lockstep tests: every test below passed while it was recorded, with the RTL
 compared against the golden model every clock. Each picture shows the pins the test toggles,
 named after the protocol signal (open-drain `uio` lines show the chip's drive enable and the
-line level), plus the host command bus `h_cmd` and `rst_n`. Zoomed to the whole test. The top scope of each dump is labelled `omnibus` (the simulated top module is `pe_core`).
+line level), plus the host command bus `h_cmd` and `rst_n`. Zoomed to the whole test. The top scope of each dump is labelled `omnibus` (the simulated top module is `pe_core`). The pictures were recorded on a local Ubuntu install under WSL2 with `tools/gtkwave_shots.py` (Icarus, cocotb, GTKWave on Xvfb).
 
 Reproduce (needs Icarus, cocotb, GTKWave; Xvfb and ImageMagick only for the automatic shots):
 

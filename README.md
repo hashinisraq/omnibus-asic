@@ -100,7 +100,7 @@ API, the ready-made drivers and how to add a protocol that does not exist yet.
 ## Supported protocols
 
 A pin waveform of every protocol below, recorded clock by clock from the golden model in the test that verifies it: **[docs/waveforms.md](docs/waveforms.md)**.
-The same protocols on the **RTL**, as GTKWave screenshots of the passing lockstep tests: **[docs/gtkwave.md](docs/gtkwave.md)**.
+The same protocols on the **RTL**, as GTKWave screenshots of the passing lockstep tests (25 tests, recorded on Ubuntu under WSL2): **[docs/gtkwave.md](docs/gtkwave.md)**.
 
 ![UART TX 8N1](docs/images/waves/uart_tx_8n1.svg)
 ![I2C controller](docs/images/waves/i2c_controller_write_then_read_with_repeated_start.svg)
