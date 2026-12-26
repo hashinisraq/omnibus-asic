@@ -29,7 +29,7 @@ Only pins that change are drawn. Regenerate with `python3 tools/render_waves.py`
 - [NEC infrared TX + pulse capture RX](#nec-infrared-tx--pulse-capture-rx)
 - [RC-5 infrared](#rc-5-infrared)
 - [Manchester TX + RX](#manchester-tx--rx)
-- [Manchester TX by the line coder (f_clk / 2)](#manchester-tx-by-the-line-coder-fclk--2)
+- [Manchester TX by the line coder (f_clk / 2)](#manchester-tx-by-the-line-coder-f_clk--2)
 - [WS2812 / NeoPixel](#ws2812--neopixel)
 - [USB low speed TX](#usb-low-speed-tx)
 - [USB low speed TX (line coder) + RX](#usb-low-speed-tx-line-coder--rx)

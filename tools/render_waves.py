@@ -205,6 +205,7 @@ def main():
           "(`ui`), blue: outputs (`uo`), purple: bidirectional (`uio`; while the chip does not drive",
           "a line it shows the level the device model puts there, so open-drain buses show the bus).",
           "Only pins that change are drawn. Regenerate with `python3 tools/render_waves.py`.", ""]
+    done = []
     for title, progs, src, idx, names, limit in ROWS:
         if src not in cache:
             cache[src] = run_source(src)
@@ -223,10 +224,18 @@ def main():
         md += [f"## {title}", "", f"Program: {', '.join('`' + p.strip() + '`' for p in progs.split(','))}. "
                f"Recorded from `{test}`.", "", f"![{title}](images/waves/{fn})", ""]
         print(f"{n:9d}  {title}")
+        done.append(title)
+    head = md.index("## " + done[0]) if done else len(md)
+    md[head:head] = [f"- [{t}](#{anchor(t)})" for t in done] + [""]
     md += ["CRC-8/16 streaming (`crc_stream.asm`) has no pin activity: it computes a CRC over FIFO",
            "data inside the engine, so it has no waveform.", ""]
     with open(os.path.join(ROOT, "docs", "waveforms.md"), "w") as f:
         f.write("\n".join(md))
+
+
+def anchor(title):
+    """GitHub heading anchor: lower case, punctuation dropped, spaces to hyphens."""
+    return "".join(c for c in title.lower() if c.isalnum() or c in " -_").replace(" ", "-")
 
 
 if __name__ == "__main__":
