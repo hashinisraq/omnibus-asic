@@ -126,7 +126,9 @@ def shot(gtkw_path, png):
     tcl = os.path.join(BUILD, "zoom.tcl")
     with open(tcl, "w") as f:
         f.write("gtkwave::/Time/Zoom/Zoom_Full\n")
-    env = dict(os.environ, DISPLAY=disp)
+    # force X11 onto the Xvfb display: under WSLg GTK would pick Wayland and open a real window
+    env = dict(os.environ, DISPLAY=disp, GDK_BACKEND="x11")
+    env.pop("WAYLAND_DISPLAY", None)
     gw = subprocess.Popen(["gtkwave", "-S", tcl, os.path.basename(gtkw_path)], env=env, cwd=BUILD, stdout=subprocess.DEVNULL,
                           stderr=subprocess.DEVNULL)
     time.sleep(6)
