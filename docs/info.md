@@ -16,7 +16,7 @@ an interrupt output to the host, and per-engine pin ownership (an engine drives 
 output pins it is allowed to). A debug port lets the host single-step an engine,
 force-execute an instruction and read its registers.
 
-About 50 protocols have programs in the repository, among them UART (also 9-bit
+49 protocols have programs in the repository, among them UART (also 9-bit
 multidrop), SPI (all modes, controller and target, 3-wire), I2C and SMBus, 1-Wire, SWD,
 JTAG, MDIO, USB low speed, CAN, LIN, DMX512, DALI, I2S, PS/2, Wiegand, infrared, WS2812,
 biphase mark, quadrature and a logic analyzer.
@@ -29,7 +29,9 @@ https://github.com/hashinisraq/omnibus-asic
 The host port is an SPI target, mode 0, 32-bit frames: `ui[0]` SCK, `ui[1]` CS_N
 (active low), `ui[2]` MOSI, `uo[7]` MISO. Every frame also returns the chip status.
 
-1. Hold `rst_n` low, then release it. Keep CS_N high when idle.
+1. Hold `rst_n` low, then release it. Keep CS_N high when idle. Load the programs and
+   configuration again after every power-up, reset or deselection of the project (reset
+   clears the configuration, and nothing is kept while the project is deselected).
 2. For an engine: write its program words, its configuration (clock divider, pin bases,
    shift settings) and enable it. The frame format and the register map are in
    `docs/isa.md` of the repository.

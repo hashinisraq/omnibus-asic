@@ -1,4 +1,4 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg)
 
 # Omnibus: Programmable Protocol Emulator ASIC
 
@@ -8,7 +8,7 @@ built on [Tiny Tapeout](https://tinytapeout.com) (IHP 130 nm CMOS5L, 8x4 tiles).
 
 **[Status](#status) · [Start here](#start-here) · [Playground](#playground) · [Protocols](#supported-protocols) ·
 [Pinout](#pinout) · [Verification](#verification) · [Results](#implementation-results) ·
-[Checklist](#competition-checklist) · [Release](https://github.com/hashinisraq/omnibus-asic/releases/tag/freeze-r1cg) ·
+[Checklist](#competition-checklist) · [Release v1.0](https://github.com/hashinisraq/omnibus-asic/releases/tag/v1.0) ·
 [Project page](https://hashinisraq.com/competitions/omnibus)**
 
 | At a glance | |
@@ -55,6 +55,7 @@ Competition write-up: [docs/writeup.md](docs/writeup.md).
 | **Final validation** | whole regression, formal, coverage and mutation re-run on the final commit (`5a9a017` / `3f52833`); final CI builds 50646823034 and 50720909895 reproduce the record run | [docs/final_validation.md](docs/final_validation.md) |
 | **Release `v1.0`** | final release on `41ca631`: CI artifacts of the final build (run 51065049898) and the final validation archives | [releases/v1.0](https://github.com/hashinisraq/omnibus-asic/releases/tag/v1.0) |
 | Release | `freeze-r1cg`: GDS, LEF, netlist, reports and evidence archives of the frozen design | [releases/freeze-r1cg](https://github.com/hashinisraq/omnibus-asic/releases/tag/freeze-r1cg) |
+| Documentation after `v1.0` | waveforms of every protocol, GTKWave screenshots, state machine diagrams; documentation and tools only, design sources unchanged; test, docs and gds (with precheck and gate level) green on `7ddbf08`, gds run 52068567862 | [docs/waveforms.md](docs/waveforms.md), [docs/gtkwave.md](docs/gtkwave.md), [docs/state_machines.md](docs/state_machines.md) |
 
 **Physical implementation frozen** (review, Dec 19, 2026): [docs/freeze_report.md](docs/freeze_report.md), with its open items (Gate C findings, §4 / T_TS_FRAC, physical risks). Repository history was rewritten once on Dec 17, 2026;
 older commit IDs in the reports map through
