@@ -334,6 +334,9 @@ Tiny Tapeout / LibreLane run on `main` (commit `cbe93c8`, `9198afd` after the hi
 3.1.0rc1), the same design as the approved R1c-g run 49976671319: `gds`, `precheck` and
 gate-level tests (10/10) pass; Magic DRC, LVS and antenna checks pass.
 Details: [docs/m5_confirm_gds.md](docs/m5_confirm_gds.md), [docs/m5_headroom.md](docs/m5_headroom.md).
+`src/config.json` keeps its original comment from the R1c-g experiment ("measurement only"); the setting it
+describes is the adopted, frozen configuration. The file is left unchanged because its sha256 is part of the
+freeze record ([docs/freeze_report.md](docs/freeze_report.md)).
 
 | Item | Value |
 |---|---|

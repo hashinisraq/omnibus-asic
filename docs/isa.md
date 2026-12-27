@@ -64,10 +64,10 @@ Shared between engines: **FLAGS[7:0]** (sync between engines, readable by host).
 | 001 | `WAIT` | pol[7] src[6:5] idx[4:0] | Stall until condition true |
 | 010 | `IN` | src[7:5] count[4:0] | Shift `count` bits from src into ISR |
 | 011 | `OUT` | dst[7:5] count[4:0] | Shift `count` bits from OSR to dst |
-| 100 | `PUSH`/`PULL` | dir[7] if[6] blk[5] — | Move ISR→RX FIFO / TX FIFO→OSR |
+| 100 | `PUSH`/`PULL` | dir[7] if[6] blk[5] - | Move ISR→RX FIFO / TX FIFO→OSR |
 | 101 | `MOV` | dst[7:5] op[4:3] src[2:0] | Copy with optional invert/bit-reverse |
 | 110 | `SET` | dst[7:5] data[4:0] | Write 5-bit immediate |
-| 111 | `SYS` | sub[7:5] — idx[2:0] | Flags, CRC control |
+| 111 | `SYS` | sub[7:5] - idx[2:0] | Flags, CRC control |
 
 `count` = 1–16 (encoding 0 means 16; 17–31 are treated as 16).
 
@@ -91,7 +91,7 @@ Shared between engines: **FLAGS[7:0]** (sync between engines, readable by host).
 | 00 | `pin n` | pin (IN_BASE + n) == pol |
 | 01 | `gpio n` | absolute engine pin n == pol |
 | 10 | `flag n` | FLAGS[n] == pol (if pol=1, flag auto-clears on match) |
-| 11 | — | reserved |
+| 11 | - | reserved |
 
 ### 4.3 IN src / OUT dst / MOV / SET operands
 
@@ -100,20 +100,20 @@ Shared between engines: **FLAGS[7:0]** (sync between engines, readable by host).
 | 000 | PINS | PINS | PINS | PINS | PINS |
 | 001 | X | X | X | X | X |
 | 010 | Y | Y | Y | Y | Y |
-| 011 | NULL (zeros) | NULL (discard) | PINDIRS | NULL | — |
+| 011 | NULL (zeros) | NULL (discard) | PINDIRS | NULL | - |
 | 100 | ISR | PINDIRS | CRC (load) | STATUS | PINDIRS |
-| 101 | OSR | PC | PC | ISR | — |
-| 110 | CRC | ISR | ISR | OSR | — |
-| 111 | TS (timestamp, §9.6) | — | OSR | CRC | — |
+| 101 | OSR | PC | PC | ISR | - |
+| 110 | CRC | ISR | ISR | OSR | - |
+| 111 | TS (timestamp, §9.6) | - | OSR | CRC | - |
 
 MOV op: `00` none, `01` invert (`~`), `10` bit-reverse (`::`), `11` reserved.
 STATUS = all ones if TX FIFO empty, else zeros.
 
 ### 4.4 PUSH / PULL
 
-- `PUSH [iffull] [block|noblock]` — dir=0. ISR → RX FIFO, ISR cleared.
+- `PUSH [iffull] [block|noblock]`: dir=0. ISR → RX FIFO, ISR cleared.
   `iffull`: only if ISR_CNT ≥ PUSH_THRESH. `block`: stall while RX FIFO full.
-- `PULL [ifempty] [block|noblock]` — dir=1. TX FIFO → OSR.
+- `PULL [ifempty] [block|noblock]`: dir=1. TX FIFO → OSR.
   `ifempty`: only if OSR_CNT ≥ PULL_THRESH. `noblock` on empty FIFO: OSR ← X.
 
 ### 4.5 SYS sub-ops
@@ -123,11 +123,11 @@ STATUS = all ones if TX FIFO empty, else zeros.
 | 000 | `flag set n` | FLAGS[n] = 1 |
 | 001 | `flag clr n` | FLAGS[n] = 0 |
 | 010 | `crc reset` | CRC = CRC_INIT |
-| 011 | `crc on` | CRC snoops shifted bits (OUT or IN, per CRC_CFG) — see §6 CRC pipeline |
+| 011 | `crc on` | CRC snoops shifted bits (OUT or IN, per CRC_CFG); see §6 CRC pipeline |
 | 100 | `crc off` | stop snooping |
 | 101 | `irq` | IRQ event: sets the sticky IRQ bit of this engine when it completes (§9.5) |
 | 110 | `lc reset [0\|1]` | line coder: line level = idx[0], run count, stuff and Manchester state cleared |
-| 111 | — | reserved |
+| 111 | - | reserved |
 
 ---
 
@@ -194,7 +194,7 @@ OUT_SHR / IN_SHR: 1 = shift right (LSB first), 0 = shift left (MSB first).
 | 0–4 | ui[3]–ui[7] | input only |
 | 5–11 | uo[0]–uo[6] | output only |
 | 12–19 | uio[0]–uio[7] | bidirectional (open-drain capable via PINDIRS) |
-| — | ui[0..2], uo[7] | reserved: host SPI (SCK, CS_N, MOSI, MISO) |
+| - | ui[0..2], uo[7] | reserved: host SPI (SCK, CS_N, MOSI, MISO) |
 
 ### 8.1 Line coder (LINECODE register)
 
@@ -537,12 +537,12 @@ AUTOPULL=1, AUTOPUSH=1, PULL_THRESH=PUSH_THRESH=8, OUT_SHR=IN_SHR=0 (MSB first)
 
 SCK = tick_rate / 4. CS handled by a second engine or a SET wrapper (v0.2).
 
-### 10.3 UART RX (8N1, 8x oversampling) — `programs/uart_rx.asm`
+### 10.3 UART RX (8N1, 8x oversampling): `programs/uart_rx.asm`
 
 10 instructions. Samples mid-bit, checks the stop bit with `JMP pin`, drops a bad
 frame and raises the host IRQ on a framing error, then resynchronizes on the idle line.
 
-### 10.4 I2C controller — `programs/i2c_controller.asm`
+### 10.4 I2C controller: `programs/i2c_controller.asm`
 
 23 instructions, byte level, open-drain through PINDIRS (`SET pins, 0` once; dir 1 =
 pull low). One TX word per byte: `[15]` START/repeated START, `[14]` STOP,
@@ -561,13 +561,13 @@ Verified against two independent targets:
 
 ---
 
-### 10.5 SPI controller, modes 0–3, with chip select — `programs/spi_mode{0..3}_cs.asm`
+### 10.5 SPI controller, modes 0–3, with chip select: `programs/spi_mode{0..3}_cs.asm`
 
 12 instructions; the four files differ only in side-set (SCK) levels. TX word:
 `[15:8]` byte, `[0]` = last byte (raise CS after it). RX word: `[7:0]` byte received.
 SCK = tick_rate / 4, SCK returns to its CPOL idle level between bytes.
 
-### 10.6 JTAG — `programs/jtag.asm` (2 instructions)
+### 10.6 JTAG: `programs/jtag.asm` (2 instructions)
 
 Generic TMS/TDI/TDO shifter: each TX word = 8 TCK cycles (`bit 2k` = TDI, `bit 2k+1` =
 TMS), each RX word = 16 TDO samples. The host builds TAP state moves in software.
@@ -575,7 +575,7 @@ Verified by reading the IDCODE of an IEEE 1149.1 TAP model (all 16 states).
 This is a protocol the hardware was **not** designed for: it reuses the same
 OUT/IN/side-set mechanics as SPI.
 
-### 10.7 WS2812 / NeoPixel — `programs/ws2812.asm` (4 instructions)
+### 10.7 WS2812 / NeoPixel: `programs/ws2812.asm` (4 instructions)
 
 800 kHz single-wire LED protocol: bit = 10 ticks ('1' = 7 high, '0' = 2 high) at
 8 MHz ticks, i.e. CLKDIV = 3.75 at 30 MHz (fractional divider). One TX word per color
