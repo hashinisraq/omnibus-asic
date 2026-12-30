@@ -14,7 +14,6 @@ the final commit is summarised in [final_validation.md](final_validation.md).
 | Constrained random | ... also on random programs, configs, pins and host traffic? | 100 seeds x 4,000 cycles, plus global-register and pin-ownership random runs (8 seeds x 3,000 cycles each), 0 mismatches |
 | Full chip over SPI | Does it work through the real host port, also as a gate netlist? | 10 tests, RTL and gate level |
 | Host driver | Does the host library drive the chip correctly? | 10 tests on the model behind the SPI frame protocol |
-| Third-party RTL | Does the I2C program talk to RTL nobody on the project wrote? | OpenCores `i2cSlave`, passes (local check) |
 | Formal proofs | Do key properties hold for every input, not only tested ones? | 3 block proofs plus the illegal-EXEC variants, unbounded (k-induction); unbounded equivalence with the approved Step 1 core (spec 6.1); structural host-bus check |
 | Code coverage | How much of the RTL do the tests reach? | line 99.1-100 %, branch 100 %, toggle 92.6-95.6 % (§6) |
 | Mutation testing | If a bug is inserted on purpose, does a test notice? | final R1c-g RTL: 183 of 198 valid mutants killed (92.4 %); the 15 survivors pass every formal proof and have no visible effect; 2 gaps found and closed with new tests. Step 3c IRQ lines: 41 of 41 killed (100 %) |
@@ -71,7 +70,7 @@ and each engine's PC, X, Y, OSR, ISR, shift counters, delay, FIFO levels and CRC
   pin levels and random host traffic (including commands to engines that do not exist).
   Odd seeds generate mostly line-coder instructions. 100 seeds x 4,000 cycles: 0 mismatches.
 
-## 4. Full chip, gate level, host driver, third-party RTL
+## 4. Full chip, gate level, host driver
 
 - `test/test.py`: the whole chip through the SPI host port (readback, UART, SPI loopback,
   three protocols on three engines at once, IRQ and the pin-11 handover into and out of
@@ -88,9 +87,6 @@ and each engine's PC, X, Y, OSR, ISR, shift counters, delay, FIFO levels and CRC
   typ / slow). Physical T_IO is not measured yet: [g5_spi_timing.md](g5_spi_timing.md).
 - `host/test_host.py`: the host library (`host/protoemu.py`, `host/drivers.py`) against the
   model behind the same 32-bit frame protocol as the silicon.
-- `verif/i2c_rtl/`: the I2C program, loaded over SPI, against the OpenCores `i2cSlave`
-  (Steve Fielding, LGPL-2.1). The third-party source is not redistributed; the harness and
-  the instructions to rerun are in the repository.
 
 ## 5. Formal proofs
 
@@ -280,5 +276,4 @@ python3 verif/mutation/mutate.py -j 4 --results results_final.json   # mutation 
 bash verif/baseline/run_final.sh <commit>                  # final regression of one commit
 bash verif/baseline/run_final_extra.sh <commit>            # formal, coverage, mutation of one commit
 python3 verif/sigrok/run_sigrok.py                         # sigrok decoding (sigrok-cli)
-cd verif/i2c_rtl && make                                   # needs the OpenCores i2cSlave
 ```
